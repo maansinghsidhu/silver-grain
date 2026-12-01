@@ -1,5 +1,6 @@
 package io.appfactory.silvergrain.platform
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -37,9 +38,15 @@ class InstantMeterTileService : TileService() {
                 )
             startActivityAndCollapse(pendingIntent)
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
+            launchLegacyActivity(intent)
         }
+    }
+
+    // Legacy fallback strictly guarded to API 26-33; API 34+ uses PendingIntent above.
+    @Suppress("DEPRECATION")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun launchLegacyActivity(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 
     private companion object {
