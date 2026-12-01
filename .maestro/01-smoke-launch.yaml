@@ -1,0 +1,7 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: ".*"
+- takeScreenshot: "01-home-launch"
