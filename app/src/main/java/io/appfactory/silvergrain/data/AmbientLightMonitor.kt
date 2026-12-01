@@ -31,7 +31,7 @@ class AmbientLightMonitor(
             val listener =
                 object : SensorEventListener {
                     override fun onSensorChanged(event: SensorEvent) {
-                        event.values.firstOrNull()?.let { lux ->
+                        event.values.firstOrNull()?.takeIf { it.isFinite() }?.let { lux ->
                             trySend(lux.coerceAtLeast(0f))
                         }
                     }

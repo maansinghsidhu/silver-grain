@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -21,15 +22,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NewFilmRollDialog(
     defaultCameraName: String,
@@ -38,13 +44,13 @@ fun NewFilmRollDialog(
     onCreate: (NewRollRequest) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var title by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
     var stock by remember { mutableStateOf(FilmStockCatalog.stocks.first()) }
     var format by remember { mutableStateOf(FilmFormat.FORMAT_35MM) }
-    var pushStops by remember { mutableIntStateOf(0) }
-    var camera by remember { mutableStateOf(defaultCameraName) }
-    var lens by remember { mutableStateOf(defaultLensName) }
-    var showStockPicker by remember { mutableStateOf(false) }
+    var pushStops by rememberSaveable { mutableIntStateOf(0) }
+    var camera by rememberSaveable { mutableStateOf(defaultCameraName) }
+    var lens by rememberSaveable { mutableStateOf(defaultLensName) }
+    var showStockPicker by rememberSaveable { mutableStateOf(false) }
 
     if (showStockPicker) {
         FilmStockPickerDialog(
@@ -56,9 +62,13 @@ fun NewFilmRollDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("Load New Film Roll", maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },

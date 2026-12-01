@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -450,7 +451,8 @@ private fun FrameLogRow(
                 text = "#${frame.frameNumber}",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.width(36.dp),
+                maxLines = 1,
+                modifier = Modifier.widthIn(min = 36.dp).padding(end = 8.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -498,7 +500,13 @@ private fun GearLockerSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Camera Gear Locker (Pro)", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(
+                    text = "Camera Gear Locker (Pro)",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 if (tier == AppTier.PRO) {
                     FilledTonalButton(
                         onClick = onAddBody,

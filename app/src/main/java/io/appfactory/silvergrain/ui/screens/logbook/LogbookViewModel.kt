@@ -257,6 +257,6 @@ class LogbookViewModel(
     }
 
     fun clearExportMessage() {
-        _uiState.update { it.copy(exportMessage = null) }
+        _uiState.update { it.copy(exportMessage = null, lastExportedFile = null) }
     }
 }
