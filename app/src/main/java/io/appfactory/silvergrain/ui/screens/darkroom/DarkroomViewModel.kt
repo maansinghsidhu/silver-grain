@@ -1,0 +1,197 @@
+package io.appfactory.silvergrain.ui.screens.darkroom
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.appfactory.silvergrain.domain.AdvisorRecommendation
+import io.appfactory.silvergrain.domain.AdvisorRequest
+import io.appfactory.silvergrain.domain.DepthOfFieldResult
+import io.appfactory.silvergrain.domain.FilmFormat
+import io.appfactory.silvergrain.domain.FilmStock
+import io.appfactory.silvergrain.domain.FilmStockCatalog
+import io.appfactory.silvergrain.domain.FilterPreset
+import io.appfactory.silvergrain.domain.OpticalExposureEngine
+import io.appfactory.silvergrain.domain.ReciprocityResult
+import io.appfactory.silvergrain.platform.AiAdvisorRepository
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class DarkroomTab(
+    val label: String,
+) {
+    RECIPROCITY("Reciprocity"),
+    OPTICS("DoF & Sunny 16"),
+    ADVISOR("AI Advisor"),
+}
+
+data class DarkroomUiState(
+    val selectedTab: DarkroomTab = DarkroomTab.RECIPROCITY,
+    val selectedStock: FilmStock = FilmStockCatalog.stocks.first(),
+    val meteredSeconds: Double = 8.0,
+    val timerRunning: Boolean = false,
+    val remainingSeconds: Int = 15,
+    val totalTimerSeconds: Int = 15,
+    val timerCompleted: Boolean = false,
+    val dofFormat: FilmFormat = FilmFormat.FORMAT_35MM,
+    val dofFocalLengthMm: Double = 50.0,
+    val dofAperture: Double = 8.0,
+    val dofFocusMeters: Double = 3.0,
+    val advisorSceneNotes: String = "",
+    val advisorLoading: Boolean = false,
+    val advisorResult: AdvisorRecommendation? = null,
+    val advisorEngineLabel: String = "",
+) {
+    val reciprocity: ReciprocityResult
+        get() = OpticalExposureEngine.calculateReciprocity(meteredSeconds, selectedStock)
+
+    val dofResult: DepthOfFieldResult
+        get() =
+            OpticalExposureEngine.calculateDepthOfField(
+                focalLengthMm = dofFocalLengthMm,
+                aperture = dofAperture,
+                focusDistanceMeters = dofFocusMeters,
+                format = dofFormat,
+            )
+}
+
+class DarkroomViewModel(
+    private val aiAdvisorRepository: AiAdvisorRepository,
+) : ViewModel() {
+    private var timerJob: Job? = null
+    private val _uiState =
+        MutableStateFlow(
+            DarkroomUiState(advisorEngineLabel = aiAdvisorRepository.engineLabel).let { initial ->
+                val secs = initial.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+                initial.copy(remainingSeconds = secs, totalTimerSeconds = secs)
+            },
+        )
+    val uiState: StateFlow<DarkroomUiState> = _uiState.asStateFlow()
+
+    fun selectTab(tab: DarkroomTab) {
+        _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    fun selectStock(stock: FilmStock) {
+        stopTimer()
+        _uiState.update { state ->
+            val updated = state.copy(selectedStock = stock, timerCompleted = false)
+            val secs = updated.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            updated.copy(remainingSeconds = secs, totalTimerSeconds = secs)
+        }
+    }
+
+    fun setMeteredSeconds(seconds: Double) {
+        stopTimer()
+        val clamped = seconds.coerceIn(1.0, 240.0)
+        _uiState.update { state ->
+            val updated = state.copy(meteredSeconds = clamped, timerCompleted = false)
+            val secs = updated.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            updated.copy(remainingSeconds = secs, totalTimerSeconds = secs)
+        }
+    }
+
+    fun toggleTimer() {
+        val current = _uiState.value
+        if (current.timerRunning) {
+            stopTimer()
+            return
+        }
+        val startSeconds =
+            if (current.remainingSeconds <= 0) {
+                current.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            } else {
+                current.remainingSeconds
+            }
+        val total = current.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+        _uiState.update {
+            it.copy(
+                timerRunning = true,
+                timerCompleted = false,
+                remainingSeconds = startSeconds,
+                totalTimerSeconds = total,
+            )
+        }
+        timerJob?.cancel()
+        timerJob =
+            viewModelScope.launch {
+                while (_uiState.value.remainingSeconds > 0 && _uiState.value.timerRunning) {
+                    delay(1000L)
+                    _uiState.update { state ->
+                        val next = (state.remainingSeconds - 1).coerceAtLeast(0)
+                        state.copy(
+                            remainingSeconds = next,
+                            timerRunning = next > 0,
+                            timerCompleted = next == 0,
+                        )
+                    }
+                }
+            }
+    }
+
+    fun resetTimer() {
+        stopTimer()
+        _uiState.update { state ->
+            val secs = state.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            state.copy(remainingSeconds = secs, totalTimerSeconds = secs, timerCompleted = false)
+        }
+    }
+
+    fun setDofFormat(format: FilmFormat) {
+        _uiState.update { it.copy(dofFormat = format) }
+    }
+
+    fun setDofFocalLength(mm: Double) {
+        _uiState.update { it.copy(dofFocalLengthMm = mm.coerceIn(14.0, 300.0)) }
+    }
+
+    fun setDofAperture(aperture: Double) {
+        _uiState.update { it.copy(dofAperture = aperture) }
+    }
+
+    fun setDofFocusMeters(meters: Double) {
+        _uiState.update { it.copy(dofFocusMeters = meters.coerceIn(0.5, 50.0)) }
+    }
+
+    fun setAdvisorNotes(notes: String) {
+        _uiState.update { it.copy(advisorSceneNotes = notes) }
+    }
+
+    fun requestAdvice(
+        sceneEv100: Double,
+        pushPullStops: Int,
+        filter: FilterPreset,
+    ) {
+        val current = _uiState.value
+        val ratedIso = OpticalExposureEngine.effectiveIso(current.selectedStock.boxIso, pushPullStops)
+        val request =
+            AdvisorRequest(
+                stock = current.selectedStock,
+                sceneEv100 = sceneEv100,
+                ratedIso = ratedIso,
+                pushPullStops = pushPullStops,
+                filter = filter,
+                sceneNotes = current.advisorSceneNotes,
+            )
+        _uiState.update { it.copy(advisorLoading = true) }
+        viewModelScope.launch {
+            val result = aiAdvisorRepository.advise(request)
+            _uiState.update { state ->
+                state.copy(
+                    advisorLoading = false,
+                    advisorResult = result.getOrNull(),
+                )
+            }
+        }
+    }
+
+    private fun stopTimer() {
+        timerJob?.cancel()
+        timerJob = null
+        _uiState.update { it.copy(timerRunning = false) }
+    }
+}

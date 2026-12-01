@@ -1,39 +1,370 @@
 package io.appfactory.silvergrain.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import android.content.Intent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Camera
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import io.appfactory.silvergrain.platform.DistributionInfo
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.core.content.FileProvider
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import io.appfactory.silvergrain.AppContainer
+import io.appfactory.silvergrain.MainActivity
+import io.appfactory.silvergrain.data.ThemeMode
+import io.appfactory.silvergrain.platform.AppTier
+import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomScreen
+import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomTab
+import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomViewModel
+import io.appfactory.silvergrain.ui.screens.logbook.LogbookScreen
+import io.appfactory.silvergrain.ui.screens.logbook.LogbookViewModel
+import io.appfactory.silvergrain.ui.screens.meter.MeterScreen
+import io.appfactory.silvergrain.ui.screens.meter.MeterViewModel
+import io.appfactory.silvergrain.ui.screens.settings.SettingsScreen
+import io.appfactory.silvergrain.ui.theme.SilverGrainTheme
+import java.io.File
+import kotlinx.coroutines.launch
+
+private enum class SilverGrainDest(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val testTag: String,
+) {
+    METER(MainActivity.ROUTE_METER, "Meter", Icons.Default.Camera, "tab_meter"),
+    LOGBOOK(MainActivity.ROUTE_LOGBOOK, "Logbook", Icons.Default.Book, "tab_logbook"),
+    DARKROOM(MainActivity.ROUTE_DARKROOM, "Darkroom", Icons.Default.Timer, "tab_darkroom"),
+    SETTINGS(MainActivity.ROUTE_SETTINGS, "Settings", Icons.Default.Settings, "tab_settings"),
+}
 
 @Composable
-fun AppRoot(modifier: Modifier = Modifier) {
-    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = "SilverGrain",
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                text = "Distribution: ${DistributionInfo.CHANNEL}",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp),
+fun AppRoot(
+    initialRoute: String = MainActivity.ROUTE_METER,
+    containerOverride: AppContainer? = null,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val container = remember(context, containerOverride) { containerOverride ?: AppContainer.getInstance(context) }
+
+    val meterViewModel: MeterViewModel =
+        viewModel(
+            factory =
+                singleFactory {
+                    MeterViewModel(
+                        appContext = context.applicationContext,
+                        repository = container.repository,
+                        preferencesRepository = container.preferencesRepository,
+                        ambientLightMonitor = container.ambientLightMonitor,
+                    )
+                },
+        )
+    val logbookViewModel: LogbookViewModel =
+        viewModel(
+            factory =
+                singleFactory {
+                    LogbookViewModel(
+                        appContext = context.applicationContext,
+                        repository = container.repository,
+                        exporter = container.exporter,
+                    )
+                },
+        )
+    val darkroomViewModel: DarkroomViewModel =
+        viewModel(
+            factory = singleFactory { DarkroomViewModel(container.aiAdvisorRepository) },
+        )
+
+    val meterState by meterViewModel.uiState.collectAsStateWithLifecycle()
+    val logbookState by logbookViewModel.uiState.collectAsStateWithLifecycle()
+    val darkroomState by darkroomViewModel.uiState.collectAsStateWithLifecycle()
+    val tier by container.entitlementRepository.tier.collectAsStateWithLifecycle()
+    val entitlementSource by container.entitlementRepository.source.collectAsStateWithLifecycle()
+    val accountState by container.accountAuthRepository.accountState.collectAsStateWithLifecycle()
+
+    val darkTheme =
+        when (meterState.preferences.themeMode) {
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        }
+
+    SilverGrainTheme(
+        darkTheme = darkTheme,
+        dynamicColor = meterState.preferences.dynamicColor,
+    ) {
+        SilverGrainShell(
+            initialRoute = initialRoute,
+            container = container,
+            meterViewModel = meterViewModel,
+            logbookViewModel = logbookViewModel,
+            darkroomViewModel = darkroomViewModel,
+            meterState = meterState,
+            logbookState = logbookState,
+            darkroomState = darkroomState,
+            tier = tier,
+            entitlementSource = entitlementSource,
+            accountState = accountState,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SilverGrainShell(
+    initialRoute: String,
+    container: AppContainer,
+    meterViewModel: MeterViewModel,
+    logbookViewModel: LogbookViewModel,
+    darkroomViewModel: DarkroomViewModel,
+    meterState: io.appfactory.silvergrain.ui.screens.meter.MeterUiState,
+    logbookState: io.appfactory.silvergrain.ui.screens.logbook.LogbookUiState,
+    darkroomState: io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState,
+    tier: AppTier,
+    entitlementSource: io.appfactory.silvergrain.platform.EntitlementSource,
+    accountState: io.appfactory.silvergrain.platform.AccountState,
+    modifier: Modifier = Modifier,
+) {
+    val navController = rememberNavController()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    LaunchedEffect(meterState.statusMessage) {
+        meterState.statusMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            meterViewModel.clearStatusMessage()
+        }
+    }
+    LaunchedEffect(logbookState.exportMessage) {
+        logbookState.exportMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            logbookState.lastExportedFile?.let { file ->
+                shareExportedFile(context, file)
+            }
+            logbookViewModel.clearExportMessage()
+        }
+    }
+
+    val startDest =
+        SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route ?: MainActivity.ROUTE_METER
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = { SilverGrainBottomBar(navController = navController) },
+    ) { innerPadding ->
+        SilverGrainNavHost(
+            navController = navController,
+            startDest = startDest,
+            container = container,
+            meterViewModel = meterViewModel,
+            logbookViewModel = logbookViewModel,
+            darkroomViewModel = darkroomViewModel,
+            meterState = meterState,
+            logbookState = logbookState,
+            darkroomState = darkroomState,
+            tier = tier,
+            entitlementSource = entitlementSource,
+            accountState = accountState,
+            onEnableProPreview = {
+                scope.launch { container.entitlementRepository.setPreviewTier(AppTier.PRO) }
+            },
+            onSetProPreview = { enabled ->
+                scope.launch {
+                    container.entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
+                }
+            },
+            modifier = Modifier.padding(innerPadding),
+        )
+    }
+}
+
+@Composable
+private fun SilverGrainBottomBar(navController: androidx.navigation.NavHostController) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDest = navBackStackEntry?.destination
+    NavigationBar {
+        SilverGrainDest.entries.forEach { dest ->
+            val selected = currentDest?.hierarchy?.any { it.route == dest.route } == true
+            NavigationBarItem(
+                selected = selected,
+                onClick = {
+                    navController.navigate(dest.route) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(imageVector = dest.icon, contentDescription = dest.label) },
+                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag(dest.testTag),
             )
         }
     }
 }
+
+@Composable
+private fun SilverGrainNavHost(
+    navController: androidx.navigation.NavHostController,
+    startDest: String,
+    container: AppContainer,
+    meterViewModel: MeterViewModel,
+    logbookViewModel: LogbookViewModel,
+    darkroomViewModel: DarkroomViewModel,
+    meterState: io.appfactory.silvergrain.ui.screens.meter.MeterUiState,
+    logbookState: io.appfactory.silvergrain.ui.screens.logbook.LogbookUiState,
+    darkroomState: io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState,
+    tier: AppTier,
+    entitlementSource: io.appfactory.silvergrain.platform.EntitlementSource,
+    accountState: io.appfactory.silvergrain.platform.AccountState,
+    onEnableProPreview: () -> Unit,
+    onSetProPreview: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    NavHost(
+        navController = navController,
+        startDestination = startDest,
+        modifier = modifier,
+    ) {
+        composable(MainActivity.ROUTE_METER) {
+            MeterScreen(
+                uiState = meterState,
+                onStepDial = meterViewModel::stepDial,
+                onToggleLockMode = meterViewModel::toggleLockMode,
+                onSelectStock = meterViewModel::selectStock,
+                onPushPullChange = meterViewModel::setPushPullStops,
+                onCompensationChange = meterViewModel::setCompensationEv,
+                onFilterSelect = meterViewModel::setFilter,
+                onManualEvChange = meterViewModel::setManualEv,
+                onUseManualEvChange = meterViewModel::setUseManualEv,
+                onLogFrame = { meterViewModel.logCurrentFrame() },
+                onOpenReciprocity = {
+                    darkroomViewModel.selectStock(meterState.selectedStock)
+                    darkroomViewModel.setMeteredSeconds(meterState.solution.exactShutterSeconds)
+                    darkroomViewModel.selectTab(DarkroomTab.RECIPROCITY)
+                    navController.navigate(MainActivity.ROUTE_DARKROOM) { launchSingleTop = true }
+                },
+                onDismissOnboarding = meterViewModel::dismissOnboarding,
+            )
+        }
+        composable(MainActivity.ROUTE_LOGBOOK) {
+            LogbookScreen(
+                uiState = logbookState,
+                tier = tier,
+                currentMeterAperture = meterState.solution.aperture,
+                currentMeterShutter = meterState.solution.nearestShutterSeconds,
+                currentMeterEv100 = meterState.activeEv100,
+                onSelectRoll = logbookViewModel::selectRoll,
+                onCreateRoll = logbookViewModel::createRoll,
+                onLogQuickFrame = logbookViewModel::logQuickFrame,
+                onDeleteFrame = logbookViewModel::deleteFrame,
+                onArchiveRoll = logbookViewModel::archiveRoll,
+                onAddGearBody = logbookViewModel::addGearBody,
+                onDeleteGearBody = logbookViewModel::deleteGearBody,
+                onExportRoll = logbookViewModel::exportRoll,
+                onEnableProPreview = onEnableProPreview,
+            )
+        }
+        composable(MainActivity.ROUTE_DARKROOM) {
+            DarkroomScreen(
+                uiState = darkroomState,
+                tier = tier,
+                currentEv100 = meterState.activeEv100,
+                onSelectTab = darkroomViewModel::selectTab,
+                onSelectStock = darkroomViewModel::selectStock,
+                onMeteredSecondsChange = darkroomViewModel::setMeteredSeconds,
+                onToggleTimer = darkroomViewModel::toggleTimer,
+                onResetTimer = darkroomViewModel::resetTimer,
+                onDofFormatChange = darkroomViewModel::setDofFormat,
+                onDofFocalChange = darkroomViewModel::setDofFocalLength,
+                onDofApertureChange = darkroomViewModel::setDofAperture,
+                onDofFocusChange = darkroomViewModel::setDofFocusMeters,
+                onApplySunny16Ev = { ev ->
+                    meterViewModel.setManualEv(ev)
+                    navController.navigate(MainActivity.ROUTE_METER) { launchSingleTop = true }
+                },
+                onAdvisorNotesChange = darkroomViewModel::setAdvisorNotes,
+                onRequestAdvice = {
+                    darkroomViewModel.requestAdvice(
+                        sceneEv100 = meterState.activeEv100,
+                        pushPullStops = meterState.pushPullStops,
+                        filter = meterState.filterPreset,
+                    )
+                },
+                onEnableProPreview = onEnableProPreview,
+            )
+        }
+        composable(MainActivity.ROUTE_SETTINGS) {
+            SettingsScreen(
+                preferences = meterState.preferences,
+                tier = tier,
+                entitlementSource = entitlementSource,
+                accountState = accountState,
+                onToggleProPreview = onSetProPreview,
+                onCalibrationCChange = { c -> scope.launch { container.preferencesRepository.setCalibrationC(c) } },
+                onEvOffsetChange = { off -> scope.launch { container.preferencesRepository.setEvOffset(off) } },
+                onThemeModeChange = { m -> scope.launch { container.preferencesRepository.setThemeMode(m) } },
+                onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
+                onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
+                onSignIn = { act -> scope.launch { container.accountAuthRepository.signIn(act) } },
+                onSignOut = { scope.launch { container.accountAuthRepository.signOut() } },
+            )
+        }
+    }
+}
+
+private fun shareExportedFile(
+    context: android.content.Context,
+    file: File,
+) {
+    runCatching {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val mime = if (file.extension.equals("pdf", ignoreCase = true)) "application/pdf" else "text/csv"
+        val intent =
+            Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        val chooser = Intent.createChooser(intent, "Share ${file.name}")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+    }
+}
+
+private inline fun <reified T : ViewModel> singleFactory(crossinline create: () -> T): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+        override fun <VM : ViewModel> create(modelClass: Class<VM>): VM {
+            @Suppress("UNCHECKED_CAST")
+            return create() as VM
+        }
+    }

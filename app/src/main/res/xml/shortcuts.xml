@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="meter_scene"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_meter"
+        android:shortcutShortLabel="@string/shortcut_meter_short"
+        android:shortcutLongLabel="@string/shortcut_meter_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.appfactory.silvergrain"
+            android:targetClass="io.appfactory.silvergrain.MainActivity">
+            <extra android:name="extra_start_route" android:value="meter" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="log_frame"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_meter"
+        android:shortcutShortLabel="@string/shortcut_log_short"
+        android:shortcutLongLabel="@string/shortcut_log_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.appfactory.silvergrain"
+            android:targetClass="io.appfactory.silvergrain.MainActivity">
+            <extra android:name="extra_start_route" android:value="logbook" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="reciprocity_timer"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_meter"
+        android:shortcutShortLabel="@string/shortcut_timer_short"
+        android:shortcutLongLabel="@string/shortcut_timer_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.appfactory.silvergrain"
+            android:targetClass="io.appfactory.silvergrain.MainActivity">
+            <extra android:name="extra_start_route" android:value="darkroom" />
+        </intent>
+    </shortcut>
+</shortcuts>

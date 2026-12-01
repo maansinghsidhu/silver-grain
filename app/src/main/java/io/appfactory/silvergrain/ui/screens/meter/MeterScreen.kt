@@ -1,0 +1,434 @@
+package io.appfactory.silvergrain.ui.screens.meter
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.CameraRoll
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.domain.FilterPreset
+import io.appfactory.silvergrain.domain.MeterLockMode
+import io.appfactory.silvergrain.domain.OpticalExposureEngine
+import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
+import io.appfactory.silvergrain.ui.components.MechanicalExposureDial
+import java.util.Locale
+import kotlin.math.roundToInt
+
+@Composable
+fun MeterScreen(
+    uiState: MeterUiState,
+    onStepDial: (Int) -> Unit,
+    onToggleLockMode: () -> Unit,
+    onSelectStock: (io.appfactory.silvergrain.domain.FilmStock) -> Unit,
+    onPushPullChange: (Int) -> Unit,
+    onCompensationChange: (Double) -> Unit,
+    onFilterSelect: (FilterPreset) -> Unit,
+    onManualEvChange: (Double) -> Unit,
+    onUseManualEvChange: (Boolean) -> Unit,
+    onLogFrame: () -> Unit,
+    onOpenReciprocity: () -> Unit,
+    onDismissOnboarding: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showStockPicker by rememberSaveable { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+    val solution = uiState.solution
+
+    if (showStockPicker) {
+        FilmStockPickerDialog(
+            selectedStockId = uiState.selectedStock.id,
+            onSelect = onSelectStock,
+            onDismiss = { showStockPicker = false },
+        )
+    }
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        MeterTopBar(
+            stockName = uiState.selectedStock.fullName,
+            effectiveIso = solution.effectiveIso,
+            pushPullStops = uiState.pushPullStops,
+            onOpenStockPicker = { showStockPicker = true },
+            onStepPushPull = onPushPullChange,
+        )
+        if (!uiState.preferences.onboardingDismissed) {
+            CalibrationTipBanner(onDismiss = onDismissOnboarding)
+        }
+        MechanicalExposureDial(
+            solution = solution,
+            lockMode = uiState.lockMode,
+            apertureIndex = uiState.apertureIndex,
+            shutterIndex = uiState.shutterIndex,
+            hapticsEnabled = uiState.preferences.hapticsEnabled,
+            onStepDial = onStepDial,
+        )
+        MeterModeAndLogRow(
+            lockMode = uiState.lockMode,
+            activeRollTitle = uiState.activeRoll?.title,
+            nextFrameNum = (uiState.activeRoll?.loggedFrames ?: 0) + 1,
+            onToggleLock = onToggleLockMode,
+            onLogFrame = {
+                if (uiState.preferences.hapticsEnabled) {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onLogFrame()
+            },
+        )
+        if (solution.reciprocity.requiresCorrection) {
+            ReciprocityAlertCard(
+                metered = OpticalExposureEngine.formatShutterSpeed(solution.reciprocity.meteredSeconds),
+                corrected = OpticalExposureEngine.formatShutterSpeed(solution.reciprocity.correctedSeconds),
+                summary = solution.reciprocity.formulaSummary,
+                onOpenTimer = onOpenReciprocity,
+            )
+        }
+        EvSourceCard(
+            useManualEv = uiState.preferences.useManualEv,
+            hasHardwareSensor = uiState.hasHardwareSensor,
+            liveLux = uiState.liveLux,
+            activeEv100 = uiState.activeEv100,
+            manualEv100 = uiState.preferences.manualEv100,
+            onUseManualEvChange = onUseManualEvChange,
+            onManualEvChange = onManualEvChange,
+        )
+        CompensationAndFilterCard(
+            compensationEv = uiState.compensationEv,
+            selectedFilter = uiState.filterPreset,
+            onCompensationChange = onCompensationChange,
+            onFilterSelect = onFilterSelect,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun MeterTopBar(
+    stockName: String,
+    effectiveIso: Int,
+    pushPullStops: Int,
+    onOpenStockPicker: () -> Unit,
+    onStepPushPull: (Int) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            FilledTonalButton(
+                onClick = onOpenStockPicker,
+                modifier = Modifier.weight(1f).testTag("btn_stock_picker"),
+            ) {
+                Icon(imageVector = Icons.Default.CameraRoll, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "$stockName • EI $effectiveIso",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            val pushLabel = if (pushPullStops >= 0) "+$pushPullStops" else "$pushPullStops"
+            FilterChip(
+                selected = pushPullStops != 0,
+                onClick = {
+                    val next = if (pushPullStops >= 2) -1 else pushPullStops + 1
+                    onStepPushPull(next)
+                },
+                label = { Text("Push $pushLabel", maxLines = 1) },
+                modifier = Modifier.testTag("chip_push_pull"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CalibrationTipBanner(onDismiss: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Rangefinder ready: drag the dial or adjust EV below, then tap Log Frame.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Dismiss tip",
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MeterModeAndLogRow(
+    lockMode: MeterLockMode,
+    activeRollTitle: String?,
+    nextFrameNum: Int,
+    onToggleLock: () -> Unit,
+    onLogFrame: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        FilledTonalButton(
+            onClick = onToggleLock,
+            modifier = Modifier.weight(1f).testTag("lock_mode_toggle"),
+        ) {
+            Icon(imageVector = Icons.Default.Lock, contentDescription = null)
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = if (lockMode == MeterLockMode.APERTURE_PRIORITY) "Av Lock" else "Tv Lock",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Button(
+            onClick = onLogFrame,
+            enabled = activeRollTitle != null,
+            modifier = Modifier.weight(1.4f).testTag("btn_log_frame"),
+        ) {
+            Icon(imageVector = Icons.Default.CameraAlt, contentDescription = null)
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "Log Frame #$nextFrameNum",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReciprocityAlertCard(
+    metered: String,
+    corrected: String,
+    summary: String,
+    onOpenTimer: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    text = "Reciprocity Active: $metered -> $corrected",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            FilledTonalButton(
+                onClick = onOpenTimer,
+                modifier = Modifier.testTag("btn_open_reciprocity"),
+            ) {
+                Icon(imageVector = Icons.Default.Timer, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Timer", maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EvSourceCard(
+    useManualEv: Boolean,
+    hasHardwareSensor: Boolean,
+    liveLux: Float?,
+    activeEv100: Double,
+    manualEv100: Double,
+    onUseManualEvChange: (Boolean) -> Unit,
+    onManualEvChange: (Double) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Scene Light • ${OpticalExposureEngine.formatEv(activeEv100)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = useManualEv,
+                        onClick = { onUseManualEvChange(true) },
+                        label = { Text("Manual", maxLines = 1) },
+                        modifier = Modifier.testTag("ev_mode_manual"),
+                    )
+                    FilterChip(
+                        selected = !useManualEv,
+                        enabled = hasHardwareSensor,
+                        onClick = { onUseManualEvChange(false) },
+                        label = { Text("Sensor", maxLines = 1) },
+                        modifier = Modifier.testTag("ev_mode_sensor"),
+                    )
+                }
+            }
+            if (!useManualEv && liveLux != null) {
+                Text(
+                    text = String.format(Locale.US, "Ambient sensor: %.1f lux", liveLux),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            } else {
+                Slider(
+                    value = manualEv100.toFloat(),
+                    onValueChange = { onManualEvChange((it * 2f).roundToInt() / 2.0) },
+                    valueRange = 0f..17f,
+                    modifier = Modifier.fillMaxWidth().testTag("slider_manual_ev"),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf("Night 5" to 5.0, "Indoor 8" to 8.0, "Shade 12" to 12.0, "Sun 15" to 15.0).forEach {
+                        (label, ev) ->
+                        FilterChip(
+                            selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
+                            onClick = { onManualEvChange(ev) },
+                            label = { Text(label, maxLines = 1) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompensationAndFilterCard(
+    compensationEv: Double,
+    selectedFilter: FilterPreset,
+    onCompensationChange: (Double) -> Unit,
+    onFilterSelect: (FilterPreset) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Exposure Comp",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                )
+                Text(
+                    text = String.format(Locale.US, "%+.1f EV", compensationEv),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            Slider(
+                value = compensationEv.toFloat(),
+                onValueChange = { onCompensationChange((it * 2f).roundToInt() / 2.0) },
+                valueRange = -3f..3f,
+                steps = 11,
+                modifier = Modifier.fillMaxWidth().testTag("slider_ev_comp"),
+            )
+            Text(
+                text = "Filter Factor (${selectedFilter.label})",
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FilterPreset.entries.forEach { preset ->
+                    FilterChip(
+                        selected = preset == selectedFilter,
+                        onClick = { onFilterSelect(preset) },
+                        label = { Text("${preset.id.uppercase(Locale.US)} ${preset.shortCode}", maxLines = 1) },
+                        modifier = Modifier.testTag("filter_chip_${preset.id}"),
+                    )
+                }
+            }
+        }
+    }
+}

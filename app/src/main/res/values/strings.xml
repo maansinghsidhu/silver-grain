@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SilverGrain</string>
+    <string name="tile_meter_label">Instant EV Light Meter</string>
+    <string name="widget_roll_label">Loaded Film Roll</string>
+    <string name="widget_roll_description">Shows your loaded 35mm or 120 film stock, rated ISO, and current frame counter.</string>
+    <string name="shortcut_meter_short">Meter Scene</string>
+    <string name="shortcut_meter_long">Open EV Light Meter</string>
+    <string name="shortcut_log_short">Log Frame</string>
+    <string name="shortcut_log_long">Open Film Roll Logbook</string>
+    <string name="shortcut_timer_short">Reciprocity</string>
+    <string name="shortcut_timer_long">Open Reciprocity Timer</string>
 </resources>
