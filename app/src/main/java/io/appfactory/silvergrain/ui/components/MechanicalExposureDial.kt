@@ -50,13 +50,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.ExposureSolution
 import io.appfactory.silvergrain.domain.MeterLockMode
-import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import io.appfactory.silvergrain.ui.theme.MonoTabularStyle
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+
+private data class DialColors(
+    val outerRing: Color,
+    val tickMajor: Color,
+    val tickMinor: Color,
+    val brassRing: Color,
+    val safelight: Color,
+    val centerWell: Color,
+)
 
 @Composable
 fun MechanicalExposureDial(
@@ -69,98 +78,40 @@ fun MechanicalExposureDial(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    val latestOnStep by rememberUpdatedState(onStepDial)
-    val latestHaptics by rememberUpdatedState(hapticsEnabled)
-    var dragAccum by remember { mutableFloatStateOf(0f) }
-
     val targetRotation =
-        if (lockMode == MeterLockMode.APERTURE_PRIORITY) {
-            apertureIndex * 18f
-        } else {
-            shutterIndex * 18f
-        }
+        if (lockMode == MeterLockMode.APERTURE_PRIORITY) apertureIndex * 18f else shutterIndex * 18f
     val dialAngle by animateFloatAsState(
         targetValue = targetRotation,
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
         label = "dialRotation",
     )
-
-    val colors = MaterialTheme.colorScheme
-    val apertureLabel = OpticalExposureEngine.formatAperture(solution.aperture)
+    val apertureLabel = ExposureFormatters.formatAperture(solution.aperture)
     val shutterLabel =
         if (solution.reciprocity.requiresCorrection) {
-            OpticalExposureEngine.formatShutterSpeed(solution.reciprocity.correctedSeconds)
+            ExposureFormatters.formatShutterSpeed(solution.reciprocity.correctedSeconds)
         } else {
-            OpticalExposureEngine.formatShutterSpeed(solution.nearestShutterSeconds)
+            ExposureFormatters.formatShutterSpeed(solution.nearestShutterSeconds)
         }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        color = colors.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 2.dp,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(236.dp)
-                        .testTag("exposure_dial")
-                        .semantics {
-                            contentDescription =
-                                "Mechanical exposure dial: $apertureLabel at $shutterLabel, " +
-                                OpticalExposureEngine.formatEv(solution.ev100)
-                        }.pointerInput(Unit) {
-                            detectHorizontalDragGestures(
-                                onDragEnd = { dragAccum = 0f },
-                                onDragCancel = { dragAccum = 0f },
-                                onHorizontalDrag = { _, dragAmount ->
-                                    dragAccum += dragAmount
-                                    val threshold = 34f
-                                    if (dragAccum >= threshold) {
-                                        dragAccum = 0f
-                                        if (latestHaptics) {
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        }
-                                        latestOnStep(1)
-                                    } else if (dragAccum <= -threshold) {
-                                        dragAccum = 0f
-                                        if (latestHaptics) {
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        }
-                                        latestOnStep(-1)
-                                    }
-                                },
-                            )
-                        },
-                contentAlignment = Alignment.Center,
-            ) {
-                Canvas(modifier = Modifier.size(236.dp)) {
-                    drawRangefinderDial(
-                        dialAngle = dialAngle,
-                        outerRingColor = colors.surfaceContainerHigh,
-                        tickMajorColor = colors.onSurface,
-                        tickMinorColor = colors.outline,
-                        brassRingColor = colors.secondary,
-                        safelightColor = colors.primary,
-                        centerWellColor = colors.background,
-                    )
-                }
-
-                DialCenterReadout(
-                    apertureLabel = apertureLabel,
-                    shutterLabel = shutterLabel,
-                    evLabel = OpticalExposureEngine.formatEv(solution.ev100),
-                    isoLabel = "EI ${solution.effectiveIso}",
-                    isReciprocity = solution.reciprocity.requiresCorrection,
-                )
-            }
-
+            DialCanvasBox(
+                dialAngle = dialAngle,
+                solution = solution,
+                apertureLabel = apertureLabel,
+                shutterLabel = shutterLabel,
+                hapticsEnabled = hapticsEnabled,
+                onStepDial = onStepDial,
+            )
             Spacer(modifier = Modifier.height(10.dp))
-
             DialStepperRow(
                 lockMode = lockMode,
                 apertureLabel = apertureLabel,
@@ -175,6 +126,72 @@ fun MechanicalExposureDial(
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun DialCanvasBox(
+    dialAngle: Float,
+    solution: ExposureSolution,
+    apertureLabel: String,
+    shutterLabel: String,
+    hapticsEnabled: Boolean,
+    onStepDial: (Int) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val latestOnStep by rememberUpdatedState(onStepDial)
+    val latestHaptics by rememberUpdatedState(hapticsEnabled)
+    var dragAccum by remember { mutableFloatStateOf(0f) }
+    val colors = MaterialTheme.colorScheme
+    val dialColors =
+        DialColors(
+            outerRing = colors.surfaceContainerHigh,
+            tickMajor = colors.onSurface,
+            tickMinor = colors.outline,
+            brassRing = colors.secondary,
+            safelight = colors.primary,
+            centerWell = colors.background,
+        )
+
+    Box(
+        modifier =
+            Modifier
+                .size(236.dp)
+                .testTag("exposure_dial")
+                .semantics {
+                    contentDescription =
+                        "Mechanical exposure dial: $apertureLabel at $shutterLabel, " +
+                        ExposureFormatters.formatEv(solution.ev100)
+                }.pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = { dragAccum = 0f },
+                        onDragCancel = { dragAccum = 0f },
+                        onHorizontalDrag = { _, dragAmount ->
+                            dragAccum += dragAmount
+                            val threshold = 34f
+                            if (dragAccum >= threshold || dragAccum <= -threshold) {
+                                val step = if (dragAccum > 0f) 1 else -1
+                                dragAccum = 0f
+                                if (latestHaptics) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                latestOnStep(step)
+                            }
+                        },
+                    )
+                },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(236.dp)) {
+            drawRangefinderDial(dialAngle = dialAngle, colors = dialColors)
+        }
+        DialCenterReadout(
+            apertureLabel = apertureLabel,
+            shutterLabel = shutterLabel,
+            evLabel = ExposureFormatters.formatEv(solution.ev100),
+            isoLabel = "EI ${solution.effectiveIso}",
+            isReciprocity = solution.reciprocity.requiresCorrection,
+        )
     }
 }
 
@@ -289,19 +306,14 @@ private fun DialStepperRow(
 
 private fun DrawScope.drawRangefinderDial(
     dialAngle: Float,
-    outerRingColor: Color,
-    tickMajorColor: Color,
-    tickMinorColor: Color,
-    brassRingColor: Color,
-    safelightColor: Color,
-    centerWellColor: Color,
+    colors: DialColors,
 ) {
     val center = Offset(size.width / 2f, size.height / 2f)
     val outerRadius = size.minDimension / 2f - 4f
 
-    drawCircle(color = outerRingColor, radius = outerRadius, center = center)
+    drawCircle(color = colors.outerRing, radius = outerRadius, center = center)
     drawCircle(
-        color = tickMinorColor.copy(alpha = 0.7f),
+        color = colors.tickMinor.copy(alpha = 0.7f),
         radius = outerRadius,
         center = center,
         style = Stroke(width = 2.dp.toPx()),
@@ -319,7 +331,7 @@ private fun DrawScope.drawRangefinderDial(
                 center.y + ((outerRadius - 2.dp.toPx()) * sin(deg)).toFloat(),
             )
         drawLine(
-            color = if (isMajor) tickMajorColor else tickMinorColor,
+            color = if (isMajor) colors.tickMajor else colors.tickMinor,
             start = start,
             end = end,
             strokeWidth = if (isMajor) 2.2.dp.toPx() else 1.dp.toPx(),
@@ -329,25 +341,22 @@ private fun DrawScope.drawRangefinderDial(
 
     val brassRadius = outerRadius - 22.dp.toPx()
     drawCircle(
-        color = brassRingColor.copy(alpha = 0.85f),
+        color = colors.brassRing.copy(alpha = 0.85f),
         radius = brassRadius,
         center = center,
         style = Stroke(width = 2.5.dp.toPx()),
     )
+    drawCircle(color = colors.centerWell, radius = brassRadius - 8.dp.toPx(), center = center)
 
-    val innerWellRadius = brassRadius - 8.dp.toPx()
-    drawCircle(color = centerWellColor, radius = innerWellRadius, center = center)
-
-    // Top crimson safelight index needle (12 o'clock)
     drawLine(
-        color = safelightColor,
+        color = colors.safelight,
         start = Offset(center.x, center.y - outerRadius - 1.dp.toPx()),
         end = Offset(center.x, center.y - brassRadius + 2.dp.toPx()),
         strokeWidth = 3.5.dp.toPx(),
         cap = StrokeCap.Round,
     )
     drawCircle(
-        color = safelightColor,
+        color = colors.safelight,
         radius = 4.dp.toPx(),
         center = Offset(center.x, center.y - outerRadius + 1.dp.toPx()),
     )

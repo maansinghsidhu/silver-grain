@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
+import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStock
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
@@ -224,8 +225,8 @@ private fun ReciprocitySection(
 
             Text(
                 text =
-                    "Metered ${OpticalExposureEngine.formatDuration(rec.meteredSeconds)} -> " +
-                        "Corrected ${OpticalExposureEngine.formatDuration(rec.correctedSeconds)} " +
+                    "Metered ${ExposureFormatters.formatDuration(rec.meteredSeconds)} -> " +
+                        "Corrected ${ExposureFormatters.formatDuration(rec.correctedSeconds)} " +
                         String.format(Locale.US, "(+%.1f EV)", rec.addedStops),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
@@ -295,7 +296,7 @@ private fun ReciprocityTimerRing(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = OpticalExposureEngine.formatDuration(remainingSeconds.toDouble()),
+                text = ExposureFormatters.formatDuration(remainingSeconds.toDouble()),
                 style = MonoTabularStyle.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("timer_readout"),
@@ -369,7 +370,10 @@ private fun DofCalculatorCard(
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.testTag("dof_readout"),
             )
-            Text("Focal Length: ${uiState.dofFocalLengthMm.roundToInt()}mm", style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = "Focal Length: ${uiState.dofFocalLengthMm.roundToInt()}mm",
+                style = MaterialTheme.typography.labelLarge,
+            )
             Slider(
                 value = uiState.dofFocalLengthMm.toFloat(),
                 onValueChange = { onFocalChange(it.roundToInt().toDouble()) },
@@ -392,7 +396,7 @@ private fun DofCalculatorCard(
                     FilterChip(
                         selected = uiState.dofAperture == fStop,
                         onClick = { onApertureChange(fStop) },
-                        label = { Text(OpticalExposureEngine.formatAperture(fStop), maxLines = 1) },
+                        label = { Text(ExposureFormatters.formatAperture(fStop), maxLines = 1) },
                     )
                 }
             }
@@ -455,7 +459,7 @@ private fun AiAdvisorSection(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("AI Darkroom & Exposure Advisor", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Engine: ${uiState.advisorEngineLabel} • Scene ${OpticalExposureEngine.formatEv(currentEv100)}",
+                text = "Engine: ${uiState.advisorEngineLabel} • Scene ${ExposureFormatters.formatEv(currentEv100)}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 2,

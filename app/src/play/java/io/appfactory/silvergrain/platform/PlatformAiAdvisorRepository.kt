@@ -7,8 +7,8 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
 import io.appfactory.silvergrain.domain.AdvisorRequest
+import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.OfflineDarkroomHeuristicEngine
-import io.appfactory.silvergrain.domain.OpticalExposureEngine
 
 class PlatformAiAdvisorRepository(
     private val context: Context,
@@ -43,7 +43,7 @@ class PlatformAiAdvisorRepository(
                 """
                 You are an expert analog darkroom printer and optical metering technician.
                 Film stock: ${request.stock.fullName} (Box ISO ${request.stock.boxIso}, ${request.stock.process})
-                Scene light: ${OpticalExposureEngine.formatEv(request.sceneEv100)}, Rated EI: ${request.ratedIso}
+                Scene light: ${ExposureFormatters.formatEv(request.sceneEv100)}, Rated EI: ${request.ratedIso}
                 Push/Pull: ${request.pushPullStops} EV, Filter: ${request.filter.label}
                 Scene notes: ${request.sceneNotes.ifBlank { "General handheld shooting" }}
 

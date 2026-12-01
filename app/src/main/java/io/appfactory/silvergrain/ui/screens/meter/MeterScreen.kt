@@ -41,9 +41,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.MeterLockMode
-import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
 import io.appfactory.silvergrain.ui.components.MechanicalExposureDial
 import java.util.Locale
@@ -117,8 +117,8 @@ fun MeterScreen(
         )
         if (solution.reciprocity.requiresCorrection) {
             ReciprocityAlertCard(
-                metered = OpticalExposureEngine.formatShutterSpeed(solution.reciprocity.meteredSeconds),
-                corrected = OpticalExposureEngine.formatShutterSpeed(solution.reciprocity.correctedSeconds),
+                metered = ExposureFormatters.formatShutterSpeed(solution.reciprocity.meteredSeconds),
+                corrected = ExposureFormatters.formatShutterSpeed(solution.reciprocity.correctedSeconds),
                 summary = solution.reciprocity.formulaSummary,
                 onOpenTimer = onOpenReciprocity,
             )
@@ -322,7 +322,7 @@ private fun EvSourceCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Scene Light • ${OpticalExposureEngine.formatEv(activeEv100)}",
+                    text = "Scene Light • ${ExposureFormatters.formatEv(activeEv100)}",
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

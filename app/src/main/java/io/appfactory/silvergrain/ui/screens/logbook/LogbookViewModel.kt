@@ -12,6 +12,7 @@ import io.appfactory.silvergrain.data.RollWithFrameCount
 import io.appfactory.silvergrain.data.SilverGrainRepository
 import io.appfactory.silvergrain.domain.ExportFrameRow
 import io.appfactory.silvergrain.domain.ExportRollSummary
+import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilterPreset
@@ -28,6 +29,16 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class NewRollRequest(
+    val title: String,
+    val stockId: String,
+    val format: FilmFormat,
+    val pushPullStops: Int,
+    val cameraName: String,
+    val lensName: String,
+    val focalLengthMm: Int,
+)
+
 data class LogbookUiState(
     val rolls: List<RollWithFrameCount> = emptyList(),
     val selectedRollId: Long? = null,
@@ -37,7 +48,10 @@ data class LogbookUiState(
     val lastExportedFile: File? = null,
 ) {
     val selectedRoll: RollWithFrameCount?
-        get() = rolls.firstOrNull { it.id == selectedRollId } ?: rolls.firstOrNull { it.isActive } ?: rolls.firstOrNull()
+        get() =
+            rolls.firstOrNull { it.id == selectedRollId }
+                ?: rolls.firstOrNull { it.isActive }
+                ?: rolls.firstOrNull()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -83,31 +97,23 @@ class LogbookViewModel(
         _uiState.update { it.copy(selectedRollId = rollId) }
     }
 
-    fun createRoll(
-        title: String,
-        stockId: String,
-        format: FilmFormat,
-        pushPullStops: Int,
-        cameraName: String,
-        lensName: String,
-        focalLengthMm: Int,
-    ) {
-        val stock = FilmStockCatalog.findById(stockId)
-        val ratedIso = OpticalExposureEngine.effectiveIso(stock.boxIso, pushPullStops)
+    fun createRoll(request: NewRollRequest) {
+        val stock = FilmStockCatalog.findById(request.stockId)
+        val ratedIso = OpticalExposureEngine.effectiveIso(stock.boxIso, request.pushPullStops)
         viewModelScope.launch(Dispatchers.IO) {
             repository.filmRollDao.clearActiveFlags()
             val rollId =
                 repository.filmRollDao.insert(
                     FilmRollEntity(
-                        title = title.ifBlank { "${stock.name} Roll" },
+                        title = request.title.ifBlank { "${stock.name} Roll" },
                         stockId = stock.id,
-                        formatName = format.name,
+                        formatName = request.format.name,
                         ratedIso = ratedIso,
-                        pushPullStops = pushPullStops,
-                        totalFrames = format.defaultFrameCount,
-                        cameraName = cameraName.ifBlank { "35mm Body" },
-                        lensName = lensName.ifBlank { "${focalLengthMm}mm Lens" },
-                        focalLengthMm = focalLengthMm.coerceIn(12, 600),
+                        pushPullStops = request.pushPullStops,
+                        totalFrames = request.format.defaultFrameCount,
+                        cameraName = request.cameraName.ifBlank { "35mm Body" },
+                        lensName = request.lensName.ifBlank { "${request.focalLengthMm}mm Lens" },
+                        focalLengthMm = request.focalLengthMm.coerceIn(12, 600),
                         isActive = true,
                         isArchived = false,
                         devProcess = stock.process,
@@ -226,8 +232,8 @@ class LogbookViewModel(
                     ExportFrameRow(
                         frameNumber = frame.frameNumber,
                         capturedAtMillis = frame.capturedAtMillis,
-                        apertureLabel = OpticalExposureEngine.formatAperture(frame.aperture),
-                        shutterLabel = OpticalExposureEngine.formatShutterSpeed(frame.shutterSeconds),
+                        apertureLabel = ExposureFormatters.formatAperture(frame.aperture),
+                        shutterLabel = ExposureFormatters.formatShutterSpeed(frame.shutterSeconds),
                         ev100 = frame.ev100,
                         filterLabel = filter.label,
                         compensationEv = frame.compensationEv,

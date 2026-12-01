@@ -1,7 +1,6 @@
 package io.appfactory.silvergrain.data
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -49,14 +48,8 @@ interface FilmRollDao {
     @Query("SELECT COUNT(*) FROM film_rolls")
     suspend fun countRolls(): Int
 
-    @Query("SELECT * FROM film_rolls WHERE id = :rollId LIMIT 1")
-    suspend fun getById(rollId: Long): FilmRollEntity?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(roll: FilmRollEntity): Long
-
-    @Update
-    suspend fun update(roll: FilmRollEntity)
 
     @Query("UPDATE film_rolls SET isActive = 0")
     suspend fun clearActiveFlags()
@@ -85,9 +78,6 @@ interface FilmRollDao {
         devProcess: String,
         labNotes: String,
     )
-
-    @Delete
-    suspend fun delete(roll: FilmRollEntity)
 }
 
 @Dao

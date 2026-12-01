@@ -4,6 +4,9 @@ import io.appfactory.silvergrain.domain.AdvisorRequest
 import io.appfactory.silvergrain.domain.ExportFormatter
 import io.appfactory.silvergrain.domain.ExportFrameRow
 import io.appfactory.silvergrain.domain.ExportRollSummary
+import io.appfactory.silvergrain.domain.ExposureAdjustment
+import io.appfactory.silvergrain.domain.ExposureFormatters
+import io.appfactory.silvergrain.domain.ExposureSolveRequest
 import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilterPreset
@@ -64,7 +67,7 @@ class OpticalExposureEngineTest {
                 aperture = 16.0,
             )
         assertEquals(1.0 / 128.0, shutterIso100, 1e-6)
-        assertEquals(1.0 / 125.0, OpticalExposureEngine.nearestStandardShutter(shutterIso100), 1e-6)
+        assertEquals(1.0 / 125.0, ExposureFormatters.nearestStandardShutter(shutterIso100), 1e-6)
 
         val shutterIso400 =
             OpticalExposureEngine.solveShutterSeconds(
@@ -73,7 +76,7 @@ class OpticalExposureEngineTest {
                 aperture = 16.0,
             )
         assertEquals(1.0 / 512.0, shutterIso400, 1e-6)
-        assertEquals(1.0 / 500.0, OpticalExposureEngine.nearestStandardShutter(shutterIso400), 1e-6)
+        assertEquals(1.0 / 500.0, ExposureFormatters.nearestStandardShutter(shutterIso400), 1e-6)
 
         val apertureIso100 =
             OpticalExposureEngine.solveAperture(
@@ -81,7 +84,7 @@ class OpticalExposureEngineTest {
                 effectiveIso = 100,
                 shutterSeconds = 1.0 / 125.0,
             )
-        assertEquals(16.0, OpticalExposureEngine.nearestStandardAperture(apertureIso100), 1e-6)
+        assertEquals(16.0, ExposureFormatters.nearestStandardAperture(apertureIso100), 1e-6)
 
         val apertureIso400 =
             OpticalExposureEngine.solveAperture(
@@ -89,7 +92,7 @@ class OpticalExposureEngineTest {
                 effectiveIso = 400,
                 shutterSeconds = 1.0 / 500.0,
             )
-        assertEquals(16.0, OpticalExposureEngine.nearestStandardAperture(apertureIso400), 1e-6)
+        assertEquals(16.0, ExposureFormatters.nearestStandardAperture(apertureIso400), 1e-6)
     }
 
     @Test
@@ -105,7 +108,7 @@ class OpticalExposureEngineTest {
                 ev100 = 12.0,
                 effectiveIso = 100,
                 aperture = 8.0,
-                filterStops = FilterPreset.RED_25.filterFactorStops,
+                adjustment = ExposureAdjustment(filterStops = FilterPreset.RED_25.filterFactorStops),
             )
         assertEquals(8.0, red25Shutter / baseShutter, 1e-6)
 
@@ -114,7 +117,7 @@ class OpticalExposureEngineTest {
                 ev100 = 12.0,
                 effectiveIso = 100,
                 aperture = 8.0,
-                bellowsStops = 2.0,
+                adjustment = ExposureAdjustment(bellowsStops = 2.0),
             )
         assertEquals(4.0, bellowsShutter / baseShutter, 1e-6)
 
@@ -123,8 +126,11 @@ class OpticalExposureEngineTest {
                 ev100 = 12.0,
                 effectiveIso = 100,
                 aperture = 8.0,
-                filterStops = FilterPreset.RED_25.filterFactorStops,
-                bellowsStops = 1.0,
+                adjustment =
+                    ExposureAdjustment(
+                        filterStops = FilterPreset.RED_25.filterFactorStops,
+                        bellowsStops = 1.0,
+                    ),
             )
         assertEquals(16.0, combinedShutter / baseShutter, 1e-6)
     }
@@ -134,12 +140,14 @@ class OpticalExposureEngineTest {
         val hp5 = FilmStockCatalog.findById("ilford-hp5-plus")
         val avSolution =
             OpticalExposureEngine.solveExposure(
-                ev100 = 13.0,
-                stock = hp5,
-                pushPullStops = 1,
-                lockMode = MeterLockMode.APERTURE_PRIORITY,
-                selectedAperture = 8.0,
-                selectedShutterSeconds = 1.0 / 125.0,
+                ExposureSolveRequest(
+                    ev100 = 13.0,
+                    stock = hp5,
+                    pushPullStops = 1,
+                    lockMode = MeterLockMode.APERTURE_PRIORITY,
+                    selectedAperture = 8.0,
+                    selectedShutterSeconds = 1.0 / 125.0,
+                ),
             )
         assertEquals(800, avSolution.effectiveIso)
         assertEquals(8.0, avSolution.aperture, 1e-6)
@@ -147,12 +155,14 @@ class OpticalExposureEngineTest {
 
         val tvSolution =
             OpticalExposureEngine.solveExposure(
-                ev100 = 13.0,
-                stock = hp5,
-                pushPullStops = 0,
-                lockMode = MeterLockMode.SHUTTER_PRIORITY,
-                selectedAperture = 2.0,
-                selectedShutterSeconds = 1.0 / 500.0,
+                ExposureSolveRequest(
+                    ev100 = 13.0,
+                    stock = hp5,
+                    pushPullStops = 0,
+                    lockMode = MeterLockMode.SHUTTER_PRIORITY,
+                    selectedAperture = 2.0,
+                    selectedShutterSeconds = 1.0 / 500.0,
+                ),
             )
         assertEquals(400, tvSolution.effectiveIso)
         assertEquals(1.0 / 500.0, tvSolution.exactShutterSeconds, 1e-6)

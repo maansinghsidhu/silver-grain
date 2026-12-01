@@ -141,20 +141,20 @@ class DarkroomViewModel(
         }
     }
 
-    fun setDofFormat(format: FilmFormat) {
-        _uiState.update { it.copy(dofFormat = format) }
-    }
-
-    fun setDofFocalLength(mm: Double) {
-        _uiState.update { it.copy(dofFocalLengthMm = mm.coerceIn(14.0, 300.0)) }
-    }
-
-    fun setDofAperture(aperture: Double) {
-        _uiState.update { it.copy(dofAperture = aperture) }
-    }
-
-    fun setDofFocusMeters(meters: Double) {
-        _uiState.update { it.copy(dofFocusMeters = meters.coerceIn(0.5, 50.0)) }
+    fun updateDof(
+        format: FilmFormat? = null,
+        focalLengthMm: Double? = null,
+        aperture: Double? = null,
+        focusMeters: Double? = null,
+    ) {
+        _uiState.update { state ->
+            state.copy(
+                dofFormat = format ?: state.dofFormat,
+                dofFocalLengthMm = focalLengthMm?.coerceIn(14.0, 300.0) ?: state.dofFocalLengthMm,
+                dofAperture = aperture ?: state.dofAperture,
+                dofFocusMeters = focusMeters?.coerceIn(0.5, 50.0) ?: state.dofFocusMeters,
+            )
+        }
     }
 
     fun setAdvisorNotes(notes: String) {

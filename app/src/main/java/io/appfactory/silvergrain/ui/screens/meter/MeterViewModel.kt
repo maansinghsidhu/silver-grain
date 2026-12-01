@@ -10,7 +10,9 @@ import io.appfactory.silvergrain.data.MeterPreferences
 import io.appfactory.silvergrain.data.MeterPreferencesRepository
 import io.appfactory.silvergrain.data.RollWithFrameCount
 import io.appfactory.silvergrain.data.SilverGrainRepository
+import io.appfactory.silvergrain.domain.ExposureAdjustment
 import io.appfactory.silvergrain.domain.ExposureSolution
+import io.appfactory.silvergrain.domain.ExposureSolveRequest
 import io.appfactory.silvergrain.domain.FilmStock
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilterPreset
@@ -55,15 +57,20 @@ data class MeterUiState(
     val solution: ExposureSolution
         get() =
             OpticalExposureEngine.solveExposure(
-                ev100 = activeEv100,
-                stock = selectedStock,
-                pushPullStops = pushPullStops,
-                lockMode = lockMode,
-                selectedAperture = OpticalExposureEngine.standardApertures[apertureIndex],
-                selectedShutterSeconds = OpticalExposureEngine.standardShutters[shutterIndex],
-                compensationEv = compensationEv,
-                filterStops = filterPreset.filterFactorStops,
-                bellowsStops = bellowsStops,
+                ExposureSolveRequest(
+                    ev100 = activeEv100,
+                    stock = selectedStock,
+                    pushPullStops = pushPullStops,
+                    lockMode = lockMode,
+                    selectedAperture = OpticalExposureEngine.standardApertures[apertureIndex],
+                    selectedShutterSeconds = OpticalExposureEngine.standardShutters[shutterIndex],
+                    adjustment =
+                        ExposureAdjustment(
+                            compensationEv = compensationEv,
+                            filterStops = filterPreset.filterFactorStops,
+                            bellowsStops = bellowsStops,
+                        ),
+                ),
             )
 }
 
@@ -149,20 +156,13 @@ class MeterViewModel(
         _uiState.update { it.copy(filterPreset = preset) }
     }
 
-    fun setBellowsStops(stops: Double) {
-        _uiState.update { it.copy(bellowsStops = stops.coerceIn(0.0, 3.0)) }
-    }
-
-    fun setManualEv(ev100: Double) {
+    fun updateManualEv(
+        ev100: Double? = null,
+        manual: Boolean? = null,
+    ) {
         viewModelScope.launch {
-            preferencesRepository.setManualEv100(ev100)
-            preferencesRepository.setUseManualEv(true)
-        }
-    }
-
-    fun setUseManualEv(manual: Boolean) {
-        viewModelScope.launch {
-            preferencesRepository.setUseManualEv(manual)
+            ev100?.let { preferencesRepository.setManualEv100(it) }
+            manual?.let { preferencesRepository.setUseManualEv(it) }
         }
     }
 

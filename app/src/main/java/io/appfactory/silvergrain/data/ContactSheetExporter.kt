@@ -73,7 +73,7 @@ class ContactSheetExporter(
         canvas.drawText("SILVERGRAIN ARCHIVAL CONTACT SHEET", 36f, 44f, accentPaint)
         canvas.drawText(roll.title.take(44), 36f, 68f, titlePaint)
         canvas.drawText(
-            "${roll.stockName}  |  EI ${roll.ratedIso} (Box ${roll.boxIso})  |  ${roll.formatLabel}  |  ${roll.process}",
+            "${roll.stockName} | EI ${roll.ratedIso} (Box ${roll.boxIso}) | ${roll.formatLabel} | ${roll.process}",
             36f,
             88f,
             bodyPaint,

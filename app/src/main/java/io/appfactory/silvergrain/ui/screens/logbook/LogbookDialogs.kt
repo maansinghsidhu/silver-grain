@@ -35,7 +35,7 @@ fun NewFilmRollDialog(
     defaultCameraName: String,
     defaultLensName: String,
     defaultFocalMm: Int,
-    onCreate: (String, String, FilmFormat, Int, String, String, Int) -> Unit,
+    onCreate: (NewRollRequest) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var title by remember { mutableStateOf("") }
@@ -72,28 +72,12 @@ fun NewFilmRollDialog(
                 ) {
                     Text("${stock.fullName} (ISO ${stock.boxIso})", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    FilmFormat.entries.forEach { item ->
-                        FilterChip(
-                            selected = format == item,
-                            onClick = { format = item },
-                            label = { Text(item.label, maxLines = 1) },
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(-1, 0, 1, 2).forEach { stop ->
-                        val label = if (stop == 0) "Box" else if (stop > 0) "+$stop" else "$stop"
-                        FilterChip(
-                            selected = pushStops == stop,
-                            onClick = { pushStops = stop },
-                            label = { Text(label, maxLines = 1) },
-                        )
-                    }
-                }
+                FormatAndPushSelectors(
+                    format = format,
+                    pushStops = pushStops,
+                    onFormatSelect = { format = it },
+                    onPushSelect = { pushStops = it },
+                )
                 OutlinedTextField(
                     value = camera,
                     onValueChange = { camera = it },
@@ -113,7 +97,17 @@ fun NewFilmRollDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onCreate(title, stock.id, format, pushStops, camera, lens, defaultFocalMm)
+                    onCreate(
+                        NewRollRequest(
+                            title = title,
+                            stockId = stock.id,
+                            format = format,
+                            pushPullStops = pushStops,
+                            cameraName = camera,
+                            lensName = lens,
+                            focalLengthMm = defaultFocalMm,
+                        ),
+                    )
                     onDismiss()
                 },
                 modifier = Modifier.testTag("dialog_save_roll"),
@@ -125,6 +119,37 @@ fun NewFilmRollDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+@Composable
+private fun FormatAndPushSelectors(
+    format: FilmFormat,
+    pushStops: Int,
+    onFormatSelect: (FilmFormat) -> Unit,
+    onPushSelect: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        FilmFormat.entries.forEach { item ->
+            FilterChip(
+                selected = format == item,
+                onClick = { onFormatSelect(item) },
+                label = { Text(item.label, maxLines = 1) },
+            )
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(-1, 0, 1, 2).forEach { stop ->
+            val label = if (stop == 0) "Box" else if (stop > 0) "+$stop" else "$stop"
+            FilterChip(
+                selected = pushStops == stop,
+                onClick = { onPushSelect(stop) },
+                label = { Text(label, maxLines = 1) },
+            )
+        }
+    }
 }
 
 @Composable

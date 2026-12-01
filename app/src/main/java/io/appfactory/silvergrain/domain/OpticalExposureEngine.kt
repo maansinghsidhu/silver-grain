@@ -54,6 +54,24 @@ data class DepthOfFieldResult(
     val isInfinityFar: Boolean,
 )
 
+data class ExposureAdjustment(
+    val compensationEv: Double = 0.0,
+    val filterStops: Double = 0.0,
+    val bellowsStops: Double = 0.0,
+) {
+    val totalEvShift: Double get() = compensationEv + filterStops + bellowsStops
+}
+
+data class ExposureSolveRequest(
+    val ev100: Double,
+    val stock: FilmStock,
+    val pushPullStops: Int = 0,
+    val lockMode: MeterLockMode = MeterLockMode.APERTURE_PRIORITY,
+    val selectedAperture: Double = 5.6,
+    val selectedShutterSeconds: Double = 1.0 / 250.0,
+    val adjustment: ExposureAdjustment = ExposureAdjustment(),
+)
+
 data class ExposureSolution(
     val ev100: Double,
     val effectiveEv: Double,
@@ -125,8 +143,18 @@ object OpticalExposureEngine {
             Sunny16Condition("Heavy Overcast / Shade", 12.0, "f/5.6", "Open shade, sunset, or deep cloud layer"),
             Sunny16Condition("Golden Hour / Storm", 11.0, "f/4", "Low sun angle or dramatic storm clouds"),
             Sunny16Condition("Blue Hour / Bright Indoor", 9.0, "f/2", "Dusk sky or sunlit window interior"),
-            Sunny16Condition("Night Street / Cafe", 6.0, "f/1.4 @ 1/15s", "Lit storefronts, neon, or warm tungsten room"),
-            Sunny16Condition("Candlelight / Dim Night", 4.0, "Tripod / Bulb", "Low ambient light requiring tripod & reciprocity"),
+            Sunny16Condition(
+                title = "Night Street / Cafe",
+                ev100 = 6.0,
+                apertureHint = "f/1.4 @ 1/15s",
+                description = "Lit storefronts, neon, or warm tungsten room",
+            ),
+            Sunny16Condition(
+                title = "Candlelight / Dim Night",
+                ev100 = 4.0,
+                apertureHint = "Tripod / Bulb",
+                description = "Low ambient light requiring tripod & reciprocity",
+            ),
         )
 
     fun log2(value: Double): Double = ln(value) / ln(2.0)
@@ -174,13 +202,11 @@ object OpticalExposureEngine {
         ev100: Double,
         effectiveIso: Int,
         aperture: Double,
-        compensationEv: Double = 0.0,
-        filterStops: Double = 0.0,
-        bellowsStops: Double = 0.0,
+        adjustment: ExposureAdjustment = ExposureAdjustment(),
     ): Double {
         val safeN = aperture.coerceAtLeast(0.7)
         val safeIso = effectiveIso.coerceAtLeast(6)
-        val effectiveEv = ev100 + log2(safeIso / 100.0) - compensationEv - filterStops - bellowsStops
+        val effectiveEv = ev100 + log2(safeIso / 100.0) - adjustment.totalEvShift
         return (safeN * safeN) / 2.0.pow(effectiveEv)
     }
 
@@ -188,60 +214,44 @@ object OpticalExposureEngine {
         ev100: Double,
         effectiveIso: Int,
         shutterSeconds: Double,
-        compensationEv: Double = 0.0,
-        filterStops: Double = 0.0,
-        bellowsStops: Double = 0.0,
+        adjustment: ExposureAdjustment = ExposureAdjustment(),
     ): Double {
         val safeT = shutterSeconds.coerceAtLeast(1.0 / 32000.0)
         val safeIso = effectiveIso.coerceAtLeast(6)
-        val effectiveEv = ev100 + log2(safeIso / 100.0) - compensationEv - filterStops - bellowsStops
+        val effectiveEv = ev100 + log2(safeIso / 100.0) - adjustment.totalEvShift
         return sqrt(safeT * 2.0.pow(effectiveEv)).coerceIn(0.95, 64.0)
     }
 
-    fun solveExposure(
-        ev100: Double,
-        stock: FilmStock,
-        pushPullStops: Int,
-        lockMode: MeterLockMode,
-        selectedAperture: Double,
-        selectedShutterSeconds: Double,
-        compensationEv: Double = 0.0,
-        filterStops: Double = 0.0,
-        bellowsStops: Double = 0.0,
-    ): ExposureSolution {
-        val ei = effectiveIso(stock.boxIso, pushPullStops)
-        val effectiveEv = ev100 + log2(ei / 100.0) - compensationEv - filterStops - bellowsStops
+    fun solveExposure(request: ExposureSolveRequest): ExposureSolution {
+        val ei = effectiveIso(request.stock.boxIso, request.pushPullStops)
+        val effectiveEv = request.ev100 + log2(ei / 100.0) - request.adjustment.totalEvShift
         val aperture: Double
         val exactShutter: Double
-        if (lockMode == MeterLockMode.APERTURE_PRIORITY) {
-            aperture = selectedAperture
+        if (request.lockMode == MeterLockMode.APERTURE_PRIORITY) {
+            aperture = request.selectedAperture
             exactShutter =
                 solveShutterSeconds(
-                    ev100 = ev100,
+                    ev100 = request.ev100,
                     effectiveIso = ei,
-                    aperture = selectedAperture,
-                    compensationEv = compensationEv,
-                    filterStops = filterStops,
-                    bellowsStops = bellowsStops,
+                    aperture = request.selectedAperture,
+                    adjustment = request.adjustment,
                 )
         } else {
-            exactShutter = selectedShutterSeconds
+            exactShutter = request.selectedShutterSeconds
             aperture =
-                nearestStandardAperture(
+                ExposureFormatters.nearestStandardAperture(
                     solveAperture(
-                        ev100 = ev100,
+                        ev100 = request.ev100,
                         effectiveIso = ei,
-                        shutterSeconds = selectedShutterSeconds,
-                        compensationEv = compensationEv,
-                        filterStops = filterStops,
-                        bellowsStops = bellowsStops,
+                        shutterSeconds = request.selectedShutterSeconds,
+                        adjustment = request.adjustment,
                     ),
                 )
         }
-        val nearestShutter = nearestStandardShutter(exactShutter)
-        val reciprocity = calculateReciprocity(exactShutter, stock)
+        val nearestShutter = ExposureFormatters.nearestStandardShutter(exactShutter)
+        val reciprocity = calculateReciprocity(exactShutter, request.stock)
         return ExposureSolution(
-            ev100 = ev100,
+            ev100 = request.ev100,
             effectiveEv = effectiveEv,
             effectiveIso = ei,
             aperture = aperture,
@@ -259,12 +269,13 @@ object OpticalExposureEngine {
         return when (val model = stock.reciprocityModel) {
             is ReciprocityModel.PowerLaw -> {
                 if (safeMetered < model.thresholdSeconds) {
+                    val thresholdLabel = ExposureFormatters.formatDuration(model.thresholdSeconds)
                     ReciprocityResult(
                         meteredSeconds = safeMetered,
                         correctedSeconds = safeMetered,
                         addedStops = 0.0,
                         requiresCorrection = false,
-                        formulaSummary = "Linear response (< ${formatDuration(model.thresholdSeconds)})",
+                        formulaSummary = "Linear response (< $thresholdLabel)",
                     )
                 } else {
                     val corrected = safeMetered.pow(model.pFactor)
@@ -348,12 +359,18 @@ object OpticalExposureEngine {
             isInfinityFar = isInfinity,
         )
     }
+}
 
+object ExposureFormatters {
     fun nearestStandardAperture(target: Double): Double =
-        standardApertures.minBy { abs(log2(it) - log2(target.coerceAtLeast(0.5))) }
+        OpticalExposureEngine.standardApertures.minBy {
+            abs(OpticalExposureEngine.log2(it) - OpticalExposureEngine.log2(target.coerceAtLeast(0.5)))
+        }
 
     fun nearestStandardShutter(target: Double): Double =
-        standardShutters.minBy { abs(log2(it) - log2(target.coerceAtLeast(1.0 / 32000.0))) }
+        OpticalExposureEngine.standardShutters.minBy {
+            abs(OpticalExposureEngine.log2(it) - OpticalExposureEngine.log2(target.coerceAtLeast(1.0 / 32000.0)))
+        }
 
     fun formatAperture(aperture: Double): String =
         if (aperture >= 10.0 && abs(aperture - aperture.roundToInt()) < 0.05) {

@@ -45,9 +45,9 @@ import androidx.compose.ui.unit.dp
 import io.appfactory.silvergrain.data.FrameLogEntity
 import io.appfactory.silvergrain.data.GearBodyEntity
 import io.appfactory.silvergrain.data.RollWithFrameCount
+import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStockCatalog
-import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import io.appfactory.silvergrain.platform.AppTier
 
 @Composable
@@ -58,7 +58,7 @@ fun LogbookScreen(
     currentMeterShutter: Double,
     currentMeterEv100: Double,
     onSelectRoll: (Long) -> Unit,
-    onCreateRoll: (String, String, FilmFormat, Int, String, String, Int) -> Unit,
+    onCreateRoll: (NewRollRequest) -> Unit,
     onLogQuickFrame: (Double, Double, Double, String) -> Unit,
     onDeleteFrame: (Long) -> Unit,
     onArchiveRoll: (Long, String, String) -> Unit,
@@ -175,7 +175,11 @@ private fun LogbookListContent(
         }
 
         item {
-            Text(text = "Frame Exposures (${uiState.frames.size})", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(
+                text = "Frame Exposures (${uiState.frames.size})",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+            )
         }
 
         if (uiState.frames.isEmpty()) {
@@ -350,40 +354,55 @@ private fun ActiveRollHeroCard(
                     }
                 }
             }
-            if (tier == AppTier.PRO) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = onExportCsv,
-                        modifier = Modifier.weight(1f).testTag("btn_export_csv"),
-                    ) {
-                        Icon(imageVector = Icons.Default.Description, contentDescription = null)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("EXIF CSV", maxLines = 1)
-                    }
-                    OutlinedButton(
-                        onClick = onExportPdf,
-                        modifier = Modifier.weight(1f).testTag("btn_export_pdf"),
-                    ) {
-                        Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = null)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Sheet PDF", maxLines = 1)
-                    }
-                }
-            } else {
-                OutlinedButton(
-                    onClick = onEnableProPreview,
-                    modifier = Modifier.fillMaxWidth().testTag("btn_pro_preview_banner"),
-                ) {
-                    Text(
-                        text = "Pro Preview: Unlock Contact Sheet PDF, EXIF CSV & Lab Archive",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            RollProActionRow(
+                tier = tier,
+                onExportCsv = onExportCsv,
+                onExportPdf = onExportPdf,
+                onEnableProPreview = onEnableProPreview,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RollProActionRow(
+    tier: AppTier,
+    onExportCsv: () -> Unit,
+    onExportPdf: () -> Unit,
+    onEnableProPreview: () -> Unit,
+) {
+    if (tier == AppTier.PRO) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = onExportCsv,
+                modifier = Modifier.weight(1f).testTag("btn_export_csv"),
+            ) {
+                Icon(imageVector = Icons.Default.Description, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("EXIF CSV", maxLines = 1)
             }
+            OutlinedButton(
+                onClick = onExportPdf,
+                modifier = Modifier.weight(1f).testTag("btn_export_pdf"),
+            ) {
+                Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Sheet PDF", maxLines = 1)
+            }
+        }
+    } else {
+        OutlinedButton(
+            onClick = onEnableProPreview,
+            modifier = Modifier.fillMaxWidth().testTag("btn_pro_preview_banner"),
+        ) {
+            Text(
+                text = "Pro Preview: Unlock Contact Sheet PDF, EXIF CSV & Lab Archive",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -436,9 +455,9 @@ private fun FrameLogRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text =
-                        "${OpticalExposureEngine.formatAperture(frame.aperture)} • " +
-                            "${OpticalExposureEngine.formatShutterSpeed(frame.shutterSeconds)} • " +
-                            OpticalExposureEngine.formatEv(frame.ev100),
+                        "${ExposureFormatters.formatAperture(frame.aperture)} • " +
+                            "${ExposureFormatters.formatShutterSpeed(frame.shutterSeconds)} • " +
+                            ExposureFormatters.formatEv(frame.ev100),
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

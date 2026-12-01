@@ -249,7 +249,6 @@ private fun SilverGrainNavHost(
     onSetProPreview: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
     NavHost(
         navController = navController,
         startDestination = startDest,
@@ -264,8 +263,8 @@ private fun SilverGrainNavHost(
                 onPushPullChange = meterViewModel::setPushPullStops,
                 onCompensationChange = meterViewModel::setCompensationEv,
                 onFilterSelect = meterViewModel::setFilter,
-                onManualEvChange = meterViewModel::setManualEv,
-                onUseManualEvChange = meterViewModel::setUseManualEv,
+                onManualEvChange = { ev -> meterViewModel.updateManualEv(ev100 = ev, manual = true) },
+                onUseManualEvChange = { manual -> meterViewModel.updateManualEv(manual = manual) },
                 onLogFrame = { meterViewModel.logCurrentFrame() },
                 onOpenReciprocity = {
                     darkroomViewModel.selectStock(meterState.selectedStock)
@@ -304,12 +303,12 @@ private fun SilverGrainNavHost(
                 onMeteredSecondsChange = darkroomViewModel::setMeteredSeconds,
                 onToggleTimer = darkroomViewModel::toggleTimer,
                 onResetTimer = darkroomViewModel::resetTimer,
-                onDofFormatChange = darkroomViewModel::setDofFormat,
-                onDofFocalChange = darkroomViewModel::setDofFocalLength,
-                onDofApertureChange = darkroomViewModel::setDofAperture,
-                onDofFocusChange = darkroomViewModel::setDofFocusMeters,
+                onDofFormatChange = { fmt -> darkroomViewModel.updateDof(format = fmt) },
+                onDofFocalChange = { mm -> darkroomViewModel.updateDof(focalLengthMm = mm) },
+                onDofApertureChange = { f -> darkroomViewModel.updateDof(aperture = f) },
+                onDofFocusChange = { m -> darkroomViewModel.updateDof(focusMeters = m) },
                 onApplySunny16Ev = { ev ->
-                    meterViewModel.setManualEv(ev)
+                    meterViewModel.updateManualEv(ev100 = ev, manual = true)
                     navController.navigate(MainActivity.ROUTE_METER) { launchSingleTop = true }
                 },
                 onAdvisorNotesChange = darkroomViewModel::setAdvisorNotes,
@@ -324,22 +323,42 @@ private fun SilverGrainNavHost(
             )
         }
         composable(MainActivity.ROUTE_SETTINGS) {
-            SettingsScreen(
+            SettingsRoute(
+                container = container,
                 preferences = meterState.preferences,
                 tier = tier,
                 entitlementSource = entitlementSource,
                 accountState = accountState,
-                onToggleProPreview = onSetProPreview,
-                onCalibrationCChange = { c -> scope.launch { container.preferencesRepository.setCalibrationC(c) } },
-                onEvOffsetChange = { off -> scope.launch { container.preferencesRepository.setEvOffset(off) } },
-                onThemeModeChange = { m -> scope.launch { container.preferencesRepository.setThemeMode(m) } },
-                onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
-                onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
-                onSignIn = { act -> scope.launch { container.accountAuthRepository.signIn(act) } },
-                onSignOut = { scope.launch { container.accountAuthRepository.signOut() } },
+                onSetProPreview = onSetProPreview,
             )
         }
     }
+}
+
+@Composable
+private fun SettingsRoute(
+    container: AppContainer,
+    preferences: io.appfactory.silvergrain.data.MeterPreferences,
+    tier: AppTier,
+    entitlementSource: io.appfactory.silvergrain.platform.EntitlementSource,
+    accountState: io.appfactory.silvergrain.platform.AccountState,
+    onSetProPreview: (Boolean) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    SettingsScreen(
+        preferences = preferences,
+        tier = tier,
+        entitlementSource = entitlementSource,
+        accountState = accountState,
+        onToggleProPreview = onSetProPreview,
+        onCalibrationCChange = { c -> scope.launch { container.preferencesRepository.setCalibrationC(c) } },
+        onEvOffsetChange = { off -> scope.launch { container.preferencesRepository.setEvOffset(off) } },
+        onThemeModeChange = { m -> scope.launch { container.preferencesRepository.setThemeMode(m) } },
+        onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
+        onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
+        onSignIn = { act -> scope.launch { container.accountAuthRepository.signIn(act) } },
+        onSignOut = { scope.launch { container.accountAuthRepository.signOut() } },
+    )
 }
 
 private fun shareExportedFile(
