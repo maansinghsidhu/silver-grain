@@ -351,12 +351,18 @@ private fun EvSourceCard(
                     valueRange = 0f..17f,
                     modifier = Modifier.fillMaxWidth().testTag("slider_manual_ev"),
                 )
+                val quickPresets =
+                    listOf(
+                        "Night 5" to 5.0,
+                        "Indoor 8" to 8.0,
+                        "Shade 12" to 12.0,
+                        "Sun 15" to 15.0,
+                    )
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    listOf("Night 5" to 5.0, "Indoor 8" to 8.0, "Shade 12" to 12.0, "Sun 15" to 15.0).forEach {
-                        (label, ev) ->
+                    quickPresets.forEach { (label, ev) ->
                         FilterChip(
                             selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
                             onClick = { onManualEvChange(ev) },
