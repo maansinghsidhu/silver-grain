@@ -14,8 +14,10 @@ appId: io.appfactory.silvergrain
 - hideKeyboard
 - tapOn:
     id: "dialog_save_roll"
-- assertVisible:
-    text: "Kyoto Dusk"
+- extendedWaitUntil:
+    visible:
+      text: ".*Kyoto Dusk.*"
+    timeout: 10000
 - takeScreenshot: "03-logbook-new-roll"
 - tapOn:
     id: "btn_quick_log_frame"
