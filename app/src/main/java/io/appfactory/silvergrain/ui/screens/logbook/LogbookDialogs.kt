@@ -78,19 +78,11 @@ fun NewFilmRollDialog(
                     onFormatSelect = { format = it },
                     onPushSelect = { pushStops = it },
                 )
-                OutlinedTextField(
-                    value = camera,
-                    onValueChange = { camera = it },
-                    label = { Text("Camera Body") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = lens,
-                    onValueChange = { lens = it },
-                    label = { Text("Lens") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                RollGearInputs(
+                    camera = camera,
+                    lens = lens,
+                    onCameraChange = { camera = it },
+                    onLensChange = { lens = it },
                 )
             }
         },
@@ -98,15 +90,7 @@ fun NewFilmRollDialog(
             Button(
                 onClick = {
                     onCreate(
-                        NewRollRequest(
-                            title = title,
-                            stockId = stock.id,
-                            format = format,
-                            pushPullStops = pushStops,
-                            cameraName = camera,
-                            lensName = lens,
-                            focalLengthMm = defaultFocalMm,
-                        ),
+                        NewRollRequest(title, stock.id, format, pushStops, camera, lens, defaultFocalMm),
                     )
                     onDismiss()
                 },
@@ -118,6 +102,29 @@ fun NewFilmRollDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
+    )
+}
+
+@Composable
+private fun RollGearInputs(
+    camera: String,
+    lens: String,
+    onCameraChange: (String) -> Unit,
+    onLensChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = camera,
+        onValueChange = onCameraChange,
+        label = { Text("Camera Body") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = lens,
+        onValueChange = onLensChange,
+        label = { Text("Lens") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 

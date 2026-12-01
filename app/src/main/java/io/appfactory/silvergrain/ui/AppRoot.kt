@@ -294,31 +294,13 @@ private fun SilverGrainNavHost(
             )
         }
         composable(MainActivity.ROUTE_DARKROOM) {
-            DarkroomScreen(
-                uiState = darkroomState,
+            DarkroomRoute(
+                navController = navController,
+                meterViewModel = meterViewModel,
+                darkroomViewModel = darkroomViewModel,
+                meterState = meterState,
+                darkroomState = darkroomState,
                 tier = tier,
-                currentEv100 = meterState.activeEv100,
-                onSelectTab = darkroomViewModel::selectTab,
-                onSelectStock = darkroomViewModel::selectStock,
-                onMeteredSecondsChange = darkroomViewModel::setMeteredSeconds,
-                onToggleTimer = darkroomViewModel::toggleTimer,
-                onResetTimer = darkroomViewModel::resetTimer,
-                onDofFormatChange = { fmt -> darkroomViewModel.updateDof(format = fmt) },
-                onDofFocalChange = { mm -> darkroomViewModel.updateDof(focalLengthMm = mm) },
-                onDofApertureChange = { f -> darkroomViewModel.updateDof(aperture = f) },
-                onDofFocusChange = { m -> darkroomViewModel.updateDof(focusMeters = m) },
-                onApplySunny16Ev = { ev ->
-                    meterViewModel.updateManualEv(ev100 = ev, manual = true)
-                    navController.navigate(MainActivity.ROUTE_METER) { launchSingleTop = true }
-                },
-                onAdvisorNotesChange = darkroomViewModel::setAdvisorNotes,
-                onRequestAdvice = {
-                    darkroomViewModel.requestAdvice(
-                        sceneEv100 = meterState.activeEv100,
-                        pushPullStops = meterState.pushPullStops,
-                        filter = meterState.filterPreset,
-                    )
-                },
                 onEnableProPreview = onEnableProPreview,
             )
         }
@@ -333,6 +315,45 @@ private fun SilverGrainNavHost(
             )
         }
     }
+}
+
+@Composable
+private fun DarkroomRoute(
+    navController: androidx.navigation.NavHostController,
+    meterViewModel: MeterViewModel,
+    darkroomViewModel: DarkroomViewModel,
+    meterState: io.appfactory.silvergrain.ui.screens.meter.MeterUiState,
+    darkroomState: io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState,
+    tier: AppTier,
+    onEnableProPreview: () -> Unit,
+) {
+    DarkroomScreen(
+        uiState = darkroomState,
+        tier = tier,
+        currentEv100 = meterState.activeEv100,
+        onSelectTab = darkroomViewModel::selectTab,
+        onSelectStock = darkroomViewModel::selectStock,
+        onMeteredSecondsChange = darkroomViewModel::setMeteredSeconds,
+        onToggleTimer = darkroomViewModel::toggleTimer,
+        onResetTimer = darkroomViewModel::resetTimer,
+        onDofFormatChange = { fmt -> darkroomViewModel.updateDof(format = fmt) },
+        onDofFocalChange = { mm -> darkroomViewModel.updateDof(focalLengthMm = mm) },
+        onDofApertureChange = { f -> darkroomViewModel.updateDof(aperture = f) },
+        onDofFocusChange = { m -> darkroomViewModel.updateDof(focusMeters = m) },
+        onApplySunny16Ev = { ev ->
+            meterViewModel.updateManualEv(ev100 = ev, manual = true)
+            navController.navigate(MainActivity.ROUTE_METER) { launchSingleTop = true }
+        },
+        onAdvisorNotesChange = darkroomViewModel::setAdvisorNotes,
+        onRequestAdvice = {
+            darkroomViewModel.requestAdvice(
+                sceneEv100 = meterState.activeEv100,
+                pushPullStops = meterState.pushPullStops,
+                filter = meterState.filterPreset,
+            )
+        },
+        onEnableProPreview = onEnableProPreview,
+    )
 }
 
 @Composable
