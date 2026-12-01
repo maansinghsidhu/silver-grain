@@ -12,7 +12,6 @@ import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import io.appfactory.silvergrain.domain.ReciprocityResult
 import io.appfactory.silvergrain.platform.AiAdvisorRepository
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 enum class DarkroomTab(
     val label: String,
@@ -63,14 +63,14 @@ class DarkroomViewModel(
     private val aiAdvisorRepository: AiAdvisorRepository,
 ) : ViewModel() {
     private var timerJob: Job? = null
-    private val _uiState =
-        MutableStateFlow(
-            DarkroomUiState(advisorEngineLabel = aiAdvisorRepository.engineLabel).let { initial ->
-                val secs = initial.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
-                initial.copy(remainingSeconds = secs, totalTimerSeconds = secs)
-            },
-        )
+    private val _uiState = MutableStateFlow(createInitialState(aiAdvisorRepository.engineLabel))
     val uiState: StateFlow<DarkroomUiState> = _uiState.asStateFlow()
+
+    private fun createInitialState(engineLabel: String): DarkroomUiState {
+        val base = DarkroomUiState(advisorEngineLabel = engineLabel)
+        val secs = base.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+        return base.copy(remainingSeconds = secs, totalTimerSeconds = secs)
+    }
 
     fun selectTab(tab: DarkroomTab) {
         _uiState.update { it.copy(selectedTab = tab) }

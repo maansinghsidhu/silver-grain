@@ -89,9 +89,8 @@ fun NewFilmRollDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onCreate(
-                        NewRollRequest(title, stock.id, format, pushStops, camera, lens, defaultFocalMm),
-                    )
+                    val req = NewRollRequest(title, stock.id, format, pushStops, camera, lens, defaultFocalMm)
+                    onCreate(req)
                     onDismiss()
                 },
                 modifier = Modifier.testTag("dialog_save_roll"),

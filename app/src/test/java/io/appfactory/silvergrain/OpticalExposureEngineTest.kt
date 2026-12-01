@@ -13,12 +13,12 @@ import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.MeterLockMode
 import io.appfactory.silvergrain.domain.OfflineDarkroomHeuristicEngine
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
-import kotlin.math.pow
-import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.pow
+import kotlin.math.sqrt
 
 class OpticalExposureEngineTest {
     @Test

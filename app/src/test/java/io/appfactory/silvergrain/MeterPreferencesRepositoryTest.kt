@@ -5,8 +5,6 @@ import io.appfactory.silvergrain.data.MeterPreferences
 import io.appfactory.silvergrain.data.MeterPreferencesRepository
 import io.appfactory.silvergrain.data.ThemeMode
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
-import java.io.File
-import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +15,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
 
 class MeterPreferencesRepositoryTest {
     @Test

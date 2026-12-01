@@ -293,11 +293,12 @@ object FilmStockCatalog {
                 boxIso = 100,
                 type = FilmType.BW_NEGATIVE,
                 process = "B&W",
-                reciprocityModel = ReciprocityModel.AcrosStep(
-                    flatUpToSeconds = 120.0,
-                    halfStopUpToSeconds = 1000.0,
-                    pFactorBeyond = 1.15,
-                ),
+                reciprocityModel =
+                    ReciprocityModel.AcrosStep(
+                        flatUpToSeconds = 120.0,
+                        halfStopUpToSeconds = 1000.0,
+                        pFactorBeyond = 1.15,
+                    ),
                 maxPushStops = 1,
                 maxPullStops = 1,
                 characterNotes = "King of night photography: zero reciprocity failure up to 120 seconds.",
