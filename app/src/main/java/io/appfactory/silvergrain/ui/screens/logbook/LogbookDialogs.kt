@@ -148,7 +148,12 @@ private fun FormatAndPushSelectors(
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(-1, 0, 1, 2).forEach { stop ->
-            val label = if (stop == 0) "Box" else if (stop > 0) "+$stop" else "$stop"
+            val label =
+                when {
+                    stop == 0 -> "Box"
+                    stop > 0 -> "+$stop"
+                    else -> "$stop"
+                }
             FilterChip(
                 selected = pushStops == stop,
                 onClick = { onPushSelect(stop) },

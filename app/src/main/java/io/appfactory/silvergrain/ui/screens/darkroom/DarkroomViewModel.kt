@@ -49,6 +49,12 @@ data class DarkroomUiState(
     val reciprocity: ReciprocityResult
         get() = OpticalExposureEngine.calculateReciprocity(meteredSeconds, selectedStock)
 
+    val correctedTimerSeconds: Int
+        get() {
+            val raw = reciprocity.correctedSeconds
+            return raw.roundToInt().coerceAtLeast(1)
+        }
+
     val dofResult: DepthOfFieldResult
         get() =
             OpticalExposureEngine.calculateDepthOfField(
@@ -68,7 +74,7 @@ class DarkroomViewModel(
 
     private fun createInitialState(engineLabel: String): DarkroomUiState {
         val base = DarkroomUiState(advisorEngineLabel = engineLabel)
-        val secs = base.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+        val secs = base.correctedTimerSeconds
         return base.copy(remainingSeconds = secs, totalTimerSeconds = secs)
     }
 
@@ -80,7 +86,7 @@ class DarkroomViewModel(
         stopTimer()
         _uiState.update { state ->
             val updated = state.copy(selectedStock = stock, timerCompleted = false)
-            val secs = updated.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            val secs = updated.correctedTimerSeconds
             updated.copy(remainingSeconds = secs, totalTimerSeconds = secs)
         }
     }
@@ -90,7 +96,7 @@ class DarkroomViewModel(
         val clamped = seconds.coerceIn(1.0, 240.0)
         _uiState.update { state ->
             val updated = state.copy(meteredSeconds = clamped, timerCompleted = false)
-            val secs = updated.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            val secs = updated.correctedTimerSeconds
             updated.copy(remainingSeconds = secs, totalTimerSeconds = secs)
         }
     }
@@ -103,11 +109,11 @@ class DarkroomViewModel(
         }
         val startSeconds =
             if (current.remainingSeconds <= 0) {
-                current.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+                current.correctedTimerSeconds
             } else {
                 current.remainingSeconds
             }
-        val total = current.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+        val total = current.correctedTimerSeconds
         _uiState.update {
             it.copy(
                 timerRunning = true,
@@ -136,7 +142,7 @@ class DarkroomViewModel(
     fun resetTimer() {
         stopTimer()
         _uiState.update { state ->
-            val secs = state.reciprocity.correctedSeconds.roundToInt().coerceAtLeast(1)
+            val secs = state.correctedTimerSeconds
             state.copy(remainingSeconds = secs, totalTimerSeconds = secs, timerCompleted = false)
         }
     }
