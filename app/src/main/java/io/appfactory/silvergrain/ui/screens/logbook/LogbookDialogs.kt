@@ -1,12 +1,12 @@
 package io.appfactory.silvergrain.ui.screens.logbook
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -160,10 +160,7 @@ private fun FormatAndPushSelectors(
 }
 
 @Composable
-fun AddGearBodyDialog(
-    onAdd: (String, FilmFormat, String, Int, String) -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun AddGearBodyDialog(onAdd: (String, FilmFormat, String, Int, String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var lens by remember { mutableStateOf("50mm f/1.4") }
     var mount by remember { mutableStateOf("Nikon F") }

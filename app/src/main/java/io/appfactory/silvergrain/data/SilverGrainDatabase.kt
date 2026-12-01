@@ -26,22 +26,19 @@ abstract class SilverGrainDatabase : RoomDatabase() {
         @Volatile
         private var instance: SilverGrainDatabase? = null
 
-        fun getInstance(context: Context): SilverGrainDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room
-                    .databaseBuilder(
-                        context.applicationContext,
-                        SilverGrainDatabase::class.java,
-                        "silvergrain.db",
-                    ).build()
-                    .also { instance = it }
-            }
+        fun getInstance(context: Context): SilverGrainDatabase = instance ?: synchronized(this) {
+            instance ?: Room
+                .databaseBuilder(
+                    context.applicationContext,
+                    SilverGrainDatabase::class.java,
+                    "silvergrain.db",
+                ).build()
+                .also { instance = it }
+        }
     }
 }
 
-class SilverGrainRepository(
-    private val database: SilverGrainDatabase,
-) {
+class SilverGrainRepository(private val database: SilverGrainDatabase) {
     val filmRollDao: FilmRollDao get() = database.filmRollDao()
     val frameLogDao: FrameLogDao get() = database.frameLogDao()
     val gearBodyDao: GearBodyDao get() = database.gearBodyDao()

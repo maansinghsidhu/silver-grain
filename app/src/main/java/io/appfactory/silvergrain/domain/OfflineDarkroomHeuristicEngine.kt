@@ -22,10 +22,7 @@ data class AdvisorRecommendation(
 )
 
 object OfflineDarkroomHeuristicEngine {
-    fun advise(
-        request: AdvisorRequest,
-        engineBadge: String = "Offline Darkroom Engine (FOSS)",
-    ): AdvisorRecommendation {
+    fun advise(request: AdvisorRequest, engineBadge: String = "Offline Darkroom Engine (FOSS)"): AdvisorRecommendation {
         val stock = request.stock
         val ev = request.sceneEv100
         val headline =
@@ -79,23 +76,19 @@ object OfflineDarkroomHeuristicEngine {
         }
     }
 
-    private fun buildMeteringStrategy(
-        stock: FilmStock,
-        ev: Double,
-    ): String =
-        when (stock.type) {
-            FilmType.COLOR_SLIDE ->
-                "Slide film (${stock.process}) has narrow +/-1.5 EV latitude. Meter the brightest " +
-                    "textured highlight, place it at +1.5 EV, and bracket +/-0.5 EV if uncertain."
+    private fun buildMeteringStrategy(stock: FilmStock, ev: Double): String = when (stock.type) {
+        FilmType.COLOR_SLIDE ->
+            "Slide film (${stock.process}) has narrow +/-1.5 EV latitude. Meter the brightest " +
+                "textured highlight, place it at +1.5 EV, and bracket +/-0.5 EV if uncertain."
 
-            FilmType.COLOR_NEGATIVE, FilmType.CINE_NEGATIVE ->
-                "Color negative loves light. Meter deep shadows with texture and place them around " +
-                    "-2 EV (or add +0.5 to +1.0 EV over box speed) to avoid muddy shadow grain."
+        FilmType.COLOR_NEGATIVE, FilmType.CINE_NEGATIVE ->
+            "Color negative loves light. Meter deep shadows with texture and place them around " +
+                "-2 EV (or add +0.5 to +1.0 EV over box speed) to avoid muddy shadow grain."
 
-            FilmType.BW_NEGATIVE ->
-                "Zone System baseline: meter shadow detail at Zone III (-2 EV from mid-grey). " +
-                    "At ${ExposureFormatters.formatEv(ev)}, verify handheld stability or tripod."
-        }
+        FilmType.BW_NEGATIVE ->
+            "Zone System baseline: meter shadow detail at Zone III (-2 EV from mid-grey). " +
+                "At ${ExposureFormatters.formatEv(ev)}, verify handheld stability or tripod."
+    }
 
     private fun buildFilterGuidance(request: AdvisorRequest): String {
         val stock = request.stock

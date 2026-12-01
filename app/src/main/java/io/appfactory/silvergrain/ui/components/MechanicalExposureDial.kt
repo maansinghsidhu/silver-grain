@@ -304,10 +304,7 @@ private fun DialStepperRow(
     }
 }
 
-private fun DrawScope.drawRangefinderDial(
-    dialAngle: Float,
-    colors: DialColors,
-) {
+private fun DrawScope.drawRangefinderDial(dialAngle: Float, colors: DialColors) {
     val center = Offset(size.width / 2f, size.height / 2f)
     val outerRadius = size.minDimension / 2f - 4f
 

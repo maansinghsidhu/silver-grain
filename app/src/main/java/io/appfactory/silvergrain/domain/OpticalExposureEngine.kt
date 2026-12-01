@@ -159,39 +159,25 @@ object OpticalExposureEngine {
 
     fun log2(value: Double): Double = ln(value) / ln(2.0)
 
-    fun luxToEv100(
-        lux: Double,
-        calibrationC: Double = DEFAULT_CALIBRATION_C,
-        evOffset: Double = 0.0,
-    ): Double {
+    fun luxToEv100(lux: Double, calibrationC: Double = DEFAULT_CALIBRATION_C, evOffset: Double = 0.0): Double {
         val safeLux = lux.coerceAtLeast(0.01)
         val safeC = calibrationC.coerceIn(100.0, 500.0)
         val rawEv = log2((safeLux * 100.0) / safeC)
         return (rawEv + evOffset).coerceIn(MIN_EV100, MAX_EV100)
     }
 
-    fun ev100ToLux(
-        ev100: Double,
-        calibrationC: Double = DEFAULT_CALIBRATION_C,
-    ): Double {
+    fun ev100ToLux(ev100: Double, calibrationC: Double = DEFAULT_CALIBRATION_C): Double {
         val safeC = calibrationC.coerceIn(100.0, 500.0)
         return (2.0.pow(ev100) * safeC) / 100.0
     }
 
-    fun effectiveIso(
-        boxIso: Int,
-        pushPullStops: Int,
-    ): Int {
+    fun effectiveIso(boxIso: Int, pushPullStops: Int): Int {
         val clampedIso = boxIso.coerceIn(6, 25600)
         val clampedPush = pushPullStops.coerceIn(-3, 4)
         return (clampedIso * 2.0.pow(clampedPush.toDouble())).roundToInt().coerceIn(6, 51200)
     }
 
-    fun evFromExposure(
-        aperture: Double,
-        shutterSeconds: Double,
-        iso: Int,
-    ): Double {
+    fun evFromExposure(aperture: Double, shutterSeconds: Double, iso: Int): Double {
         val safeN = aperture.coerceAtLeast(0.5)
         val safeT = shutterSeconds.coerceAtLeast(1.0 / 32000.0)
         val safeIso = iso.coerceAtLeast(6)
@@ -261,10 +247,7 @@ object OpticalExposureEngine {
         )
     }
 
-    fun calculateReciprocity(
-        meteredSeconds: Double,
-        stock: FilmStock,
-    ): ReciprocityResult {
+    fun calculateReciprocity(meteredSeconds: Double, stock: FilmStock): ReciprocityResult {
         val safeMetered = meteredSeconds.coerceAtLeast(0.0001)
         return when (val model = stock.reciprocityModel) {
             is ReciprocityModel.PowerLaw -> {
@@ -362,15 +345,13 @@ object OpticalExposureEngine {
 }
 
 object ExposureFormatters {
-    fun nearestStandardAperture(target: Double): Double =
-        OpticalExposureEngine.standardApertures.minBy {
-            abs(OpticalExposureEngine.log2(it) - OpticalExposureEngine.log2(target.coerceAtLeast(0.5)))
-        }
+    fun nearestStandardAperture(target: Double): Double = OpticalExposureEngine.standardApertures.minBy {
+        abs(OpticalExposureEngine.log2(it) - OpticalExposureEngine.log2(target.coerceAtLeast(0.5)))
+    }
 
-    fun nearestStandardShutter(target: Double): Double =
-        OpticalExposureEngine.standardShutters.minBy {
-            abs(OpticalExposureEngine.log2(it) - OpticalExposureEngine.log2(target.coerceAtLeast(1.0 / 32000.0)))
-        }
+    fun nearestStandardShutter(target: Double): Double = OpticalExposureEngine.standardShutters.minBy {
+        abs(OpticalExposureEngine.log2(it) - OpticalExposureEngine.log2(target.coerceAtLeast(1.0 / 32000.0)))
+    }
 
     fun formatAperture(aperture: Double): String =
         if (aperture >= 10.0 && abs(aperture - aperture.roundToInt()) < 0.05) {
@@ -379,22 +360,21 @@ object ExposureFormatters {
             String.format(Locale.US, "f/%.1f", aperture).replace(".0", "")
         }
 
-    fun formatShutterSpeed(seconds: Double): String =
-        when {
-            seconds < 0.35 -> {
-                val denom = (1.0 / seconds).roundToInt().coerceAtLeast(2)
-                "1/${denom}s"
-            }
-
-            seconds < 10.0 -> {
-                val formatted = String.format(Locale.US, "%.1f", seconds)
-                "${formatted.removeSuffix(".0")}s"
-            }
-
-            seconds < 60.0 -> "${seconds.roundToInt()}s"
-
-            else -> formatDuration(seconds)
+    fun formatShutterSpeed(seconds: Double): String = when {
+        seconds < 0.35 -> {
+            val denom = (1.0 / seconds).roundToInt().coerceAtLeast(2)
+            "1/${denom}s"
         }
+
+        seconds < 10.0 -> {
+            val formatted = String.format(Locale.US, "%.1f", seconds)
+            "${formatted.removeSuffix(".0")}s"
+        }
+
+        seconds < 60.0 -> "${seconds.roundToInt()}s"
+
+        else -> formatDuration(seconds)
+    }
 
     fun formatDuration(seconds: Double): String {
         val total = seconds.roundToInt().coerceAtLeast(0)

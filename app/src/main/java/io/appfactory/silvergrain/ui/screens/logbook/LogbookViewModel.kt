@@ -132,12 +132,7 @@ class LogbookViewModel(
         }
     }
 
-    fun logQuickFrame(
-        aperture: Double,
-        shutterSeconds: Double,
-        ev100: Double,
-        notes: String,
-    ) {
+    fun logQuickFrame(aperture: Double, shutterSeconds: Double, ev100: Double, notes: String) {
         val roll = _uiState.value.selectedRoll ?: return
         viewModelScope.launch(Dispatchers.IO) {
             val nextNumber = repository.frameLogDao.maxFrameNumber(roll.id) + 1
@@ -166,11 +161,7 @@ class LogbookViewModel(
         }
     }
 
-    fun archiveRoll(
-        rollId: Long,
-        devProcess: String,
-        labNotes: String,
-    ) {
+    fun archiveRoll(rollId: Long, devProcess: String, labNotes: String) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.filmRollDao.updateLabNotes(rollId, devProcess, labNotes.trim())
             repository.filmRollDao.setArchived(rollId, archived = true, finishedAt = System.currentTimeMillis())
@@ -179,13 +170,7 @@ class LogbookViewModel(
         }
     }
 
-    fun addGearBody(
-        name: String,
-        format: FilmFormat,
-        defaultLens: String,
-        focalLengthMm: Int,
-        mount: String,
-    ) {
+    fun addGearBody(name: String, format: FilmFormat, defaultLens: String, focalLengthMm: Int, mount: String) {
         if (name.isBlank()) return
         viewModelScope.launch(Dispatchers.IO) {
             repository.gearBodyDao.insert(

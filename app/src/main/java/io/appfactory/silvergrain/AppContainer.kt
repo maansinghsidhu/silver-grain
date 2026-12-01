@@ -12,9 +12,7 @@ import io.appfactory.silvergrain.platform.EntitlementRepository
 import io.appfactory.silvergrain.platform.LocalPreviewEntitlementRepository
 import io.appfactory.silvergrain.platform.PlatformFactory
 
-class AppContainer(
-    context: Context,
-) {
+class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
     val database: SilverGrainDatabase by lazy { SilverGrainDatabase.getInstance(appContext) }
@@ -30,9 +28,8 @@ class AppContainer(
         @Volatile
         private var instance: AppContainer? = null
 
-        fun getInstance(context: Context): AppContainer =
-            instance ?: synchronized(this) {
-                instance ?: AppContainer(context).also { instance = it }
-            }
+        fun getInstance(context: Context): AppContainer = instance ?: synchronized(this) {
+            instance ?: AppContainer(context).also { instance = it }
+        }
     }
 }

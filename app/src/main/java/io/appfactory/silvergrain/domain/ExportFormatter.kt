@@ -30,10 +30,7 @@ data class ExportFrameRow(
 )
 
 object ExportFormatter {
-    fun buildExifCsv(
-        roll: ExportRollSummary,
-        frames: List<ExportFrameRow>,
-    ): String {
+    fun buildExifCsv(roll: ExportRollSummary, frames: List<ExportFrameRow>): String {
         val formatter = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US)
         val header =
             "Frame,DateTimeOriginal,MakeModel,LensModel,FilmStock,ISO,FNumber,ExposureTime," +

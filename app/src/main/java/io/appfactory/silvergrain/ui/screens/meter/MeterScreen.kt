@@ -257,12 +257,7 @@ private fun MeterModeAndLogRow(
 }
 
 @Composable
-private fun ReciprocityAlertCard(
-    metered: String,
-    corrected: String,
-    summary: String,
-    onOpenTimer: () -> Unit,
-) {
+private fun ReciprocityAlertCard(metered: String, corrected: String, summary: String, onOpenTimer: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),

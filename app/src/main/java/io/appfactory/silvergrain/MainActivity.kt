@@ -26,10 +26,9 @@ class MainActivity : ComponentActivity() {
         startRouteState.value = extractRoute(intent)
     }
 
-    private fun extractRoute(intent: Intent?): String =
-        intent?.getStringExtra(EXTRA_START_ROUTE)?.takeIf {
-            it in setOf(ROUTE_METER, ROUTE_LOGBOOK, ROUTE_DARKROOM, ROUTE_SETTINGS)
-        } ?: ROUTE_METER
+    private fun extractRoute(intent: Intent?): String = intent?.getStringExtra(EXTRA_START_ROUTE)?.takeIf {
+        it in setOf(ROUTE_METER, ROUTE_LOGBOOK, ROUTE_DARKROOM, ROUTE_SETTINGS)
+    } ?: ROUTE_METER
 
     companion object {
         const val EXTRA_START_ROUTE = "extra_start_route"

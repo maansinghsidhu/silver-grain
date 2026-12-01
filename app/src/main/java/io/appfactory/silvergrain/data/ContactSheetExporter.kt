@@ -12,13 +12,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
 
-class ContactSheetExporter(
-    private val context: Context,
-) {
-    fun exportExifCsv(
-        roll: ExportRollSummary,
-        frames: List<ExportFrameRow>,
-    ): File {
+class ContactSheetExporter(private val context: Context) {
+    fun exportExifCsv(roll: ExportRollSummary, frames: List<ExportFrameRow>): File {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val safeName = roll.title.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
         val file = File(dir, "${safeName}_exif.csv")
@@ -27,10 +22,7 @@ class ContactSheetExporter(
         return file
     }
 
-    fun exportContactSheetPdf(
-        roll: ExportRollSummary,
-        frames: List<ExportFrameRow>,
-    ): File {
+    fun exportContactSheetPdf(roll: ExportRollSummary, frames: List<ExportFrameRow>): File {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val safeName = roll.title.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
         val file = File(dir, "${safeName}_contact_sheet.pdf")

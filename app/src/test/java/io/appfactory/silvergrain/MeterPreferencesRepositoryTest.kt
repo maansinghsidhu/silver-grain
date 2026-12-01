@@ -20,15 +20,13 @@ import org.junit.Test
 
 class MeterPreferencesRepositoryTest {
     @Test
-    fun defaultPreferences_matchExpectedBaseline() =
-        withIsolatedRepository { repo ->
+    fun defaultPreferences_matchExpectedBaseline() = withIsolatedRepository { repo ->
             val prefs = repo.preferences.first()
             assertEquals(MeterPreferences(), prefs)
         }
 
     @Test
-    fun setCalibrationC_clampsOutOfRangeValues() =
-        withIsolatedRepository { repo ->
+    fun setCalibrationC_clampsOutOfRangeValues() = withIsolatedRepository { repo ->
             repo.setCalibrationC(100.0)
             assertEquals(150.0, repo.preferences.first().calibrationC, 1e-6)
 
@@ -40,8 +38,7 @@ class MeterPreferencesRepositoryTest {
         }
 
     @Test
-    fun setEvOffset_clampsOutOfRangeValues() =
-        withIsolatedRepository { repo ->
+    fun setEvOffset_clampsOutOfRangeValues() = withIsolatedRepository { repo ->
             repo.setEvOffset(-5.0)
             assertEquals(-3.0, repo.preferences.first().evOffset, 1e-6)
 
@@ -53,8 +50,7 @@ class MeterPreferencesRepositoryTest {
         }
 
     @Test
-    fun manualEvAndSourceMode_persistAndClampBounds() =
-        withIsolatedRepository { repo ->
+    fun manualEvAndSourceMode_persistAndClampBounds() = withIsolatedRepository { repo ->
             repo.setManualEv100(15.5)
             assertEquals(15.5, repo.preferences.first().manualEv100, 1e-6)
 
@@ -69,8 +65,7 @@ class MeterPreferencesRepositoryTest {
         }
 
     @Test
-    fun themeModeDynamicColorAndHaptics_persistAcrossUpdates() =
-        withIsolatedRepository { repo ->
+    fun themeModeDynamicColorAndHaptics_persistAcrossUpdates() = withIsolatedRepository { repo ->
             repo.setThemeMode(ThemeMode.LIGHT)
             assertEquals(ThemeMode.LIGHT, repo.preferences.first().themeMode)
 
@@ -85,8 +80,7 @@ class MeterPreferencesRepositoryTest {
         }
 
     @Test
-    fun dismissOnboarding_persistsTrueState() =
-        withIsolatedRepository { repo ->
+    fun dismissOnboarding_persistsTrueState() = withIsolatedRepository { repo ->
             assertFalse(repo.preferences.first().onboardingDismissed)
             repo.dismissOnboarding()
             assertTrue(repo.preferences.first().onboardingDismissed)
