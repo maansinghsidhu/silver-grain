@@ -10,7 +10,9 @@ import io.appfactory.silvergrain.domain.AdvisorRequest
 import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.OfflineDarkroomHeuristicEngine
 
-class PlatformAiAdvisorRepository(private val context: Context) : AiAdvisorRepository {
+class PlatformAiAdvisorRepository(
+    private val context: Context,
+) : AiAdvisorRepository {
     override val isCloudGeminiAvailable: Boolean
         get() = FirebaseApp.getApps(context).isNotEmpty()
 
@@ -69,7 +71,12 @@ class PlatformAiAdvisorRepository(private val context: Context) : AiAdvisorRepos
         }.recover { fallback }
     }
 
-    private fun extractPrefixed(lines: List<String>, prefix: String, defaultValue: String): String = lines
+    private fun extractPrefixed(
+        lines: List<String>,
+        prefix: String,
+        defaultValue: String,
+    ): String =
+        lines
             .firstOrNull { it.startsWith(prefix, ignoreCase = true) }
             ?.substringAfter(":")
             ?.trim()

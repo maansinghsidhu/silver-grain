@@ -33,7 +33,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class LoadedRollGlanceWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
+    override suspend fun provideGlance(
+        context: Context,
+        id: GlanceId,
+    ) {
         val activeRoll =
             withContext(Dispatchers.IO) {
                 runCatching { SilverGrainDatabase.getInstance(context).filmRollDao().getActiveRollOnce() }.getOrNull()

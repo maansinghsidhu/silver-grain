@@ -33,7 +33,11 @@ import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilmType
 
 @Composable
-fun FilmStockPickerDialog(selectedStockId: String, onSelect: (FilmStock) -> Unit, onDismiss: () -> Unit) {
+fun FilmStockPickerDialog(
+    selectedStockId: String,
+    onSelect: (FilmStock) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var query by remember { mutableStateOf("") }
     var filterType by remember { mutableStateOf<FilmType?>(null) }
 
@@ -115,7 +119,11 @@ fun FilmStockPickerDialog(selectedStockId: String, onSelect: (FilmStock) -> Unit
 }
 
 @Composable
-private fun StockPickerRow(stock: FilmStock, isSelected: Boolean, onClick: () -> Unit) {
+private fun StockPickerRow(
+    stock: FilmStock,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
         modifier =
             Modifier

@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.map
 
 private val Context.meterPrefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "silvergrain_prefs")
 
-enum class ThemeMode(val label: String) {
+enum class ThemeMode(
+    val label: String,
+) {
     DARK("Darkroom"),
     LIGHT("Baryta Paper"),
     SYSTEM("System"),
@@ -31,7 +33,9 @@ data class MeterPreferences(
     val onboardingDismissed: Boolean = false,
 )
 
-class MeterPreferencesRepository(private val dataStore: DataStore<Preferences>) {
+class MeterPreferencesRepository(
+    private val dataStore: DataStore<Preferences>,
+) {
     constructor(context: Context) : this(context.meterPrefsDataStore)
 
     private val calibrationKey = doublePreferencesKey("calibration_c")

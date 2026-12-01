@@ -382,7 +382,10 @@ private fun SettingsRoute(
     )
 }
 
-private fun shareExportedFile(context: android.content.Context, file: File) {
+private fun shareExportedFile(
+    context: android.content.Context,
+    file: File,
+) {
     runCatching {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val mime = if (file.extension.equals("pdf", ignoreCase = true)) "application/pdf" else "text/csv"

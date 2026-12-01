@@ -102,7 +102,11 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun TierPreviewCard(tier: AppTier, source: EntitlementSource, onToggleProPreview: (Boolean) -> Unit) {
+private fun TierPreviewCard(
+    tier: AppTier,
+    source: EntitlementSource,
+    onToggleProPreview: (Boolean) -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -245,7 +249,11 @@ private fun AppearanceCard(
 }
 
 @Composable
-private fun AccountAndDistributionCard(accountState: AccountState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun AccountAndDistributionCard(
+    accountState: AccountState,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,

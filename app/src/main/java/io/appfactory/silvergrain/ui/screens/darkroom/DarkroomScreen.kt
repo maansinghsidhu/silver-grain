@@ -270,7 +270,11 @@ private fun ReciprocitySection(
 }
 
 @Composable
-private fun ReciprocityTimerRing(progress: Float, remainingSeconds: Int, timerCompleted: Boolean) {
+private fun ReciprocityTimerRing(
+    progress: Float,
+    remainingSeconds: Int,
+    timerCompleted: Boolean,
+) {
     val ringTrack = MaterialTheme.colorScheme.outlineVariant
     val ringActive = MaterialTheme.colorScheme.primary
     Box(modifier = Modifier.size(168.dp), contentAlignment = Alignment.Center) {
@@ -514,7 +518,10 @@ private fun AdvisorResultCard(advice: AdvisorRecommendation) {
 }
 
 @Composable
-private fun AdvisorLine(label: String, body: String) {
+private fun AdvisorLine(
+    label: String,
+    body: String,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
         Text(body, style = MaterialTheme.typography.bodyMedium)

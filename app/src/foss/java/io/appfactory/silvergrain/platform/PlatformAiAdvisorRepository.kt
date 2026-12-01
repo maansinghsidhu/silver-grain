@@ -9,12 +9,13 @@ class PlatformAiAdvisorRepository : AiAdvisorRepository {
     override val engineLabel: String = "Offline Darkroom Heuristic Engine (FOSS)"
     override val isCloudGeminiAvailable: Boolean = false
 
-    override suspend fun advise(request: AdvisorRequest): Result<AdvisorRecommendation> = Result.success(
-        OfflineDarkroomHeuristicEngine.advise(
-            request = request,
-            engineBadge = "Offline Darkroom Engine (FOSS)",
-        ),
-    )
+    override suspend fun advise(request: AdvisorRequest): Result<AdvisorRecommendation> =
+        Result.success(
+            OfflineDarkroomHeuristicEngine.advise(
+                request = request,
+                engineBadge = "Offline Darkroom Engine (FOSS)",
+            ),
+        )
 }
 
 object PlatformFactory {

@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class DarkroomTab(val label: String) {
+enum class DarkroomTab(
+    val label: String,
+) {
     RECIPROCITY("Reciprocity"),
     OPTICS("DoF & Sunny 16"),
     ADVISOR("AI Advisor"),
@@ -57,7 +59,9 @@ data class DarkroomUiState(
             )
 }
 
-class DarkroomViewModel(private val aiAdvisorRepository: AiAdvisorRepository) : ViewModel() {
+class DarkroomViewModel(
+    private val aiAdvisorRepository: AiAdvisorRepository,
+) : ViewModel() {
     private var timerJob: Job? = null
     private val _uiState =
         MutableStateFlow(
@@ -157,7 +161,11 @@ class DarkroomViewModel(private val aiAdvisorRepository: AiAdvisorRepository) : 
         _uiState.update { it.copy(advisorSceneNotes = notes) }
     }
 
-    fun requestAdvice(sceneEv100: Double, pushPullStops: Int, filter: FilterPreset) {
+    fun requestAdvice(
+        sceneEv100: Double,
+        pushPullStops: Int,
+        filter: FilterPreset,
+    ) {
         val current = _uiState.value
         val ratedIso = OpticalExposureEngine.effectiveIso(current.selectedStock.boxIso, pushPullStops)
         val request =

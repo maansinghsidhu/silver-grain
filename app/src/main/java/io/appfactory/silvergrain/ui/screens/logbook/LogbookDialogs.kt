@@ -160,7 +160,10 @@ private fun FormatAndPushSelectors(
 }
 
 @Composable
-fun AddGearBodyDialog(onAdd: (String, FilmFormat, String, Int, String) -> Unit, onDismiss: () -> Unit) {
+fun AddGearBodyDialog(
+    onAdd: (String, FilmFormat, String, Int, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var name by remember { mutableStateOf("") }
     var lens by remember { mutableStateOf("50mm f/1.4") }
     var mount by remember { mutableStateOf("Nikon F") }

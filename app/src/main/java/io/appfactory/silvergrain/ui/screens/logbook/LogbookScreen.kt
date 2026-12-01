@@ -205,7 +205,11 @@ private fun LogbookListContent(
 }
 
 @Composable
-private fun RollChipsStrip(rolls: List<RollWithFrameCount>, selectedRollId: Long?, onSelectRoll: (Long) -> Unit) {
+private fun RollChipsStrip(
+    rolls: List<RollWithFrameCount>,
+    selectedRollId: Long?,
+    onSelectRoll: (Long) -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -244,7 +248,10 @@ private fun EmptyFramesCard() {
 }
 
 @Composable
-private fun LogbookHeaderRow(rollCount: Int, onNewRoll: () -> Unit) {
+private fun LogbookHeaderRow(
+    rollCount: Int,
+    onNewRoll: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -426,7 +433,10 @@ private fun EmptyLogbookCard(onNewRoll: () -> Unit) {
 }
 
 @Composable
-private fun FrameLogRow(frame: FrameLogEntity, onDelete: () -> Unit) {
+private fun FrameLogRow(
+    frame: FrameLogEntity,
+    onDelete: () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,

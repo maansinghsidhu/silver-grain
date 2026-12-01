@@ -66,10 +66,18 @@ interface FilmRollDao {
     @Query(
         "UPDATE film_rolls SET isArchived = :archived, isActive = 0, finishedAtMillis = :finishedAt WHERE id = :rollId",
     )
-    suspend fun setArchived(rollId: Long, archived: Boolean, finishedAt: Long?)
+    suspend fun setArchived(
+        rollId: Long,
+        archived: Boolean,
+        finishedAt: Long?,
+    )
 
     @Query("UPDATE film_rolls SET labNotes = :labNotes, devProcess = :devProcess WHERE id = :rollId")
-    suspend fun updateLabNotes(rollId: Long, devProcess: String, labNotes: String)
+    suspend fun updateLabNotes(
+        rollId: Long,
+        devProcess: String,
+        labNotes: String,
+    )
 }
 
 @Dao

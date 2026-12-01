@@ -156,7 +156,10 @@ class MeterViewModel(
         _uiState.update { it.copy(filterPreset = preset) }
     }
 
-    fun updateManualEv(ev100: Double? = null, manual: Boolean? = null) {
+    fun updateManualEv(
+        ev100: Double? = null,
+        manual: Boolean? = null,
+    ) {
         viewModelScope.launch {
             ev100?.let { preferencesRepository.setManualEv100(it) }
             manual?.let { preferencesRepository.setUseManualEv(it) }
