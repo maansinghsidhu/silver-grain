@@ -1,1 +1,7 @@
-Initial release of SilverGrain.
+Initial v1.0.0 release of SilverGrain:
+- Leica-inspired tactile analog light meter with mechanical exposure-triangle dial
+- 20+ bundled 35mm & 120 film stock profiles with ISO and push/pull support
+- Offline 35mm/120 film roll logbook and frame tracker
+- Schwarzschild reciprocity failure calculator & live bulb countdown timer
+- Quick Settings tile, Glance home screen widget, and app shortcuts
+- 100% offline, zero ads, open source Apache 2.0

@@ -1,8 +1,12 @@
-SilverGrain is an open-source, offline-first Android app built for speed, clarity, and privacy.
+SilverGrain is a precision-crafted, offline analog film photography light meter, Schwarzschild reciprocity failure calculator, and 35mm / 120 medium-format roll logbook designed for photographers who shoot film. Built with a Leica-inspired tactile instrument aesthetic and warm darkroom safelight color palette, SilverGrain works 100% offline with zero advertisements, trackers, or mandatory login walls.
 
-Features:
-- Works 100% offline with zero account required
-- Zero ads, zero analytics, zero tracking
-- Modern Material 3 design with dark mode
+KEY FEATURES:
+- Calibrated Offline EV Light Meter: Utilize your phone's ambient light sensor or manual EV override with a coupled mechanical Aperture, Shutter Speed, and ISO dial.
+- Film Roll Logbook: Track your loaded camera body, lenses, film stocks (HP5+, Tri-X, Portra 400, Gold 200, Ektar, and more), and per-frame exposure notes without internet or accounts.
+- Reciprocity Failure Calculator: Precise Schwarzschild power-law compensation curves for long exposures on Ilford, Kodak, and Fujifilm stocks, paired with a live darkroom bulb countdown timer.
+- Gear Locker & Formats: Organize your camera collection and calculate depth of field and hyperfocal distance across 35mm, 6x6, 6x7, and 4x5 formats.
+- Native Android Superpowers: Quick Settings Tile for instant ambient metering, Glance Home Screen Widget showing your currently loaded film roll and frame counter, and App Shortcuts for rapid metering and logging.
+- Free vs Pro Tiers: Enjoy a generous, fully featured offline free tier with zero ads. Unlock advanced reciprocity timers, PDF contact sheets, EXIF-compatible CSV export, and AI exposure advisors via a local Pro preview toggle in Settings.
 
-Open source under an OSI-approved license.
+PRIVACY & OPEN SOURCE:
+SilverGrain is 100% open source under the Apache 2.0 license. In FOSS builds, all operations are local with zero telemetry or analytics. Your photos, rolls, and metering data never leave your device.

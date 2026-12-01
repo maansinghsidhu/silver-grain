@@ -1,0 +1,545 @@
+package io.appfactory.silvergrain.ui.screens.logbook
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.data.FrameLogEntity
+import io.appfactory.silvergrain.data.GearBodyEntity
+import io.appfactory.silvergrain.data.RollWithFrameCount
+import io.appfactory.silvergrain.domain.ExposureFormatters
+import io.appfactory.silvergrain.domain.FilmFormat
+import io.appfactory.silvergrain.domain.FilmStockCatalog
+import io.appfactory.silvergrain.platform.AppTier
+
+@Composable
+fun LogbookScreen(
+    uiState: LogbookUiState,
+    tier: AppTier,
+    currentMeterAperture: Double,
+    currentMeterShutter: Double,
+    currentMeterEv100: Double,
+    onSelectRoll: (Long) -> Unit,
+    onCreateRoll: (NewRollRequest) -> Unit,
+    onLogQuickFrame: (Double, Double, Double, String) -> Unit,
+    onDeleteFrame: (Long) -> Unit,
+    onArchiveRoll: (Long, String, String) -> Unit,
+    onAddGearBody: (String, FilmFormat, String, Int, String) -> Unit,
+    onDeleteGearBody: (Long) -> Unit,
+    onExportRoll: (Boolean) -> Unit,
+    onEnableProPreview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showNewRollDialog by rememberSaveable { mutableStateOf(false) }
+    var showAddGearDialog by rememberSaveable { mutableStateOf(false) }
+    var showArchiveDialog by rememberSaveable { mutableStateOf(false) }
+
+    val selectedRoll = uiState.selectedRoll
+    val primaryGear = uiState.gearBodies.firstOrNull()
+
+    if (showNewRollDialog) {
+        NewFilmRollDialog(
+            defaultCameraName = primaryGear?.name ?: "Leica M6 TTL",
+            defaultLensName = primaryGear?.defaultLensName ?: "Summicron 50mm f/2",
+            defaultFocalMm = primaryGear?.defaultFocalLengthMm ?: 50,
+            onCreate = onCreateRoll,
+            onDismiss = { showNewRollDialog = false },
+        )
+    }
+    if (showAddGearDialog) {
+        AddGearBodyDialog(onAdd = onAddGearBody, onDismiss = { showAddGearDialog = false })
+    }
+    if (showArchiveDialog && selectedRoll != null) {
+        ArchiveRollDialog(
+            initialProcess = selectedRoll.devProcess,
+            initialNotes = selectedRoll.labNotes,
+            onConfirm = { process, notes -> onArchiveRoll(selectedRoll.id, process, notes) },
+            onDismiss = { showArchiveDialog = false },
+        )
+    }
+
+    LogbookListContent(
+        uiState = uiState,
+        selectedRoll = selectedRoll,
+        tier = tier,
+        currentMeterAperture = currentMeterAperture,
+        currentMeterShutter = currentMeterShutter,
+        currentMeterEv100 = currentMeterEv100,
+        onSelectRoll = onSelectRoll,
+        onNewRoll = { showNewRollDialog = true },
+        onLogQuickFrame = onLogQuickFrame,
+        onDeleteFrame = onDeleteFrame,
+        onOpenArchive = { showArchiveDialog = true },
+        onOpenAddGear = { showAddGearDialog = true },
+        onDeleteGearBody = onDeleteGearBody,
+        onExportRoll = onExportRoll,
+        onEnableProPreview = onEnableProPreview,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun LogbookListContent(
+    uiState: LogbookUiState,
+    selectedRoll: RollWithFrameCount?,
+    tier: AppTier,
+    currentMeterAperture: Double,
+    currentMeterShutter: Double,
+    currentMeterEv100: Double,
+    onSelectRoll: (Long) -> Unit,
+    onNewRoll: () -> Unit,
+    onLogQuickFrame: (Double, Double, Double, String) -> Unit,
+    onDeleteFrame: (Long) -> Unit,
+    onOpenArchive: () -> Unit,
+    onOpenAddGear: () -> Unit,
+    onDeleteGearBody: (Long) -> Unit,
+    onExportRoll: (Boolean) -> Unit,
+    onEnableProPreview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { LogbookHeaderRow(rollCount = uiState.rolls.size, onNewRoll = onNewRoll) }
+
+        if (uiState.rolls.isNotEmpty()) {
+            item {
+                RollChipsStrip(
+                    rolls = uiState.rolls,
+                    selectedRollId = selectedRoll?.id,
+                    onSelectRoll = onSelectRoll,
+                )
+            }
+        }
+
+        if (selectedRoll != null) {
+            item {
+                ActiveRollHeroCard(
+                    roll = selectedRoll,
+                    tier = tier,
+                    onQuickLog = {
+                        onLogQuickFrame(
+                            currentMeterAperture,
+                            currentMeterShutter,
+                            currentMeterEv100,
+                            "Logged from Logbook",
+                        )
+                    },
+                    onExportCsv = { onExportRoll(false) },
+                    onExportPdf = { onExportRoll(true) },
+                    onArchive = onOpenArchive,
+                    onEnableProPreview = onEnableProPreview,
+                )
+            }
+        } else {
+            item { EmptyLogbookCard(onNewRoll = onNewRoll) }
+        }
+
+        item {
+            Text(
+                text = "Frame Exposures (${uiState.frames.size})",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+            )
+        }
+
+        if (uiState.frames.isEmpty()) {
+            item { EmptyFramesCard() }
+        } else {
+            items(uiState.frames, key = { it.id }) { frame ->
+                FrameLogRow(frame = frame, onDelete = { onDeleteFrame(frame.id) })
+            }
+        }
+
+        item {
+            GearLockerSection(
+                tier = tier,
+                gearBodies = uiState.gearBodies,
+                onAddBody = onOpenAddGear,
+                onDeleteBody = onDeleteGearBody,
+                onEnableProPreview = onEnableProPreview,
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(12.dp)) }
+    }
+}
+
+@Composable
+private fun RollChipsStrip(
+    rolls: List<RollWithFrameCount>,
+    selectedRollId: Long?,
+    onSelectRoll: (Long) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        rolls.forEach { roll ->
+            FilterChip(
+                selected = roll.id == selectedRollId,
+                onClick = { onSelectRoll(roll.id) },
+                label = {
+                    Text(
+                        text = "${roll.title} (${roll.loggedFrames}/${roll.totalFrames})",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                modifier = Modifier.testTag("roll_chip_${roll.id}"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyFramesCard() {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = "No frames logged on this roll yet. Meter a scene or tap Log Frame above.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun LogbookHeaderRow(
+    rollCount: Int,
+    onNewRoll: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+                text = "Film Roll Logbook",
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "$rollCount roll(s) tracked offline",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        Button(
+            onClick = onNewRoll,
+            modifier = Modifier.testTag("btn_new_roll"),
+        ) {
+            Icon(imageVector = Icons.Default.Add, contentDescription = null)
+            Spacer(modifier = Modifier.width(4.dp))
+            Text("New Roll", maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ActiveRollHeroCard(
+    roll: RollWithFrameCount,
+    tier: AppTier,
+    onQuickLog: () -> Unit,
+    onExportCsv: () -> Unit,
+    onExportPdf: () -> Unit,
+    onArchive: () -> Unit,
+    onEnableProPreview: () -> Unit,
+) {
+    val stock = FilmStockCatalog.findById(roll.stockId)
+    val progress = (roll.loggedFrames.toFloat() / roll.totalFrames.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = roll.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "Frame ${roll.loggedFrames}/${roll.totalFrames}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.testTag("roll_frame_counter"),
+                )
+            }
+            Text(
+                text = "${stock.fullName} • EI ${roll.ratedIso} • ${roll.cameraName} (${roll.lensName})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = onQuickLog,
+                    modifier = Modifier.weight(1f).testTag("btn_quick_log_frame"),
+                ) {
+                    Icon(imageVector = Icons.Default.CameraAlt, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Log Frame", maxLines = 1)
+                }
+                if (tier == AppTier.PRO) {
+                    FilledTonalButton(
+                        onClick = onArchive,
+                        modifier = Modifier.testTag("btn_archive_roll"),
+                    ) {
+                        Icon(imageVector = Icons.Default.Archive, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Lab", maxLines = 1)
+                    }
+                }
+            }
+            RollProActionRow(
+                tier = tier,
+                onExportCsv = onExportCsv,
+                onExportPdf = onExportPdf,
+                onEnableProPreview = onEnableProPreview,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RollProActionRow(
+    tier: AppTier,
+    onExportCsv: () -> Unit,
+    onExportPdf: () -> Unit,
+    onEnableProPreview: () -> Unit,
+) {
+    if (tier == AppTier.PRO) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = onExportCsv,
+                modifier = Modifier.weight(1f).testTag("btn_export_csv"),
+            ) {
+                Icon(imageVector = Icons.Default.Description, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("EXIF CSV", maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = onExportPdf,
+                modifier = Modifier.weight(1f).testTag("btn_export_pdf"),
+            ) {
+                Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = null)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Sheet PDF", maxLines = 1)
+            }
+        }
+    } else {
+        OutlinedButton(
+            onClick = onEnableProPreview,
+            modifier = Modifier.fillMaxWidth().testTag("btn_pro_preview_banner"),
+        ) {
+            Text(
+                text = "Pro Preview: Unlock Contact Sheet PDF, EXIF CSV & Lab Archive",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyLogbookCard(onNewRoll: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("No Film Roll Loaded", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = "Load a 35mm or 120 roll to track every shutter speed, aperture, and filter offline.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onNewRoll) {
+                Text("Load Your First Roll")
+            }
+        }
+    }
+}
+
+@Composable
+private fun FrameLogRow(
+    frame: FrameLogEntity,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().testTag("frame_row_${frame.frameNumber}"),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "#${frame.frameNumber}",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.width(36.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text =
+                        "${ExposureFormatters.formatAperture(frame.aperture)} • " +
+                            "${ExposureFormatters.formatShutterSpeed(frame.shutterSeconds)} • " +
+                            ExposureFormatters.formatEv(frame.ev100),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = frame.notes.ifBlank { "${frame.lensName} • EI ${frame.iso}" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete frame #${frame.frameNumber}",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GearLockerSection(
+    tier: AppTier,
+    gearBodies: List<GearBodyEntity>,
+    onAddBody: () -> Unit,
+    onDeleteBody: (Long) -> Unit,
+    onEnableProPreview: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Camera Gear Locker (Pro)", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                if (tier == AppTier.PRO) {
+                    FilledTonalButton(
+                        onClick = onAddBody,
+                        modifier = Modifier.testTag("btn_add_gear"),
+                    ) {
+                        Text("+ Body", maxLines = 1)
+                    }
+                }
+            }
+            if (tier != AppTier.PRO) {
+                Text(
+                    text = "Track multiple 35mm, 6x6, and 4x5 camera bodies with default lenses.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onEnableProPreview) {
+                    Text("Switch to Pro Preview")
+                }
+            } else {
+                gearBodies.forEach { body ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(body.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            Text(
+                                text = "${body.defaultLensName} • ${body.mount}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        IconButton(onClick = { onDeleteBody(body.id) }) {
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Remove ${body.name}")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
