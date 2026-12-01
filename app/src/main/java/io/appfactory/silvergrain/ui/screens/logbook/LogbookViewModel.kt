@@ -101,9 +101,8 @@ class LogbookViewModel(
         val stock = FilmStockCatalog.findById(request.stockId)
         val ratedIso = OpticalExposureEngine.effectiveIso(stock.boxIso, request.pushPullStops)
         viewModelScope.launch(Dispatchers.IO) {
-            repository.filmRollDao.clearActiveFlags()
             val rollId =
-                repository.filmRollDao.insert(
+                repository.filmRollDao.insertAsActive(
                     FilmRollEntity(
                         title = request.title.ifBlank { "${stock.name} Roll" },
                         stockId = stock.id,
@@ -121,13 +120,6 @@ class LogbookViewModel(
                 )
             selectedRollIdFlow.value = rollId
             _uiState.update { it.copy(selectedRollId = rollId, exportMessage = "Loaded ${stock.fullName}") }
-            runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
-        }
-    }
-
-    fun setActiveRoll(rollId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            repository.filmRollDao.setActiveRoll(rollId)
             runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
         }
     }
@@ -257,6 +249,6 @@ class LogbookViewModel(
     }
 
     fun clearExportMessage() {
-        _uiState.update { it.copy(exportMessage = null) }
+        _uiState.update { it.copy(exportMessage = null, lastExportedFile = null) }
     }
 }

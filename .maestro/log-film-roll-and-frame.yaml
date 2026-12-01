@@ -1,0 +1,26 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab_logbook"
+- assertVisible:
+    text: "Film Roll Logbook"
+- tapOn:
+    id: "btn_new_roll"
+- tapOn:
+    id: "dialog_roll_title"
+- inputText: "Kyoto Dusk"
+- hideKeyboard
+- tapOn:
+    id: "dialog_save_roll"
+- extendedWaitUntil:
+    visible:
+      text: ".*Kyoto Dusk.*"
+    timeout: 10000
+- takeScreenshot: "03-logbook-new-roll"
+- tapOn:
+    id: "btn_quick_log_frame"
+- assertVisible:
+    id: "frame_row_1"
+- takeScreenshot: "04-logbook-frame-logged"

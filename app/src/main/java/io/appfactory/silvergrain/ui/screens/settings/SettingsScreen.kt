@@ -1,6 +1,7 @@
 package io.appfactory.silvergrain.ui.screens.settings
 
 import android.app.Activity
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -208,7 +209,7 @@ private fun AppearanceCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Appearance & Tactile Detents", style = MaterialTheme.typography.titleMedium)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ThemeMode.entries.forEach { mode ->
@@ -225,7 +226,11 @@ private fun AppearanceCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "Material You Dynamic Color",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 Switch(
                     checked = dynamicColor,
                     onCheckedChange = onDynamicColorChange,
@@ -237,7 +242,11 @@ private fun AppearanceCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Mechanical Detent Haptics", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "Mechanical Detent Haptics",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 Switch(
                     checked = hapticsEnabled,
                     onCheckedChange = onHapticsChange,

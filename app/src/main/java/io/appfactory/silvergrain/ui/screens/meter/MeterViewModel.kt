@@ -98,11 +98,14 @@ class MeterViewModel(
         viewModelScope.launch {
             repository.filmRollDao.observeActiveRoll().collect { roll ->
                 _uiState.update { state ->
-                    val syncedStock = roll?.let { FilmStockCatalog.findById(it.stockId) } ?: state.selectedStock
+                    val switchedRoll = roll != null && roll.id != state.activeRoll?.id
+                    val syncedStock =
+                        if (switchedRoll) FilmStockCatalog.findById(roll.stockId) else state.selectedStock
+                    val syncedPush = if (switchedRoll) roll.pushPullStops else state.pushPullStops
                     state.copy(
                         activeRoll = roll,
                         selectedStock = syncedStock,
-                        pushPullStops = roll?.pushPullStops ?: state.pushPullStops,
+                        pushPullStops = syncedPush,
                     )
                 }
             }

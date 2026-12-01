@@ -21,10 +21,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
@@ -137,6 +140,7 @@ fun AppRoot(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SilverGrainShell(
     initialRoute: String,
@@ -155,29 +159,25 @@ private fun SilverGrainShell(
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
-    LaunchedEffect(meterState.statusMessage) {
-        meterState.statusMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
-            meterViewModel.clearStatusMessage()
-        }
-    }
-    LaunchedEffect(logbookState.exportMessage) {
-        logbookState.exportMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
-            logbookState.lastExportedFile?.let { file ->
-                shareExportedFile(context, file)
-            }
-            logbookViewModel.clearExportMessage()
-        }
-    }
+    SilverGrainShellEffects(
+        initialRoute = initialRoute,
+        tier = tier,
+        meterStatus = meterState.statusMessage,
+        logbookMessage = logbookState.exportMessage,
+        exportedFile = logbookState.lastExportedFile,
+        navController = navController,
+        snackbarHostState = snackbarHostState,
+        onClearMeterStatus = meterViewModel::clearStatusMessage,
+        onClearLogbookMessage = logbookViewModel::clearExportMessage,
+        onResetDarkroomTimer = darkroomViewModel::resetTimer,
+    )
 
     val startDest =
         SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route ?: MainActivity.ROUTE_METER
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = { SilverGrainBottomBar(navController = navController) },
     ) { innerPadding ->
@@ -204,6 +204,47 @@ private fun SilverGrainShell(
             },
             modifier = Modifier.padding(innerPadding),
         )
+    }
+}
+
+@Composable
+private fun SilverGrainShellEffects(
+    initialRoute: String,
+    tier: AppTier,
+    meterStatus: String?,
+    logbookMessage: String?,
+    exportedFile: File?,
+    navController: androidx.navigation.NavHostController,
+    snackbarHostState: SnackbarHostState,
+    onClearMeterStatus: () -> Unit,
+    onClearLogbookMessage: () -> Unit,
+    onResetDarkroomTimer: () -> Unit,
+) {
+    val context = LocalContext.current
+    LaunchedEffect(meterStatus) {
+        meterStatus?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            onClearMeterStatus()
+        }
+    }
+    LaunchedEffect(logbookMessage) {
+        logbookMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            exportedFile?.let { file -> shareExportedFile(context, file) }
+            onClearLogbookMessage()
+        }
+    }
+    LaunchedEffect(initialRoute) {
+        val target = SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route
+        val current = navController.currentDestination?.route
+        if (target != null && current != null && current != target) {
+            navController.navigate(target) { launchSingleTop = true }
+        }
+    }
+    LaunchedEffect(tier) {
+        if (tier != AppTier.PRO) {
+            onResetDarkroomTimer()
+        }
     }
 }
 

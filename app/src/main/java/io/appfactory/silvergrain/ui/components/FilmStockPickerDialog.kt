@@ -22,23 +22,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.silvergrain.domain.FilmStock
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilmType
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun FilmStockPickerDialog(
     selectedStockId: String,
     onSelect: (FilmStock) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var filterType by remember { mutableStateOf<FilmType?>(null) }
 
     val filtered =
@@ -65,7 +70,7 @@ fun FilmStockPickerDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

@@ -1,0 +1,31 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab_settings"
+- assertVisible:
+    id: "switch_pro_preview"
+- tapOn:
+    id: "switch_pro_preview"
+- assertVisible:
+    text: ".*PRO.*"
+- takeScreenshot: "05-settings-pro-preview"
+- tapOn:
+    id: "tab_darkroom"
+- assertVisible:
+    id: "timer_readout"
+- tapOn:
+    id: "btn_timer_start"
+- assertVisible:
+    text: "Pause"
+- takeScreenshot: "06-reciprocity-timer"
+- tapOn:
+    id: "btn_timer_reset"
+- tapOn:
+    id: "darkroom_tab_ADVISOR"
+- tapOn:
+    id: "btn_ai_advise"
+- assertVisible:
+    id: "ai_advisor_result"
+- takeScreenshot: "07-ai-darkroom-advisor"

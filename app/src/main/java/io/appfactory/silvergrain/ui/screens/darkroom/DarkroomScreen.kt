@@ -239,9 +239,9 @@ private fun ReciprocitySection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Slider(
-                value = uiState.meteredSeconds.toFloat(),
+                value = uiState.meteredSeconds.toFloat().coerceIn(1f, 120f),
                 onValueChange = { onMeteredSecondsChange(it.roundToInt().toDouble()) },
-                valueRange = 1f..60f,
+                valueRange = 1f..120f,
                 modifier = Modifier.fillMaxWidth().testTag("slider_reciprocity_seconds"),
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -294,17 +294,24 @@ private fun ReciprocityTimerRing(
                 style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round),
             )
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 text = ExposureFormatters.formatDuration(remainingSeconds.toDouble()),
-                style = MonoTabularStyle.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
+                style = MonoTabularStyle.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("timer_readout"),
             )
             Text(
                 text = if (timerCompleted) "SHUTTER CLOSE" else "BULB TIMER",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

@@ -54,13 +54,10 @@ interface FilmRollDao {
     @Query("UPDATE film_rolls SET isActive = 0")
     suspend fun clearActiveFlags()
 
-    @Query("UPDATE film_rolls SET isActive = 1, isArchived = 0 WHERE id = :rollId")
-    suspend fun markActive(rollId: Long)
-
     @Transaction
-    suspend fun setActiveRoll(rollId: Long) {
+    suspend fun insertAsActive(roll: FilmRollEntity): Long {
         clearActiveFlags()
-        markActive(rollId)
+        return insert(roll.copy(isActive = true, isArchived = false))
     }
 
     @Query(

@@ -164,10 +164,11 @@ object OpticalExposureEngine {
         calibrationC: Double = DEFAULT_CALIBRATION_C,
         evOffset: Double = 0.0,
     ): Double {
-        val safeLux = lux.coerceAtLeast(0.01)
-        val safeC = calibrationC.coerceIn(100.0, 500.0)
+        val safeLux = if (lux.isFinite()) lux.coerceAtLeast(0.01) else 0.01
+        val safeC = if (calibrationC.isFinite()) calibrationC.coerceIn(100.0, 500.0) else DEFAULT_CALIBRATION_C
+        val safeOffset = if (evOffset.isFinite()) evOffset else 0.0
         val rawEv = log2((safeLux * 100.0) / safeC)
-        return (rawEv + evOffset).coerceIn(MIN_EV100, MAX_EV100)
+        return (rawEv + safeOffset).coerceIn(MIN_EV100, MAX_EV100)
     }
 
     fun ev100ToLux(
@@ -379,25 +380,28 @@ object ExposureFormatters {
             String.format(Locale.US, "f/%.1f", aperture).replace(".0", "")
         }
 
-    fun formatShutterSpeed(seconds: Double): String =
-        when {
-            seconds < 0.35 -> {
-                val denom = (1.0 / seconds).roundToInt().coerceAtLeast(2)
+    fun formatShutterSpeed(seconds: Double): String {
+        val safe = if (seconds.isFinite() && seconds > 0.0) seconds else 1.0 / 125.0
+        return when {
+            safe < 0.35 -> {
+                val denom = (1.0 / safe).roundToInt().coerceAtLeast(2)
                 "1/${denom}s"
             }
 
-            seconds < 10.0 -> {
-                val formatted = String.format(Locale.US, "%.1f", seconds)
+            safe < 10.0 -> {
+                val formatted = String.format(Locale.US, "%.1f", safe)
                 "${formatted.removeSuffix(".0")}s"
             }
 
-            seconds < 60.0 -> "${seconds.roundToInt()}s"
+            safe < 60.0 -> "${safe.roundToInt()}s"
 
-            else -> formatDuration(seconds)
+            else -> formatDuration(safe)
         }
+    }
 
     fun formatDuration(seconds: Double): String {
-        val total = seconds.roundToInt().coerceAtLeast(0)
+        val safe = if (seconds.isFinite() && seconds >= 0.0) seconds else 0.0
+        val total = safe.roundToInt().coerceAtLeast(0)
         val mins = total / 60
         val secs = total % 60
         return when {
