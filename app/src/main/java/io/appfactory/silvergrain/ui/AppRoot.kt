@@ -236,7 +236,8 @@ private fun SilverGrainShellEffects(
     }
     LaunchedEffect(initialRoute) {
         val target = SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route
-        if (target != null && navController.currentDestination?.route != target) {
+        val current = navController.currentDestination?.route
+        if (target != null && current != null && current != target) {
             navController.navigate(target) { launchSingleTop = true }
         }
     }
