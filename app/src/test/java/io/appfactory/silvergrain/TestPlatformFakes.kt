@@ -111,23 +111,27 @@ class FakeAccountAuthRepository(
 
     override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
         deleteAccountAttempts++
-        val current =
-            _accountState.value as? AccountState.SignedIn
-                ?: return DeleteAccountResult.Failure("No signed-in cloud account.")
-        if (requireRecentLoginBeforeDelete) {
-            return DeleteAccountResult.RequiresRecentLogin(
-                provider = current.provider,
-                email = current.email,
-                message = "Please verify your sign-in before deleting your account.",
-            )
+        val current = _accountState.value as? AccountState.SignedIn
+        return when {
+            current == null -> DeleteAccountResult.Failure("No signed-in cloud account.")
+            requireRecentLoginBeforeDelete ->
+                DeleteAccountResult.RequiresRecentLogin(
+                    provider = current.provider,
+                    email = current.email,
+                    message = "Please verify your sign-in before deleting your account.",
+                )
+
+            else -> {
+                beforeAuthDeleteInvocations++
+                val cleanup = beforeAuthDelete(current.uid)
+                if (cleanup.isFailure) {
+                    DeleteAccountResult.Failure(cleanup.exceptionOrNull()?.message ?: "Cloud cleanup failed.")
+                } else {
+                    signOut()
+                    DeleteAccountResult.Success
+                }
+            }
         }
-        beforeAuthDeleteInvocations++
-        val cleanup = beforeAuthDelete(current.uid)
-        if (cleanup.isFailure) {
-            return DeleteAccountResult.Failure(cleanup.exceptionOrNull()?.message ?: "Cloud cleanup failed.")
-        }
-        signOut()
-        return DeleteAccountResult.Success
     }
 }
 

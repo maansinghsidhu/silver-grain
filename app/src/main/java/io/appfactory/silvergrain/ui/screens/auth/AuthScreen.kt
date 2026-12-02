@@ -150,23 +150,27 @@ fun AuthScreen(
                         authRepository.signInWithEmail(email, password)
                     }
                 isBusy = false
-                res
-                    .onSuccess { signedIn ->
-                        val msg =
-                            if (isSignUpMode) {
-                                "Welcome to SilverGrain Cloud, ${signedIn.displayName}"
-                            } else {
-                                "Signed in as ${signedIn.displayName}"
-                            }
-                        onAuthenticated(msg)
-                    }.onFailure { err ->
-                        errorMessage = err.message ?: "Authentication couldn't finish."
-                    }
+                handleEmailAuthResult(res, isSignUpMode, onAuthenticated) { errorMessage = it }
             }
         },
         onContinueOffline = onContinueOffline,
         modifier = modifier,
     )
+}
+
+private fun handleEmailAuthResult(
+    result: Result<io.appfactory.silvergrain.platform.AccountState.SignedIn>,
+    isSignUpMode: Boolean,
+    onAuthenticated: (String) -> Unit,
+    onError: (String) -> Unit,
+) {
+    result
+        .onSuccess { signedIn ->
+            val prefix = if (isSignUpMode) "Welcome to SilverGrain Cloud, " else "Signed in as "
+            onAuthenticated("$prefix${signedIn.displayName}")
+        }.onFailure { err ->
+            onError(err.message ?: "Authentication couldn't finish.")
+        }
 }
 
 @Composable

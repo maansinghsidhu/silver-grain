@@ -71,89 +71,95 @@ class SilverGrainRepository(
 
     suspend fun mergeBackupJson(payloadJson: String): Result<Int> =
         SilverGrainBackupCodec.decode(payloadJson).mapCatching { snapshot ->
-            var mergedCount = 0
-            val existingGear = gearBodyDao.getAllGearOnce()
-            val existingGearKeys = existingGear.map { "${it.name}|${it.mount}|${it.createdAtMillis}" }.toHashSet()
-            snapshot.gearBodies.forEach { gear ->
-                val key = "${gear.name}|${gear.mount}|${gear.createdAtMillis}"
-                if (key !in existingGearKeys) {
-                    gearBodyDao.insert(
-                        GearBodyEntity(
-                            name = gear.name,
-                            formatName = gear.formatName,
-                            defaultLensName = gear.defaultLensName,
-                            defaultFocalLengthMm = gear.defaultFocalLengthMm,
-                            mount = gear.mount,
-                            notes = gear.notes,
-                            createdAtMillis = gear.createdAtMillis,
+            val gearMerged = mergeGearBodies(snapshot.gearBodies)
+            val rollsMerged = mergeRollsAndFrames(snapshot.rolls)
+            gearMerged + rollsMerged
+        }
+
+    private suspend fun mergeGearBodies(gearBodies: List<BackupGearPayload>): Int {
+        var mergedCount = 0
+        val existingGearKeys = gearBodyDao.getAllGearOnce().map { "${it.name}|${it.mount}|${it.createdAtMillis}" }.toHashSet()
+        gearBodies.forEach { gear ->
+            val key = "${gear.name}|${gear.mount}|${gear.createdAtMillis}"
+            if (key !in existingGearKeys) {
+                gearBodyDao.insert(
+                    GearBodyEntity(
+                        name = gear.name,
+                        formatName = gear.formatName,
+                        defaultLensName = gear.defaultLensName,
+                        defaultFocalLengthMm = gear.defaultFocalLengthMm,
+                        mount = gear.mount,
+                        notes = gear.notes,
+                        createdAtMillis = gear.createdAtMillis,
+                    ),
+                )
+                existingGearKeys.add(key)
+                mergedCount++
+            }
+        }
+        return mergedCount
+    }
+
+    private suspend fun mergeRollsAndFrames(rolls: List<BackupRollPayload>): Int {
+        var mergedCount = 0
+        val existingRolls = filmRollDao.getAllRollsOnce()
+        val rollMap = existingRolls.associateBy { "${it.title}|${it.stockId}|${it.startedAtMillis}" }.toMutableMap()
+        val hasActiveRoll = existingRolls.any { it.isActive && !it.isArchived }
+
+        rolls.forEach { roll ->
+            val rollKey = "${roll.title}|${roll.stockId}|${roll.startedAtMillis}"
+            val existing = rollMap[rollKey]
+            val targetRollId =
+                if (existing != null) {
+                    existing.id
+                } else {
+                    val shouldActivate = !hasActiveRoll && roll.isActive && !roll.isArchived
+                    mergedCount++
+                    filmRollDao.insert(
+                        FilmRollEntity(
+                            title = roll.title,
+                            stockId = roll.stockId,
+                            formatName = roll.formatName,
+                            ratedIso = roll.ratedIso,
+                            pushPullStops = roll.pushPullStops,
+                            totalFrames = roll.totalFrames,
+                            cameraName = roll.cameraName,
+                            lensName = roll.lensName,
+                            focalLengthMm = roll.focalLengthMm,
+                            isActive = shouldActivate,
+                            isArchived = roll.isArchived,
+                            devProcess = roll.devProcess,
+                            labNotes = roll.labNotes,
+                            startedAtMillis = roll.startedAtMillis,
+                            finishedAtMillis = roll.finishedAtMillis,
                         ),
                     )
-                    existingGearKeys.add(key)
-                    mergedCount++
+                }
+            val existingFrames = frameLogDao.getFramesForRollOnce(targetRollId).map { it.frameNumber }.toHashSet()
+            roll.frames.forEach { frame ->
+                if (frame.frameNumber !in existingFrames) {
+                    frameLogDao.insert(
+                        FrameLogEntity(
+                            rollId = targetRollId,
+                            frameNumber = frame.frameNumber,
+                            aperture = frame.aperture,
+                            shutterSeconds = frame.shutterSeconds,
+                            ev100 = frame.ev100,
+                            iso = frame.iso,
+                            filterId = frame.filterId,
+                            compensationEv = frame.compensationEv,
+                            focalLengthMm = frame.focalLengthMm,
+                            lensName = frame.lensName,
+                            notes = frame.notes,
+                            capturedAtMillis = frame.capturedAtMillis,
+                        ),
+                    )
+                    existingFrames.add(frame.frameNumber)
                 }
             }
-
-            val existingRolls = filmRollDao.getAllRollsOnce()
-            val rollMap =
-                existingRolls.associateBy { "${it.title}|${it.stockId}|${it.startedAtMillis}" }.toMutableMap()
-            val hasActiveRoll = existingRolls.any { it.isActive && !it.isArchived }
-
-            snapshot.rolls.forEach { roll ->
-                val rollKey = "${roll.title}|${roll.stockId}|${roll.startedAtMillis}"
-                val existing = rollMap[rollKey]
-                val targetRollId =
-                    if (existing != null) {
-                        existing.id
-                    } else {
-                        val shouldActivate = !hasActiveRoll && roll.isActive && !roll.isArchived
-                        val insertedId =
-                            filmRollDao.insert(
-                                FilmRollEntity(
-                                    title = roll.title,
-                                    stockId = roll.stockId,
-                                    formatName = roll.formatName,
-                                    ratedIso = roll.ratedIso,
-                                    pushPullStops = roll.pushPullStops,
-                                    totalFrames = roll.totalFrames,
-                                    cameraName = roll.cameraName,
-                                    lensName = roll.lensName,
-                                    focalLengthMm = roll.focalLengthMm,
-                                    isActive = shouldActivate,
-                                    isArchived = roll.isArchived,
-                                    devProcess = roll.devProcess,
-                                    labNotes = roll.labNotes,
-                                    startedAtMillis = roll.startedAtMillis,
-                                    finishedAtMillis = roll.finishedAtMillis,
-                                ),
-                            )
-                        mergedCount++
-                        insertedId
-                    }
-                val existingFrames = frameLogDao.getFramesForRollOnce(targetRollId).map { it.frameNumber }.toHashSet()
-                roll.frames.forEach { frame ->
-                    if (frame.frameNumber !in existingFrames) {
-                        frameLogDao.insert(
-                            FrameLogEntity(
-                                rollId = targetRollId,
-                                frameNumber = frame.frameNumber,
-                                aperture = frame.aperture,
-                                shutterSeconds = frame.shutterSeconds,
-                                ev100 = frame.ev100,
-                                iso = frame.iso,
-                                filterId = frame.filterId,
-                                compensationEv = frame.compensationEv,
-                                focalLengthMm = frame.focalLengthMm,
-                                lensName = frame.lensName,
-                                notes = frame.notes,
-                                capturedAtMillis = frame.capturedAtMillis,
-                            ),
-                        )
-                        existingFrames.add(frame.frameNumber)
-                    }
-                }
-            }
-            mergedCount
         }
+        return mergedCount
+    }
 
     suspend fun ensureSeeded() {
         if (gearBodyDao.count() == 0) {
