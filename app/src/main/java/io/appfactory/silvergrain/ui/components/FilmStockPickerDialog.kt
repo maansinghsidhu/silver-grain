@@ -36,7 +36,6 @@ import io.appfactory.silvergrain.domain.FilmStock
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilmType
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun FilmStockPickerDialog(
     selectedStockId: String,
@@ -92,6 +91,7 @@ fun FilmStockPickerDialog(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun FilmStockPickerBody(
     query: String,
