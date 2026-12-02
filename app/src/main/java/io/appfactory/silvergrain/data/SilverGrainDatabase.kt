@@ -78,7 +78,11 @@ class SilverGrainRepository(
 
     private suspend fun mergeGearBodies(gearBodies: List<BackupGearPayload>): Int {
         var mergedCount = 0
-        val existingGearKeys = gearBodyDao.getAllGearOnce().map { "${it.name}|${it.mount}|${it.createdAtMillis}" }.toHashSet()
+        val existingGearKeys =
+            gearBodyDao
+                .getAllGearOnce()
+                .map { "${it.name}|${it.mount}|${it.createdAtMillis}" }
+                .toHashSet()
         gearBodies.forEach { gear ->
             val key = "${gear.name}|${gear.mount}|${gear.createdAtMillis}"
             if (key !in existingGearKeys) {
