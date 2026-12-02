@@ -261,7 +261,8 @@ private fun SyncStatusRow(
             CloudSyncStatus.SYNCED -> {
                 val ts =
                     syncState.lastSyncedAtMs?.let {
-                        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault())
+                        DateFormat
+                            .getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault())
                             .format(Date(it))
                     } ?: "Just now"
                 "Synced (${syncState.syncedItemCount} items) • $ts"

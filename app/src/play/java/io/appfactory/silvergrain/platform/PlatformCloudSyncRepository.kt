@@ -82,8 +82,18 @@ class PlatformCloudSyncRepository(
         val startEpoch = syncEpoch
         return try {
             val db = namedFirestore()
-            val backupDocRef = db.collection("users").document(uid).collection("backups").document(BACKUP_DOC_ID)
-            val prefDocRef = db.collection("users").document(uid).collection("preferences").document(PREFS_DOC_ID)
+            val backupDocRef =
+                db
+                    .collection("users")
+                    .document(uid)
+                    .collection("backups")
+                    .document(BACKUP_DOC_ID)
+            val prefDocRef =
+                db
+                    .collection("users")
+                    .document(uid)
+                    .collection("preferences")
+                    .document(PREFS_DOC_ID)
 
             val remoteBackup = PlayFirebaseEnv.awaitTask(backupDocRef.get())
             val remotePrefs = PlayFirebaseEnv.awaitTask(prefDocRef.get())
