@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -45,17 +44,19 @@ fun NewFilmRollDialog(
     onDismiss: () -> Unit,
 ) {
     var title by rememberSaveable { mutableStateOf("") }
-    var stock by remember { mutableStateOf(FilmStockCatalog.stocks.first()) }
-    var format by remember { mutableStateOf(FilmFormat.FORMAT_35MM) }
+    var stockId by rememberSaveable { mutableStateOf(FilmStockCatalog.stocks.first().id) }
+    var formatName by rememberSaveable { mutableStateOf(FilmFormat.FORMAT_35MM.name) }
     var pushStops by rememberSaveable { mutableIntStateOf(0) }
     var camera by rememberSaveable { mutableStateOf(defaultCameraName) }
     var lens by rememberSaveable { mutableStateOf(defaultLensName) }
     var showStockPicker by rememberSaveable { mutableStateOf(false) }
+    val stock = FilmStockCatalog.findById(stockId)
+    val format = runCatching { FilmFormat.valueOf(formatName) }.getOrDefault(FilmFormat.FORMAT_35MM)
 
     if (showStockPicker) {
         FilmStockPickerDialog(
             selectedStockId = stock.id,
-            onSelect = { stock = it },
+            onSelect = { stockId = it.id },
             onDismiss = { showStockPicker = false },
         )
     }
@@ -85,7 +86,7 @@ fun NewFilmRollDialog(
                 FormatAndPushSelectors(
                     format = format,
                     pushStops = pushStops,
-                    onFormatSelect = { format = it },
+                    onFormatSelect = { formatName = it.name },
                     onPushSelect = { pushStops = it },
                 )
                 RollGearInputs(
@@ -178,10 +179,11 @@ fun AddGearBodyDialog(
     onAdd: (String, FilmFormat, String, Int, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var lens by remember { mutableStateOf("50mm f/1.4") }
-    var mount by remember { mutableStateOf("Nikon F") }
-    var format by remember { mutableStateOf(FilmFormat.FORMAT_35MM) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var lens by rememberSaveable { mutableStateOf("50mm f/1.4") }
+    var mount by rememberSaveable { mutableStateOf("Nikon F") }
+    var formatName by rememberSaveable { mutableStateOf(FilmFormat.FORMAT_35MM.name) }
+    val format = runCatching { FilmFormat.valueOf(formatName) }.getOrDefault(FilmFormat.FORMAT_35MM)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -217,7 +219,7 @@ fun AddGearBodyDialog(
                     FilmFormat.entries.forEach { item ->
                         FilterChip(
                             selected = format == item,
-                            onClick = { format = item },
+                            onClick = { formatName = item.name },
                             label = { Text(item.label, maxLines = 1) },
                         )
                     }
@@ -232,9 +234,10 @@ fun AddGearBodyDialog(
                         onDismiss()
                     }
                 },
+                enabled = name.isNotBlank(),
                 modifier = Modifier.testTag("dialog_save_gear"),
             ) {
-                Text("Save Body")
+                Text("Save Body", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         dismissButton = {
@@ -250,8 +253,8 @@ fun ArchiveRollDialog(
     onConfirm: (String, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var process by remember { mutableStateOf(initialProcess) }
-    var notes by remember { mutableStateOf(initialNotes) }
+    var process by rememberSaveable { mutableStateOf(initialProcess) }
+    var notes by rememberSaveable { mutableStateOf(initialNotes) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

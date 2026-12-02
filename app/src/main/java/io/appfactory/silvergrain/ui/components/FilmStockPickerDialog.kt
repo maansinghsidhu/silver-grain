@@ -44,7 +44,8 @@ fun FilmStockPickerDialog(
     onDismiss: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    var filterType by remember { mutableStateOf<FilmType?>(null) }
+    var filterTypeName by rememberSaveable { mutableStateOf<String?>(null) }
+    val filterType = filterTypeName?.let { name -> runCatching { FilmType.valueOf(name) }.getOrNull() }
 
     val filtered =
         remember(query, filterType) {
@@ -70,57 +71,75 @@ fun FilmStockPickerDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text("Search Ilford, Kodak, Fuji...") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("stock_search_input"),
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    FilterChip(
-                        selected = filterType == null,
-                        onClick = { filterType = null },
-                        label = { Text("All", maxLines = 1) },
-                    )
-                    FilterChip(
-                        selected = filterType == FilmType.BW_NEGATIVE,
-                        onClick = { filterType = FilmType.BW_NEGATIVE },
-                        label = { Text("B&W", maxLines = 1) },
-                    )
-                    FilterChip(
-                        selected = filterType == FilmType.COLOR_NEGATIVE,
-                        onClick = { filterType = FilmType.COLOR_NEGATIVE },
-                        label = { Text("C-41", maxLines = 1) },
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
-                    items(filtered, key = { it.id }) { stock ->
-                        StockPickerRow(
-                            stock = stock,
-                            isSelected = stock.id == selectedStockId,
-                            onClick = {
-                                onSelect(stock)
-                                onDismiss()
-                            },
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                }
-            }
+            FilmStockPickerBody(
+                query = query,
+                filterType = filterType,
+                filtered = filtered,
+                selectedStockId = selectedStockId,
+                onQueryChange = { query = it },
+                onFilterTypeChange = { filterTypeName = it?.name },
+                onSelect = {
+                    onSelect(it)
+                    onDismiss()
+                },
+            )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text("Close", maxLines = 1)
             }
         },
     )
+}
+
+@Composable
+private fun FilmStockPickerBody(
+    query: String,
+    filterType: FilmType?,
+    filtered: List<FilmStock>,
+    selectedStockId: String,
+    onQueryChange: (String) -> Unit,
+    onFilterTypeChange: (FilmType?) -> Unit,
+    onSelect: (FilmStock) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            label = { Text("Search Ilford, Kodak, Fuji...") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("stock_search_input"),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = filterType == null,
+                onClick = { onFilterTypeChange(null) },
+                label = { Text("All", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+            FilterChip(
+                selected = filterType == FilmType.BW_NEGATIVE,
+                onClick = { onFilterTypeChange(FilmType.BW_NEGATIVE) },
+                label = { Text("B&W", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+            FilterChip(
+                selected = filterType == FilmType.COLOR_NEGATIVE,
+                onClick = { onFilterTypeChange(FilmType.COLOR_NEGATIVE) },
+                label = { Text("C-41", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+            items(filtered, key = { it.id }) { stock ->
+                StockPickerRow(
+                    stock = stock,
+                    isSelected = stock.id == selectedStockId,
+                    onClick = { onSelect(stock) },
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+        }
+    }
 }
 
 @Composable

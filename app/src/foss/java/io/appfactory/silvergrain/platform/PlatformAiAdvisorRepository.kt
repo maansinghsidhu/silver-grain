@@ -1,6 +1,8 @@
 package io.appfactory.silvergrain.platform
 
 import android.content.Context
+import io.appfactory.silvergrain.data.MeterPreferencesRepository
+import io.appfactory.silvergrain.data.SilverGrainRepository
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
 import io.appfactory.silvergrain.domain.AdvisorRequest
 import io.appfactory.silvergrain.domain.OfflineDarkroomHeuristicEngine
@@ -29,5 +31,19 @@ object PlatformFactory {
         @Suppress("UNUSED_EXPRESSION")
         context
         return PlatformAiAdvisorRepository()
+    }
+
+    fun createCloudSyncRepository(
+        context: Context,
+        repository: SilverGrainRepository,
+        preferencesRepository: MeterPreferencesRepository,
+    ): CloudSyncRepository {
+        @Suppress("UNUSED_EXPRESSION")
+        context
+        @Suppress("UNUSED_EXPRESSION")
+        repository
+        @Suppress("UNUSED_EXPRESSION")
+        preferencesRepository
+        return PlatformCloudSyncRepository()
     }
 }

@@ -53,6 +53,13 @@ class AppRootUiTest {
         composeRule.onNodeWithText("Calibration & Settings").assertIsDisplayed()
         composeRule.onNodeWithTag("tier_status_badge").assertTextContains("FREE", substring = true)
 
+        composeRule.onNodeWithTag("dev_preview_toggle").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            composeRule
+                .onAllNodesWithTag("switch_pro_preview")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
         composeRule.onNodeWithTag("switch_pro_preview").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule

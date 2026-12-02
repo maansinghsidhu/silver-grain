@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package io.appfactory.silvergrain.data
 
 import androidx.room.Dao
@@ -48,6 +50,9 @@ interface FilmRollDao {
     @Query("SELECT COUNT(*) FROM film_rolls")
     suspend fun countRolls(): Int
 
+    @Query("SELECT * FROM film_rolls ORDER BY startedAtMillis ASC")
+    suspend fun getAllRollsOnce(): List<FilmRollEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(roll: FilmRollEntity): Long
 
@@ -85,6 +90,9 @@ interface FrameLogDao {
     @Query("SELECT * FROM frame_logs WHERE rollId = :rollId ORDER BY frameNumber ASC")
     suspend fun getFramesForRollOnce(rollId: Long): List<FrameLogEntity>
 
+    @Query("SELECT * FROM frame_logs ORDER BY rollId ASC, frameNumber ASC")
+    suspend fun getAllFramesOnce(): List<FrameLogEntity>
+
     @Query("SELECT COALESCE(MAX(frameNumber), 0) FROM frame_logs WHERE rollId = :rollId")
     suspend fun maxFrameNumber(rollId: Long): Int
 
@@ -102,6 +110,9 @@ interface GearBodyDao {
 
     @Query("SELECT COUNT(*) FROM gear_bodies")
     suspend fun count(): Int
+
+    @Query("SELECT * FROM gear_bodies ORDER BY createdAtMillis ASC")
+    suspend fun getAllGearOnce(): List<GearBodyEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(body: GearBodyEntity): Long

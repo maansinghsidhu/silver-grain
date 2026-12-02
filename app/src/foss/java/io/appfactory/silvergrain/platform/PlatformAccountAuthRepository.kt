@@ -1,32 +1,69 @@
 package io.appfactory.silvergrain.platform
 
-import android.app.Activity
+import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Zero-GMS, 100% FOSS local account repository for F-Droid and GitHub Releases.
+ * Zero-GMS, 100% FOSS offline account repository for F-Droid and GitHub Releases.
  */
+@Suppress("TooManyFunctions")
 class PlatformAccountAuthRepository : AccountAuthRepository {
     private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
     override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
-    override val isFirebaseConfigured: Boolean = false
+    override val capabilities: AuthCapabilities =
+        AuthCapabilities(
+            isSignInSupported = false,
+            isEmailAuthSupported = false,
+            isCloudSyncSupported = false,
+            isLiveFirebaseConfigured = false,
+            providerLabel = "100% Offline (FOSS)",
+        )
 
-    override suspend fun signIn(activity: Activity?): Result<AccountState.SignedIn> {
-        val local =
-            AccountState.SignedIn(
-                uid = "foss-local",
-                displayName = "Local Profile",
-                email = "offline@local.device",
-                provider = "Local (FOSS)",
-                isPreviewSession = true,
-            )
-        _accountState.value = local
-        return Result.success(local)
-    }
+    override suspend fun signInWithGoogle(activityContext: Context): Result<AccountState.SignedIn> =
+        Result.failure(
+            UnsupportedOperationException("Cloud accounts are excluded from the 100% offline FOSS build."),
+        )
+
+    override suspend fun signInWithEmail(
+        email: String,
+        password: String,
+    ): Result<AccountState.SignedIn> =
+        Result.failure(
+            UnsupportedOperationException("Cloud accounts are excluded from the 100% offline FOSS build."),
+        )
+
+    override suspend fun createAccountWithEmail(
+        displayName: String,
+        email: String,
+        password: String,
+    ): Result<AccountState.SignedIn> =
+        Result.failure(
+            UnsupportedOperationException("Cloud accounts are excluded from the 100% offline FOSS build."),
+        )
+
+    override suspend fun sendPasswordReset(email: String): Result<Unit> =
+        Result.failure(
+            UnsupportedOperationException("Password reset is not available in the 100% offline FOSS build."),
+        )
+
+    override suspend fun reauthenticateWithGoogle(activityContext: Context): Result<Unit> =
+        Result.failure(
+            UnsupportedOperationException("Cloud accounts are excluded from the 100% offline FOSS build."),
+        )
+
+    override suspend fun reauthenticateWithEmail(password: String): Result<Unit> =
+        Result.failure(
+            UnsupportedOperationException("Cloud accounts are excluded from the 100% offline FOSS build."),
+        )
 
     override suspend fun signOut() {
         _accountState.value = AccountState.SignedOut
+    }
+
+    override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
+        _accountState.value = AccountState.SignedOut
+        return DeleteAccountResult.Success
     }
 }

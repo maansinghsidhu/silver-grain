@@ -179,7 +179,7 @@ private fun ProLockedBanner(onEnableProPreview: () -> Unit) {
                 onClick = onEnableProPreview,
                 modifier = Modifier.fillMaxWidth().testTag("btn_unlock_pro_preview"),
             ) {
-                Text("Enable Pro Preview (Free Local Toggle)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Explore SilverGrain Pro Plans", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -239,9 +239,9 @@ private fun ReciprocitySection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Slider(
-                value = uiState.meteredSeconds.toFloat().coerceIn(1f, 120f),
+                value = uiState.meteredSeconds.toFloat().coerceIn(1f, 240f),
                 onValueChange = { onMeteredSecondsChange(it.roundToInt().toDouble()) },
-                valueRange = 1f..120f,
+                valueRange = 1f..240f,
                 modifier = Modifier.fillMaxWidth().testTag("slider_reciprocity_seconds"),
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -254,7 +254,11 @@ private fun ReciprocitySection(
                         contentDescription = null,
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (uiState.timerRunning) "Pause" else "Start Bulb", maxLines = 1)
+                    Text(
+                        text = if (uiState.timerRunning) "Pause" else "Start Bulb",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(
                     onClick = onResetTimer,
@@ -262,7 +266,7 @@ private fun ReciprocitySection(
                 ) {
                     Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Reset", maxLines = 1)
+                    Text("Reset", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -437,7 +441,7 @@ private fun Sunny16ReferenceCard(onApplySunny16Ev: (Double) -> Unit) {
                             text = cond.description,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }

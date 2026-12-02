@@ -1,22 +1,44 @@
 package io.appfactory.silvergrain
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import io.appfactory.silvergrain.ui.AppRoot
 
 class MainActivity : ComponentActivity() {
     private val startRouteState = mutableStateOf(ROUTE_METER)
+    private val routeTriggerState = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         startRouteState.value = extractRoute(intent)
         setContent {
-            AppRoot(initialRoute = startRouteState.value)
+            var isDarkSystemBar by remember { mutableStateOf(true) }
+            LaunchedEffect(isDarkSystemBar) {
+                val style =
+                    if (isDarkSystemBar) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            AppRoot(
+                initialRoute = startRouteState.value,
+                routeTrigger = routeTriggerState.intValue,
+                onDarkThemeChanged = { isDarkSystemBar = it },
+            )
         }
     }
 
@@ -24,6 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         startRouteState.value = extractRoute(intent)
+        routeTriggerState.intValue += 1
     }
 
     private fun extractRoute(intent: Intent?): String =
@@ -37,5 +60,7 @@ class MainActivity : ComponentActivity() {
         const val ROUTE_LOGBOOK = "logbook"
         const val ROUTE_DARKROOM = "darkroom"
         const val ROUTE_SETTINGS = "settings"
+        const val ROUTE_AUTH = "auth"
+        const val ROUTE_SUBSCRIPTION = "subscription"
     }
 }

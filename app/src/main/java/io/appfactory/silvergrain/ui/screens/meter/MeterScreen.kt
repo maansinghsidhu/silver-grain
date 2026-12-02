@@ -103,26 +103,18 @@ fun MeterScreen(
             hapticsEnabled = uiState.preferences.hapticsEnabled,
             onStepDial = onStepDial,
         )
-        MeterModeAndLogRow(
-            lockMode = uiState.lockMode,
-            activeRollTitle = uiState.activeRoll?.title,
+        MeterActionAndAlertSection(
+            uiState = uiState,
             nextFrameNum = (uiState.activeRoll?.loggedFrames ?: 0) + 1,
-            onToggleLock = onToggleLockMode,
+            onToggleLockMode = onToggleLockMode,
             onLogFrame = {
                 if (uiState.preferences.hapticsEnabled) {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
                 onLogFrame()
             },
+            onOpenReciprocity = onOpenReciprocity,
         )
-        if (solution.reciprocity.requiresCorrection) {
-            ReciprocityAlertCard(
-                metered = ExposureFormatters.formatShutterSpeed(solution.reciprocity.meteredSeconds),
-                corrected = ExposureFormatters.formatShutterSpeed(solution.reciprocity.correctedSeconds),
-                summary = solution.reciprocity.formulaSummary,
-                onOpenTimer = onOpenReciprocity,
-            )
-        }
         EvSourceCard(
             useManualEv = uiState.preferences.useManualEv,
             hasHardwareSensor = uiState.hasHardwareSensor,
@@ -139,6 +131,39 @@ fun MeterScreen(
             onFilterSelect = onFilterSelect,
         )
         Spacer(modifier = Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun MeterActionAndAlertSection(
+    uiState: MeterUiState,
+    nextFrameNum: Int,
+    onToggleLockMode: () -> Unit,
+    onLogFrame: () -> Unit,
+    onOpenReciprocity: () -> Unit,
+) {
+    val solution = uiState.solution
+    MeterModeAndLogRow(
+        lockMode = uiState.lockMode,
+        activeRollTitle = uiState.activeRoll?.title,
+        nextFrameNum = nextFrameNum,
+        onToggleLock = onToggleLockMode,
+        onLogFrame = onLogFrame,
+    )
+    if (uiState.activeRoll == null) {
+        Text(
+            text = "Load a film roll in Logbook to enable frame logging.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (solution.reciprocity.requiresCorrection) {
+        ReciprocityAlertCard(
+            metered = ExposureFormatters.formatShutterSpeed(solution.reciprocity.meteredSeconds),
+            corrected = ExposureFormatters.formatShutterSpeed(solution.reciprocity.correctedSeconds),
+            summary = solution.reciprocity.formulaSummary,
+            onOpenTimer = onOpenReciprocity,
+        )
     }
 }
 
@@ -344,39 +369,58 @@ private fun EvSourceCard(
                     )
                 }
             }
-            if (!useManualEv && liveLux != null) {
-                Text(
-                    text = String.format(Locale.US, "Ambient sensor: %.1f lux", liveLux),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            } else {
-                Slider(
-                    value = manualEv100.toFloat(),
-                    onValueChange = { onManualEvChange((it * 2f).roundToInt() / 2.0) },
-                    valueRange = 0f..17f,
-                    modifier = Modifier.fillMaxWidth().testTag("slider_manual_ev"),
-                )
-                val quickPresets =
-                    listOf(
-                        "Night 5" to 5.0,
-                        "Indoor 8" to 8.0,
-                        "Shade 12" to 12.0,
-                        "Sun 15" to 15.0,
+            if (!useManualEv) {
+                if (liveLux != null) {
+                    Text(
+                        text = String.format(Locale.US, "Ambient sensor: %.1f lux", liveLux),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    quickPresets.forEach { (label, ev) ->
-                        FilterChip(
-                            selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
-                            onClick = { onManualEvChange(ev) },
-                            label = { Text(label, maxLines = 1) },
-                        )
-                    }
+                } else {
+                    Text(
+                        text = "Waiting for ambient light sensor reading...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+            } else {
+                ManualEvSliderSection(
+                    manualEv100 = manualEv100,
+                    onManualEvChange = onManualEvChange,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun ManualEvSliderSection(
+    manualEv100: Double,
+    onManualEvChange: (Double) -> Unit,
+) {
+    Slider(
+        value = manualEv100.toFloat().coerceIn(0f, 17f),
+        onValueChange = { onManualEvChange((it * 2f).roundToInt() / 2.0) },
+        valueRange = 0f..17f,
+        modifier = Modifier.fillMaxWidth().testTag("slider_manual_ev"),
+    )
+    val quickPresets =
+        listOf(
+            "Night 5" to 5.0,
+            "Indoor 8" to 8.0,
+            "Shade 12" to 12.0,
+            "Sun 15" to 15.0,
+        )
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        quickPresets.forEach { (label, ev) ->
+            FilterChip(
+                selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
+                onClick = { onManualEvChange(ev) },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
         }
     }
 }
@@ -403,6 +447,8 @@ private fun CompensationAndFilterCard(
                     text = "Exposure Comp",
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 Text(
                     text = String.format(Locale.US, "%+.1f EV", compensationEv),

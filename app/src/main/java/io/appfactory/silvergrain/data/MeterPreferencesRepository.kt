@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.meterPrefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "silvergrain_prefs")
@@ -63,6 +64,8 @@ class MeterPreferencesRepository(
             )
         }
 
+    suspend fun current(): MeterPreferences = preferences.first()
+
     suspend fun setCalibrationC(value: Double) {
         dataStore.edit { it[calibrationKey] = value.coerceIn(150.0, 400.0) }
     }
@@ -94,6 +97,10 @@ class MeterPreferencesRepository(
     }
 
     suspend fun dismissOnboarding() {
-        dataStore.edit { it[onboardingKey] = true }
+        setOnboardingDismissed(true)
+    }
+
+    suspend fun setOnboardingDismissed(dismissed: Boolean) {
+        dataStore.edit { it[onboardingKey] = dismissed }
     }
 }

@@ -4,10 +4,22 @@ appId: io.appfactory.silvergrain
     clearState: true
 - tapOn:
     id: "tab_settings"
-- assertVisible:
-    id: "switch_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "dev_preview_toggle"
+    direction: DOWN
+- tapOn:
+    id: "dev_preview_toggle"
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
 - tapOn:
     id: "switch_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "tier_status_badge"
+    direction: UP
 - assertVisible:
     text: ".*PRO.*"
 - takeScreenshot: "05-settings-pro-preview"

@@ -4,9 +4,11 @@ KEY FEATURES:
 - Calibrated Offline EV Light Meter: Utilize your phone's ambient light sensor or manual EV override with a coupled mechanical Aperture, Shutter Speed, and ISO dial.
 - Film Roll Logbook: Track your loaded camera body, lenses, film stocks (HP5+, Tri-X, Portra 400, Gold 200, Ektar, and more), and per-frame exposure notes without internet or accounts.
 - Reciprocity Failure Calculator: Precise Schwarzschild power-law compensation curves for long exposures on Ilford, Kodak, and Fujifilm stocks, paired with a live darkroom bulb countdown timer.
-- Gear Locker & Formats: Organize your camera collection and calculate depth of field and hyperfocal distance across 35mm, 6x6, 6x7, and 4x5 formats.
-- Native Android Superpowers: Quick Settings Tile for instant ambient metering, Glance Home Screen Widget showing your currently loaded film roll and frame counter, and App Shortcuts for rapid metering and logging.
-- Free vs Pro Tiers: Enjoy a generous, fully featured offline free tier with zero ads. Unlock advanced reciprocity timers, PDF contact sheets, EXIF-compatible CSV export, and AI exposure advisors via a local Pro preview toggle in Settings.
+- Depth of Field & Hyperfocal Calculator: Quickly calculate focus distances and depth of field across 35mm, 6x6, 6x7, and 4x5 film formats.
+- Sunny-16 Reference & AI Darkroom Advisor: Built-in analog field guides and optional AI exposure advisor powered by Gemini.
+- Native Android Superpowers: Quick Settings Tile for instant ambient metering, Glance Home Screen Widget showing your currently loaded film roll and frame counter, and App Shortcuts for rapid logging.
+- Export & Sharing: Export your entire roll logbook and exposure data to clean CSV or formatted PDF contact sheets.
+- Free vs Pro Tiers & Cloud Sync: Enjoy a generous offline-first free tier with zero ads. In Play builds, optional Cloud Backup and Sync via Firebase Auth + isolated Firestore lets you sync your roll logbook across devices, while FOSS builds remain 100% local and standalone. Both tiers feature an instant Free ↔ Pro Preview toggle in Settings so all features are fully testable.
 
 PRIVACY & OPEN SOURCE:
-SilverGrain is 100% open source under the Apache 2.0 license. In FOSS builds, all operations are local with zero telemetry or analytics. Your photos, rolls, and metering data never leave your device.
+SilverGrain is 100% open source under the Apache 2.0 license. FOSS builds contain zero telemetry, trackers, or third-party SDKs. Your rolls and metering notes remain entirely private on your device.

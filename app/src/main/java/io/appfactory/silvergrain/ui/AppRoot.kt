@@ -1,5 +1,6 @@
 package io.appfactory.silvergrain.ui
 
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,8 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -43,17 +49,34 @@ import androidx.navigation.compose.rememberNavController
 import io.appfactory.silvergrain.AppContainer
 import io.appfactory.silvergrain.MainActivity
 import io.appfactory.silvergrain.data.ThemeMode
+import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
+import io.appfactory.silvergrain.platform.AuthProvider
+import io.appfactory.silvergrain.platform.CloudSyncState
+import io.appfactory.silvergrain.platform.DeleteAccountResult
+import io.appfactory.silvergrain.ui.screens.auth.AuthScreen
 import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomScreen
 import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomTab
+import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState
 import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomViewModel
 import io.appfactory.silvergrain.ui.screens.logbook.LogbookScreen
+import io.appfactory.silvergrain.ui.screens.logbook.LogbookUiState
 import io.appfactory.silvergrain.ui.screens.logbook.LogbookViewModel
 import io.appfactory.silvergrain.ui.screens.meter.MeterScreen
+import io.appfactory.silvergrain.ui.screens.meter.MeterUiState
 import io.appfactory.silvergrain.ui.screens.meter.MeterViewModel
+import io.appfactory.silvergrain.ui.screens.settings.DeleteAccountStepDialog
+import io.appfactory.silvergrain.ui.screens.settings.LegalDocType
+import io.appfactory.silvergrain.ui.screens.settings.LegalDocumentDialog
+import io.appfactory.silvergrain.ui.screens.settings.LogoutConfirmDialog
+import io.appfactory.silvergrain.ui.screens.settings.ReauthBeforeDeleteDialog
 import io.appfactory.silvergrain.ui.screens.settings.SettingsScreen
+import io.appfactory.silvergrain.ui.screens.subscription.SubscriptionScreen
 import io.appfactory.silvergrain.ui.theme.SilverGrainTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 private enum class SilverGrainDest(
@@ -71,7 +94,9 @@ private enum class SilverGrainDest(
 @Composable
 fun AppRoot(
     initialRoute: String = MainActivity.ROUTE_METER,
+    routeTrigger: Int = 0,
     containerOverride: AppContainer? = null,
+    onDarkThemeChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -101,16 +126,14 @@ fun AppRoot(
                 },
         )
     val darkroomViewModel: DarkroomViewModel =
-        viewModel(
-            factory = singleFactory { DarkroomViewModel(container.aiAdvisorRepository) },
-        )
+        viewModel(factory = singleFactory { DarkroomViewModel(container.aiAdvisorRepository) })
 
     val meterState by meterViewModel.uiState.collectAsStateWithLifecycle()
     val logbookState by logbookViewModel.uiState.collectAsStateWithLifecycle()
     val darkroomState by darkroomViewModel.uiState.collectAsStateWithLifecycle()
     val tier by container.entitlementRepository.tier.collectAsStateWithLifecycle()
-    val entitlementSource by container.entitlementRepository.source.collectAsStateWithLifecycle()
     val accountState by container.accountAuthRepository.accountState.collectAsStateWithLifecycle()
+    val syncState by container.cloudSyncRepository.syncState.collectAsStateWithLifecycle()
 
     val darkTheme =
         when (meterState.preferences.themeMode) {
@@ -119,12 +142,12 @@ fun AppRoot(
             ThemeMode.SYSTEM -> isSystemInDarkTheme()
         }
 
-    SilverGrainTheme(
-        darkTheme = darkTheme,
-        dynamicColor = meterState.preferences.dynamicColor,
-    ) {
+    LaunchedEffect(darkTheme) { onDarkThemeChanged(darkTheme) }
+
+    SilverGrainTheme(darkTheme = darkTheme, dynamicColor = meterState.preferences.dynamicColor) {
         SilverGrainShell(
             initialRoute = initialRoute,
+            routeTrigger = routeTrigger,
             container = container,
             meterViewModel = meterViewModel,
             logbookViewModel = logbookViewModel,
@@ -133,8 +156,8 @@ fun AppRoot(
             logbookState = logbookState,
             darkroomState = darkroomState,
             tier = tier,
-            entitlementSource = entitlementSource,
             accountState = accountState,
+            syncState = syncState,
             modifier = modifier,
         )
     }
@@ -144,24 +167,29 @@ fun AppRoot(
 @Composable
 private fun SilverGrainShell(
     initialRoute: String,
+    routeTrigger: Int,
     container: AppContainer,
     meterViewModel: MeterViewModel,
     logbookViewModel: LogbookViewModel,
     darkroomViewModel: DarkroomViewModel,
-    meterState: io.appfactory.silvergrain.ui.screens.meter.MeterUiState,
-    logbookState: io.appfactory.silvergrain.ui.screens.logbook.LogbookUiState,
-    darkroomState: io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState,
+    meterState: MeterUiState,
+    logbookState: LogbookUiState,
+    darkroomState: DarkroomUiState,
     tier: AppTier,
-    entitlementSource: io.appfactory.silvergrain.platform.EntitlementSource,
-    accountState: io.appfactory.silvergrain.platform.AccountState,
+    accountState: AccountState,
+    syncState: CloudSyncState,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showBottomBar = currentRoute !in setOf(MainActivity.ROUTE_AUTH, MainActivity.ROUTE_SUBSCRIPTION)
 
     SilverGrainShellEffects(
         initialRoute = initialRoute,
+        routeTrigger = routeTrigger,
         tier = tier,
         meterStatus = meterState.statusMessage,
         logbookMessage = logbookState.exportMessage,
@@ -179,7 +207,7 @@ private fun SilverGrainShell(
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = { SilverGrainBottomBar(navController = navController) },
+        bottomBar = { if (showBottomBar) SilverGrainBottomBar(navController = navController) },
     ) { innerPadding ->
         SilverGrainNavHost(
             navController = navController,
@@ -192,17 +220,15 @@ private fun SilverGrainShell(
             logbookState = logbookState,
             darkroomState = darkroomState,
             tier = tier,
-            entitlementSource = entitlementSource,
             accountState = accountState,
-            onEnableProPreview = {
-                scope.launch { container.entitlementRepository.setPreviewTier(AppTier.PRO) }
-            },
+            syncState = syncState,
+            onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
             onSetProPreview = { enabled ->
                 scope.launch {
                     container.entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
                 }
             },
-            modifier = Modifier.padding(innerPadding),
+            modifier = if (showBottomBar) Modifier.padding(innerPadding) else Modifier,
         )
     }
 }
@@ -210,11 +236,12 @@ private fun SilverGrainShell(
 @Composable
 private fun SilverGrainShellEffects(
     initialRoute: String,
+    routeTrigger: Int,
     tier: AppTier,
     meterStatus: String?,
     logbookMessage: String?,
     exportedFile: File?,
-    navController: androidx.navigation.NavHostController,
+    navController: NavHostController,
     snackbarHostState: SnackbarHostState,
     onClearMeterStatus: () -> Unit,
     onClearLogbookMessage: () -> Unit,
@@ -234,7 +261,7 @@ private fun SilverGrainShellEffects(
             onClearLogbookMessage()
         }
     }
-    LaunchedEffect(initialRoute) {
+    LaunchedEffect(initialRoute, routeTrigger) {
         val target = SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route
         val current = navController.currentDestination?.route
         if (target != null && current != null && current != target) {
@@ -249,7 +276,7 @@ private fun SilverGrainShellEffects(
 }
 
 @Composable
-private fun SilverGrainBottomBar(navController: androidx.navigation.NavHostController) {
+private fun SilverGrainBottomBar(navController: NavHostController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDest = navBackStackEntry?.destination
     NavigationBar {
@@ -274,99 +301,148 @@ private fun SilverGrainBottomBar(navController: androidx.navigation.NavHostContr
 
 @Composable
 private fun SilverGrainNavHost(
-    navController: androidx.navigation.NavHostController,
+    navController: NavHostController,
     startDest: String,
     container: AppContainer,
     meterViewModel: MeterViewModel,
     logbookViewModel: LogbookViewModel,
     darkroomViewModel: DarkroomViewModel,
-    meterState: io.appfactory.silvergrain.ui.screens.meter.MeterUiState,
-    logbookState: io.appfactory.silvergrain.ui.screens.logbook.LogbookUiState,
-    darkroomState: io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState,
+    meterState: MeterUiState,
+    logbookState: LogbookUiState,
+    darkroomState: DarkroomUiState,
     tier: AppTier,
-    entitlementSource: io.appfactory.silvergrain.platform.EntitlementSource,
-    accountState: io.appfactory.silvergrain.platform.AccountState,
-    onEnableProPreview: () -> Unit,
+    accountState: AccountState,
+    syncState: CloudSyncState,
+    onShowMessage: (String) -> Unit,
     onSetProPreview: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = startDest,
-        modifier = modifier,
-    ) {
+    val scope = rememberCoroutineScope()
+    var activeLegalDocName by rememberSaveable { mutableStateOf<String?>(null) }
+
+    activeLegalDocName?.let { name ->
+        runCatching { LegalDocType.valueOf(name) }.getOrNull()?.let { doc ->
+            LegalDocumentDialog(docType = doc, onDismiss = { activeLegalDocName = null })
+        }
+    }
+
+    val openSub = { navController.navigate(MainActivity.ROUTE_SUBSCRIPTION) { launchSingleTop = true } }
+
+    NavHost(navController = navController, startDestination = startDest, modifier = modifier) {
         composable(MainActivity.ROUTE_METER) {
-            MeterScreen(
-                uiState = meterState,
-                onStepDial = meterViewModel::stepDial,
-                onToggleLockMode = meterViewModel::toggleLockMode,
-                onSelectStock = meterViewModel::selectStock,
-                onPushPullChange = meterViewModel::setPushPullStops,
-                onCompensationChange = meterViewModel::setCompensationEv,
-                onFilterSelect = meterViewModel::setFilter,
-                onManualEvChange = { ev -> meterViewModel.updateManualEv(ev100 = ev, manual = true) },
-                onUseManualEvChange = { manual -> meterViewModel.updateManualEv(manual = manual) },
-                onLogFrame = { meterViewModel.logCurrentFrame() },
-                onOpenReciprocity = {
-                    darkroomViewModel.selectStock(meterState.selectedStock)
-                    darkroomViewModel.setMeteredSeconds(meterState.solution.exactShutterSeconds)
-                    darkroomViewModel.selectTab(DarkroomTab.RECIPROCITY)
-                    navController.navigate(MainActivity.ROUTE_DARKROOM) { launchSingleTop = true }
-                },
-                onDismissOnboarding = meterViewModel::dismissOnboarding,
-            )
+            MeterRoute(navController, meterViewModel, darkroomViewModel, meterState)
         }
         composable(MainActivity.ROUTE_LOGBOOK) {
-            LogbookScreen(
-                uiState = logbookState,
-                tier = tier,
-                currentMeterAperture = meterState.solution.aperture,
-                currentMeterShutter = meterState.solution.nearestShutterSeconds,
-                currentMeterEv100 = meterState.activeEv100,
-                onSelectRoll = logbookViewModel::selectRoll,
-                onCreateRoll = logbookViewModel::createRoll,
-                onLogQuickFrame = logbookViewModel::logQuickFrame,
-                onDeleteFrame = logbookViewModel::deleteFrame,
-                onArchiveRoll = logbookViewModel::archiveRoll,
-                onAddGearBody = logbookViewModel::addGearBody,
-                onDeleteGearBody = logbookViewModel::deleteGearBody,
-                onExportRoll = logbookViewModel::exportRoll,
-                onEnableProPreview = onEnableProPreview,
-            )
+            LogbookRoute(logbookViewModel, logbookState, meterState, tier, openSub)
         }
         composable(MainActivity.ROUTE_DARKROOM) {
-            DarkroomRoute(
-                navController = navController,
-                meterViewModel = meterViewModel,
-                darkroomViewModel = darkroomViewModel,
-                meterState = meterState,
-                darkroomState = darkroomState,
-                tier = tier,
-                onEnableProPreview = onEnableProPreview,
-            )
+            DarkroomRoute(navController, meterViewModel, darkroomViewModel, meterState, darkroomState, tier, openSub)
         }
         composable(MainActivity.ROUTE_SETTINGS) {
             SettingsRoute(
                 container = container,
                 preferences = meterState.preferences,
                 tier = tier,
-                entitlementSource = entitlementSource,
                 accountState = accountState,
+                syncState = syncState,
+                onOpenAuth = { navController.navigate(MainActivity.ROUTE_AUTH) { launchSingleTop = true } },
+                onOpenSubscription = openSub,
                 onSetProPreview = onSetProPreview,
+                onOpenLegalDoc = { doc -> activeLegalDocName = doc.name },
+                onShowMessage = onShowMessage,
+            )
+        }
+        composable(MainActivity.ROUTE_AUTH) {
+            AuthScreen(
+                capabilities = container.accountAuthRepository.capabilities,
+                authRepository = container.accountAuthRepository,
+                onAuthenticated = { msg ->
+                    navController.popBackStack()
+                    onShowMessage(msg)
+                },
+                onContinueOffline = { navController.popBackStack() },
+                onShowMessage = onShowMessage,
+            )
+        }
+        composable(MainActivity.ROUTE_SUBSCRIPTION) {
+            SubscriptionScreen(
+                tier = tier,
+                isBillingLive = container.entitlementRepository.isBillingLive,
+                onActivatePro = { onSetProPreview(true) },
+                onSwitchToFree = { onSetProPreview(false) },
+                onRestorePurchases = { scope.launch { container.entitlementRepository.refreshEntitlements() } },
+                onOpenPrivacyPolicy = { activeLegalDocName = LegalDocType.PRIVACY.name },
+                onOpenTermsOfService = { activeLegalDocName = LegalDocType.TERMS.name },
+                onShowMessage = onShowMessage,
+                onBack = { navController.popBackStack() },
             )
         }
     }
 }
 
 @Composable
-private fun DarkroomRoute(
-    navController: androidx.navigation.NavHostController,
+private fun MeterRoute(
+    navController: NavHostController,
     meterViewModel: MeterViewModel,
     darkroomViewModel: DarkroomViewModel,
-    meterState: io.appfactory.silvergrain.ui.screens.meter.MeterUiState,
-    darkroomState: io.appfactory.silvergrain.ui.screens.darkroom.DarkroomUiState,
+    meterState: MeterUiState,
+) {
+    MeterScreen(
+        uiState = meterState,
+        onStepDial = meterViewModel::stepDial,
+        onToggleLockMode = meterViewModel::toggleLockMode,
+        onSelectStock = meterViewModel::selectStock,
+        onPushPullChange = meterViewModel::setPushPullStops,
+        onCompensationChange = meterViewModel::setCompensationEv,
+        onFilterSelect = meterViewModel::setFilter,
+        onManualEvChange = { ev -> meterViewModel.updateManualEv(ev100 = ev, manual = true) },
+        onUseManualEvChange = { manual -> meterViewModel.updateManualEv(manual = manual) },
+        onLogFrame = { meterViewModel.logCurrentFrame() },
+        onOpenReciprocity = {
+            darkroomViewModel.selectStock(meterState.selectedStock)
+            darkroomViewModel.setMeteredSeconds(meterState.solution.exactShutterSeconds)
+            darkroomViewModel.selectTab(DarkroomTab.RECIPROCITY)
+            navController.navigate(MainActivity.ROUTE_DARKROOM) { launchSingleTop = true }
+        },
+        onDismissOnboarding = meterViewModel::dismissOnboarding,
+    )
+}
+
+@Composable
+private fun LogbookRoute(
+    logbookViewModel: LogbookViewModel,
+    logbookState: LogbookUiState,
+    meterState: MeterUiState,
     tier: AppTier,
-    onEnableProPreview: () -> Unit,
+    onOpenSubscription: () -> Unit,
+) {
+    LogbookScreen(
+        uiState = logbookState,
+        tier = tier,
+        currentMeterAperture = meterState.solution.aperture,
+        currentMeterShutter = meterState.solution.nearestShutterSeconds,
+        currentMeterEv100 = meterState.activeEv100,
+        onSelectRoll = logbookViewModel::selectRoll,
+        onCreateRoll = logbookViewModel::createRoll,
+        onLogQuickFrame = logbookViewModel::logQuickFrame,
+        onDeleteFrame = logbookViewModel::deleteFrame,
+        onArchiveRoll = logbookViewModel::archiveRoll,
+        onAddGearBody = logbookViewModel::addGearBody,
+        onDeleteGearBody = logbookViewModel::deleteGearBody,
+        onExportRoll = logbookViewModel::exportRoll,
+        onEnableProPreview = onOpenSubscription,
+    )
+}
+
+@Composable
+private fun DarkroomRoute(
+    navController: NavHostController,
+    meterViewModel: MeterViewModel,
+    darkroomViewModel: DarkroomViewModel,
+    meterState: MeterUiState,
+    darkroomState: DarkroomUiState,
+    tier: AppTier,
+    onOpenSubscription: () -> Unit,
 ) {
     DarkroomScreen(
         uiState = darkroomState,
@@ -393,7 +469,7 @@ private fun DarkroomRoute(
                 filter = meterState.filterPreset,
             )
         },
-        onEnableProPreview = onEnableProPreview,
+        onEnableProPreview = onOpenSubscription,
     )
 }
 
@@ -402,34 +478,222 @@ private fun SettingsRoute(
     container: AppContainer,
     preferences: io.appfactory.silvergrain.data.MeterPreferences,
     tier: AppTier,
-    entitlementSource: io.appfactory.silvergrain.platform.EntitlementSource,
-    accountState: io.appfactory.silvergrain.platform.AccountState,
+    accountState: AccountState,
+    syncState: CloudSyncState,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
     onSetProPreview: (Boolean) -> Unit,
+    onOpenLegalDoc: (LegalDocType) -> Unit,
+    onShowMessage: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteStep by rememberSaveable { mutableIntStateOf(0) }
+
+    AccountDeletionDialogsHost(
+        container = container,
+        scope = scope,
+        showLogoutDialog = showLogoutDialog,
+        deleteStep = deleteStep,
+        onDismissLogout = { showLogoutDialog = false },
+        onStepChange = { deleteStep = it },
+        onShowMessage = onShowMessage,
+    )
+
     SettingsScreen(
         preferences = preferences,
         tier = tier,
-        entitlementSource = entitlementSource,
         accountState = accountState,
+        authCapabilities = container.accountAuthRepository.capabilities,
+        syncState = syncState,
+        onOpenAuth = onOpenAuth,
+        onOpenSubscription = onOpenSubscription,
+        onSyncNow = {
+            val uid = (accountState as? AccountState.SignedIn)?.uid.orEmpty()
+            scope.launch {
+                val res = container.cloudSyncRepository.syncNow(uid)
+                res
+                    .onSuccess { state -> onShowMessage(state.message ?: "Cloud sync complete.") }
+                    .onFailure { err -> onShowMessage(err.message ?: "Unable to sync right now.") }
+            }
+        },
+        onRequestLogout = { showLogoutDialog = true },
+        onRequestDeleteAccount = { deleteStep = 1 },
         onToggleProPreview = onSetProPreview,
         onCalibrationCChange = { c -> scope.launch { container.preferencesRepository.setCalibrationC(c) } },
         onEvOffsetChange = { off -> scope.launch { container.preferencesRepository.setEvOffset(off) } },
         onThemeModeChange = { m -> scope.launch { container.preferencesRepository.setThemeMode(m) } },
         onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
         onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
-        onSignIn = { act -> scope.launch { container.accountAuthRepository.signIn(act) } },
-        onSignOut = { scope.launch { container.accountAuthRepository.signOut() } },
+        onExportLocalBackup = {
+            scope.launch {
+                val file =
+                    withContext(Dispatchers.IO) {
+                        val (json, _) = container.repository.exportBoundedBackupSnapshot()
+                        container.exporter.exportLocalBackupJson(json)
+                    }
+                shareExportedFile(context, file)
+                onShowMessage("Exported local backup (${file.name})")
+            }
+        },
+        onClearExportCache = {
+            scope.launch {
+                val deleted = withContext(Dispatchers.IO) { container.exporter.clearExportCache() }
+                onShowMessage("Cleared $deleted cached export file(s).")
+            }
+        },
+        onOpenLegalDoc = onOpenLegalDoc,
+        onShowMessage = onShowMessage,
+    )
+}
+
+@Composable
+private fun AccountDeletionDialogsHost(
+    container: AppContainer,
+    scope: CoroutineScope,
+    showLogoutDialog: Boolean,
+    deleteStep: Int,
+    onDismissLogout: () -> Unit,
+    onStepChange: (Int) -> Unit,
+    onShowMessage: (String) -> Unit,
+) {
+    var isDeleting by remember { mutableStateOf(false) }
+    var reauthProviderName by rememberSaveable { mutableStateOf<String?>(null) }
+    var reauthEmail by rememberSaveable { mutableStateOf("") }
+    var reauthError by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun executeDeletion() {
+        isDeleting = true
+        scope.launch {
+            val result =
+                container.accountAuthRepository.deleteAccount { uid ->
+                    container.cloudSyncRepository.deleteUserCloudData(uid)
+                }
+            isDeleting = false
+            onStepChange(0)
+            when (result) {
+                DeleteAccountResult.Success -> {
+                    container.cloudSyncRepository.resetLocalSyncMetadata()
+                    reauthProviderName = null
+                    onShowMessage("Cloud account deleted. Local film rolls remain safe.")
+                }
+
+                is DeleteAccountResult.RequiresRecentLogin -> {
+                    reauthProviderName = result.provider.name
+                    reauthEmail = result.email
+                    reauthError = null
+                }
+
+                is DeleteAccountResult.Failure -> onShowMessage(result.message)
+            }
+        }
+    }
+
+    if (showLogoutDialog) {
+        LogoutConfirmDialog(
+            onConfirm = {
+                onDismissLogout()
+                scope.launch {
+                    container.accountAuthRepository.signOut()
+                    container.cloudSyncRepository.resetLocalSyncMetadata()
+                    onShowMessage("Logged out. Your local film rolls remain safe.")
+                }
+            },
+            onDismiss = onDismissLogout,
+        )
+    }
+
+    if (deleteStep in 1..2) {
+        DeleteAccountStepDialog(
+            step = deleteStep,
+            isBusy = isDeleting,
+            onNextStep = { onStepChange(2) },
+            onConfirmDelete = { executeDeletion() },
+            onDismiss = { onStepChange(0) },
+        )
+    }
+
+    ReauthHostDialog(
+        container = container,
+        scope = scope,
+        reauthProviderName = reauthProviderName,
+        reauthEmail = reauthEmail,
+        isDeleting = isDeleting,
+        reauthError = reauthError,
+        onSetBusy = { isDeleting = it },
+        onSetError = { reauthError = it },
+        onRetryDeletion = { executeDeletion() },
+        onDismiss = {
+            reauthProviderName = null
+            reauthError = null
+        },
+    )
+}
+
+@Composable
+private fun ReauthHostDialog(
+    container: AppContainer,
+    scope: CoroutineScope,
+    reauthProviderName: String?,
+    reauthEmail: String,
+    isDeleting: Boolean,
+    reauthError: String?,
+    onSetBusy: (Boolean) -> Unit,
+    onSetError: (String?) -> Unit,
+    onRetryDeletion: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val providerName = reauthProviderName ?: return
+    val provider = runCatching { AuthProvider.valueOf(providerName) }.getOrDefault(AuthProvider.EMAIL_FIREBASE)
+    ReauthBeforeDeleteDialog(
+        provider = provider,
+        email = reauthEmail,
+        isBusy = isDeleting,
+        errorMessage = reauthError,
+        onReauthGoogle = {
+            onSetBusy(true)
+            onSetError(null)
+            scope.launch {
+                val res = container.accountAuthRepository.reauthenticateWithGoogle(context)
+                if (res.isSuccess) {
+                    onRetryDeletion()
+                } else {
+                    onSetBusy(false)
+                    onSetError(res.exceptionOrNull()?.message ?: "Google verification failed.")
+                }
+            }
+        },
+        onReauthPassword = { password ->
+            onSetBusy(true)
+            onSetError(null)
+            scope.launch {
+                val res = container.accountAuthRepository.reauthenticateWithEmail(password)
+                if (res.isSuccess) {
+                    onRetryDeletion()
+                } else {
+                    onSetBusy(false)
+                    onSetError(res.exceptionOrNull()?.message ?: "Password verification failed.")
+                }
+            }
+        },
+        onDismiss = onDismiss,
     )
 }
 
 private fun shareExportedFile(
-    context: android.content.Context,
+    context: Context,
     file: File,
 ) {
     runCatching {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val mime = if (file.extension.equals("pdf", ignoreCase = true)) "application/pdf" else "text/csv"
+        val mime =
+            when (file.extension.lowercase()) {
+                "pdf" -> "application/pdf"
+                "json" -> "application/json"
+                else -> "text/csv"
+            }
         val intent =
             Intent(Intent.ACTION_SEND).apply {
                 type = mime

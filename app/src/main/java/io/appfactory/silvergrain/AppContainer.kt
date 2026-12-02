@@ -8,12 +8,16 @@ import io.appfactory.silvergrain.data.SilverGrainDatabase
 import io.appfactory.silvergrain.data.SilverGrainRepository
 import io.appfactory.silvergrain.platform.AccountAuthRepository
 import io.appfactory.silvergrain.platform.AiAdvisorRepository
+import io.appfactory.silvergrain.platform.CloudSyncRepository
 import io.appfactory.silvergrain.platform.EntitlementRepository
 import io.appfactory.silvergrain.platform.LocalPreviewEntitlementRepository
 import io.appfactory.silvergrain.platform.PlatformFactory
 
 class AppContainer(
     context: Context,
+    entitlementRepositoryOverride: EntitlementRepository? = null,
+    accountAuthRepositoryOverride: AccountAuthRepository? = null,
+    cloudSyncRepositoryOverride: CloudSyncRepository? = null,
 ) {
     private val appContext = context.applicationContext
 
@@ -22,8 +26,16 @@ class AppContainer(
     val preferencesRepository: MeterPreferencesRepository by lazy { MeterPreferencesRepository(appContext) }
     val ambientLightMonitor: AmbientLightMonitor by lazy { AmbientLightMonitor(appContext) }
     val exporter: ContactSheetExporter by lazy { ContactSheetExporter(appContext) }
-    val entitlementRepository: EntitlementRepository by lazy { LocalPreviewEntitlementRepository(appContext) }
-    val accountAuthRepository: AccountAuthRepository by lazy { PlatformFactory.createAuthRepository(appContext) }
+    val entitlementRepository: EntitlementRepository by lazy {
+        entitlementRepositoryOverride ?: LocalPreviewEntitlementRepository(appContext)
+    }
+    val accountAuthRepository: AccountAuthRepository by lazy {
+        accountAuthRepositoryOverride ?: PlatformFactory.createAuthRepository(appContext)
+    }
+    val cloudSyncRepository: CloudSyncRepository by lazy {
+        cloudSyncRepositoryOverride
+            ?: PlatformFactory.createCloudSyncRepository(appContext, repository, preferencesRepository)
+    }
     val aiAdvisorRepository: AiAdvisorRepository by lazy { PlatformFactory.createAiAdvisorRepository(appContext) }
 
     companion object {

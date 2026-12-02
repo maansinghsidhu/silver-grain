@@ -21,6 +21,13 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 -keep @kotlinx.serialization.Serializable class io.appfactory.silvergrain.** { *; }
+-keep,includedescriptorclasses class io.appfactory.silvergrain.data.**$$serializer { *; }
+-keepclassmembers class io.appfactory.silvergrain.data.** {
+    *** Companion;
+}
+-keepclasseswithmembers class io.appfactory.silvergrain.data.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 -if @kotlinx.serialization.Serializable class **
 -keepclassmembers class <1> {
     static <1>$Companion Companion;

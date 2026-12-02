@@ -15,6 +15,24 @@ import java.util.Locale
 class ContactSheetExporter(
     private val context: Context,
 ) {
+    fun exportLocalBackupJson(backupJson: String): File {
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val file = File(dir, "silvergrain_backup_${System.currentTimeMillis()}.json")
+        file.writeText(backupJson)
+        return file
+    }
+
+    fun clearExportCache(): Int {
+        val dir = File(context.cacheDir, "exports")
+        if (!dir.exists()) return 0
+        val files = dir.listFiles().orEmpty()
+        var deleted = 0
+        files.forEach { file ->
+            if (file.delete()) deleted++
+        }
+        return deleted
+    }
+
     fun exportExifCsv(
         roll: ExportRollSummary,
         frames: List<ExportFrameRow>,
@@ -38,8 +56,18 @@ class ContactSheetExporter(
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
         val page = document.startPage(pageInfo)
-        val canvas = page.canvas
+        renderContactSheetPage(page.canvas, roll, frames)
+        document.finishPage(page)
+        FileOutputStream(file).use { out -> document.writeTo(out) }
+        document.close()
+        return file
+    }
 
+    private fun renderContactSheetPage(
+        canvas: android.graphics.Canvas,
+        roll: ExportRollSummary,
+        frames: List<ExportFrameRow>,
+    ) {
         val bgPaint = Paint().apply { color = Color.parseColor("#F6F4EF") }
         canvas.drawRect(0f, 0f, 595f, 842f, bgPaint)
 
@@ -103,12 +131,5 @@ class ContactSheetExporter(
             canvas.drawText(line, 36f, y, bodyPaint)
             y += 16f
         }
-
-        document.finishPage(page)
-        FileOutputStream(file).use { out ->
-            document.writeTo(out)
-        }
-        document.close()
-        return file
     }
 }

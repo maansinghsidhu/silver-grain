@@ -5,6 +5,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
+import io.appfactory.silvergrain.data.MeterPreferencesRepository
+import io.appfactory.silvergrain.data.SilverGrainRepository
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
 import io.appfactory.silvergrain.domain.AdvisorRequest
 import io.appfactory.silvergrain.domain.ExposureFormatters
@@ -88,4 +90,10 @@ object PlatformFactory {
     fun createAuthRepository(context: Context): AccountAuthRepository = PlatformAccountAuthRepository(context)
 
     fun createAiAdvisorRepository(context: Context): AiAdvisorRepository = PlatformAiAdvisorRepository(context)
+
+    fun createCloudSyncRepository(
+        context: Context,
+        repository: SilverGrainRepository,
+        preferencesRepository: MeterPreferencesRepository,
+    ): CloudSyncRepository = PlatformCloudSyncRepository(context, repository, preferencesRepository)
 }

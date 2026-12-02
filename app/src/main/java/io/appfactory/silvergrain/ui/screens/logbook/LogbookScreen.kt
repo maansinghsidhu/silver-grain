@@ -400,7 +400,7 @@ private fun RollProActionRow(
             modifier = Modifier.fillMaxWidth().testTag("btn_pro_preview_banner"),
         ) {
             Text(
-                text = "Pro Preview: Unlock Contact Sheet PDF, EXIF CSV & Lab Archive",
+                text = "Upgrade to Pro: Contact Sheet PDF, EXIF CSV & Lab Archive",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -523,8 +523,14 @@ private fun GearLockerSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedButton(onClick = onEnableProPreview) {
-                    Text("Switch to Pro Preview")
+                    Text("Explore SilverGrain Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+            } else if (gearBodies.isEmpty()) {
+                Text(
+                    text = "No camera bodies saved yet. Tap + Body to add your first camera.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
                 gearBodies.forEach { body ->
                     Row(
