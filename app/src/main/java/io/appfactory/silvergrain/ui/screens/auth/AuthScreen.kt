@@ -1,7 +1,12 @@
 package io.appfactory.silvergrain.ui.screens.auth
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +31,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -91,68 +95,70 @@ fun AuthScreen(
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
 
-    if (showResetDialog) {
-        PasswordResetDialog(
-            initialEmail = email,
-            onSendReset = { target ->
-                showResetDialog = false
+    Box(modifier = Modifier.fillMaxSize()) {
+        AuthScreenLayout(
+            capabilities = capabilities,
+            isSignUpMode = isSignUpMode,
+            displayName = displayName,
+            email = email,
+            password = password,
+            passwordVisible = passwordVisible,
+            isBusy = isBusy,
+            errorMessage = errorMessage,
+            onModeChange = { signUp ->
+                isSignUpMode = signUp
+                errorMessage = null
+            },
+            onDisplayNameChange = { displayName = it },
+            onEmailChange = { email = it },
+            onPasswordChange = { password = it },
+            onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+            onOpenForgotPassword = { showResetDialog = true },
+            onGoogleSignIn = {
                 isBusy = true
+                errorMessage = null
                 scope.launch {
-                    val res = authRepository.sendPasswordReset(target)
+                    val res = authRepository.signInWithGoogle(context)
                     isBusy = false
-                    res
-                        .onSuccess { onShowMessage(context.getString(R.string.auth_reset_sent_format, target)) }
-                        .onFailure { errorMessage = it.message ?: context.getString(R.string.auth_reset_error) }
+                    handleEmailAuthResult(context, res, false, onAuthenticated) { errorMessage = it }
                 }
             },
-            onDismiss = { showResetDialog = false },
+            onEmailSubmit = {
+                isBusy = true
+                errorMessage = null
+                scope.launch {
+                    val res =
+                        if (isSignUpMode) {
+                            authRepository.createAccountWithEmail(displayName, email, password)
+                        } else {
+                            authRepository.signInWithEmail(email, password)
+                        }
+                    isBusy = false
+                    handleEmailAuthResult(context, res, isSignUpMode, onAuthenticated) { errorMessage = it }
+                }
+            },
+            onContinueOffline = onContinueOffline,
+            modifier = modifier,
         )
-    }
 
-    AuthScreenLayout(
-        capabilities = capabilities,
-        isSignUpMode = isSignUpMode,
-        displayName = displayName,
-        email = email,
-        password = password,
-        passwordVisible = passwordVisible,
-        isBusy = isBusy,
-        errorMessage = errorMessage,
-        onModeChange = { signUp ->
-            isSignUpMode = signUp
-            errorMessage = null
-        },
-        onDisplayNameChange = { displayName = it },
-        onEmailChange = { email = it },
-        onPasswordChange = { password = it },
-        onTogglePasswordVisible = { passwordVisible = !passwordVisible },
-        onOpenForgotPassword = { showResetDialog = true },
-        onGoogleSignIn = {
-            isBusy = true
-            errorMessage = null
-            scope.launch {
-                val res = authRepository.signInWithGoogle(context)
-                isBusy = false
-                handleEmailAuthResult(context, res, false, onAuthenticated) { errorMessage = it }
-            }
-        },
-        onEmailSubmit = {
-            isBusy = true
-            errorMessage = null
-            scope.launch {
-                val res =
-                    if (isSignUpMode) {
-                        authRepository.createAccountWithEmail(displayName, email, password)
-                    } else {
-                        authRepository.signInWithEmail(email, password)
+        if (showResetDialog) {
+            PasswordResetDialog(
+                initialEmail = email,
+                onSendReset = { target ->
+                    showResetDialog = false
+                    isBusy = true
+                    scope.launch {
+                        val res = authRepository.sendPasswordReset(target)
+                        isBusy = false
+                        res
+                            .onSuccess { onShowMessage(context.getString(R.string.auth_reset_sent_format, target)) }
+                            .onFailure { errorMessage = it.message ?: context.getString(R.string.auth_reset_error) }
                     }
-                isBusy = false
-                handleEmailAuthResult(context, res, isSignUpMode, onAuthenticated) { errorMessage = it }
-            }
-        },
-        onContinueOffline = onContinueOffline,
-        modifier = modifier,
-    )
+                },
+                onDismiss = { showResetDialog = false },
+            )
+        }
+    }
 }
 
 private fun handleEmailAuthResult(
@@ -643,11 +649,41 @@ private fun PasswordResetDialog(
     onDismiss: () -> Unit,
 ) {
     var resetEmail by rememberSaveable(initialEmail) { mutableStateOf(initialEmail) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.auth_reset_title), maxLines = 1) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    BackHandler(onBack = onDismiss)
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.56f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss,
+                ).imePadding()
+                .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    ),
+        ) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.auth_reset_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 1,
+                )
                 Text(
                     text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -661,19 +697,18 @@ private fun PasswordResetDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth().testTag("input_reset_email"),
                 )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = { onSendReset(resetEmail) },
+                        enabled = resetEmail.isNotBlank(),
+                        modifier = Modifier.testTag("btn_send_reset"),
+                    ) {
+                        Text(stringResource(R.string.auth_reset_send_btn))
+                    }
+                }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSendReset(resetEmail) },
-                enabled = resetEmail.isNotBlank(),
-                modifier = Modifier.testTag("btn_send_reset"),
-            ) {
-                Text(stringResource(R.string.auth_reset_send_btn))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
+        }
+    }
 }

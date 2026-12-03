@@ -245,12 +245,12 @@
 
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Continuer hors ligne</string>
-    <string name="auth_hero_foss_title">Chambre noire 100% locale</string>
+    <string name="auth_hero_foss_title" formatted="false">Chambre noire 100% locale</string>
     <string name="auth_hero_signup_title">Créer un compte SilverGrain</string>
     <string name="auth_hero_signin_title">Connexion à SilverGrain</string>
     <string name="auth_hero_play_desc" formatted="false">Synchronisation cloud chiffrée optionnelle pour vos pellicules 35mm et 120, vues, matériel et étalonnage.</string>
     <string name="auth_hero_foss_desc" formatted="false">Votre posemètre, minuteur de réciprocité et carnet restent 100% locaux sans compte cloud ni traceur.</string>
-    <string name="auth_foss_card_title">Mode FOSS 100% hors ligne</string>
+    <string name="auth_foss_card_title" formatted="false">Mode FOSS 100% hors ligne</string>
     <string name="auth_foss_card_body">Cette version open source exclut Google Play Services et les SDK Firebase. Utilisez Exporter une sauvegarde locale dans Paramètres pour sauver un fichier JSON.</string>
     <string name="auth_foss_return_btn">Retour à l\'application</string>
     <string name="auth_skip_offline_btn">Continuer sans compte (Hors ligne)</string>

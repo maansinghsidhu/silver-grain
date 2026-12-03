@@ -105,7 +105,8 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
-                it.maxHeapSize = "2g"
+                it.maxHeapSize = "2048m"
+                it.forkEvery = 2
             }
         }
     }
