@@ -20,8 +20,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AuthProvider
 
 @Composable
@@ -31,11 +33,11 @@ fun LegalDocumentDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(docType.title) },
+        title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = docType.body,
+                    text = stringResource(docType.bodyRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -43,7 +45,7 @@ fun LegalDocumentDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         },
     )
@@ -56,12 +58,10 @@ fun LogoutConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log Out of Cloud Sync?") },
+        title = { Text(stringResource(R.string.settings_logout_title)) },
         text = {
             Text(
-                text =
-                    "Your local film rolls, logged frames, gear locker, and meter calibration " +
-                        "stay safe on this device. Cloud sync will pause until you sign in again.",
+                text = stringResource(R.string.settings_logout_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -70,11 +70,11 @@ fun LogoutConfirmDialog(
                 onClick = onConfirm,
                 modifier = Modifier.testTag("btn_confirm_logout"),
             ) {
-                Text("Log Out")
+                Text(stringResource(R.string.settings_btn_log_out))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -92,23 +92,25 @@ fun DeleteAccountStepDialog(
         title = {
             Text(
                 text =
-                    if (step == 1) {
-                        "Delete Cloud Account?"
-                    } else {
-                        "Confirm Permanent Deletion"
-                    },
+                    stringResource(
+                        if (step == 1) {
+                            R.string.settings_delete_account_title_step1
+                        } else {
+                            R.string.settings_delete_account_title_step2
+                        },
+                    ),
             )
         },
         text = {
             Text(
                 text =
-                    if (step == 1) {
-                        "This will permanently delete your SilverGrain cloud account and synced cloud " +
-                            "backups. Your local on-device film rolls will remain safe on this phone."
-                    } else {
-                        "This action cannot be undone. Your cloud credentials and synced cloud data " +
-                            "will be permanently erased."
-                    },
+                    stringResource(
+                        if (step == 1) {
+                            R.string.settings_delete_account_body_step1
+                        } else {
+                            R.string.settings_delete_account_body_step2
+                        },
+                    ),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -119,7 +121,7 @@ fun DeleteAccountStepDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.testTag("btn_delete_step_one"),
                 ) {
-                    Text("Continue")
+                    Text(stringResource(R.string.action_continue))
                 }
             } else {
                 Button(
@@ -128,13 +130,17 @@ fun DeleteAccountStepDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.testTag("btn_delete_confirm_final"),
                 ) {
-                    Text(if (isBusy) "Deleting..." else "Permanently Delete")
+                    Text(
+                        stringResource(
+                            if (isBusy) R.string.settings_deleting else R.string.settings_delete_permanently,
+                        ),
+                    )
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isBusy) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
@@ -153,23 +159,26 @@ fun ReauthBeforeDeleteDialog(
     var password by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
-        title = { Text("Verify Sign-In to Delete") },
+        title = { Text(stringResource(R.string.settings_reauth_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text =
-                        if (provider == AuthProvider.GOOGLE_FIREBASE) {
-                            "For your security, verify your Google account ($email) before deleting your cloud data."
-                        } else {
-                            "For your security, enter your password for $email before deleting your cloud data."
-                        },
+                        stringResource(
+                            if (provider == AuthProvider.GOOGLE_FIREBASE) {
+                                R.string.settings_reauth_google_body_format
+                            } else {
+                                R.string.settings_reauth_password_body_format
+                            },
+                            email,
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (provider != AuthProvider.GOOGLE_FIREBASE) {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Current Password") },
+                        label = { Text(stringResource(R.string.settings_reauth_current_password)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("input_reauth_password"),
@@ -191,7 +200,11 @@ fun ReauthBeforeDeleteDialog(
                     enabled = !isBusy,
                     modifier = Modifier.testTag("btn_reauth_google"),
                 ) {
-                    Text(if (isBusy) "Verifying..." else "Verify with Google")
+                    Text(
+                        stringResource(
+                            if (isBusy) R.string.settings_reauth_verifying else R.string.settings_reauth_verify_google,
+                        ),
+                    )
                 }
             } else {
                 Button(
@@ -199,13 +212,17 @@ fun ReauthBeforeDeleteDialog(
                     enabled = !isBusy && password.isNotBlank(),
                     modifier = Modifier.testTag("btn_reauth_password"),
                 ) {
-                    Text(if (isBusy) "Verifying..." else "Verify & Delete")
+                    Text(
+                        stringResource(
+                            if (isBusy) R.string.settings_reauth_verifying else R.string.settings_reauth_verify_delete,
+                        ),
+                    )
                 }
             }
         },
         dismissButton = {
             OutlinedButton(onClick = onDismiss, enabled = !isBusy) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
@@ -218,22 +235,20 @@ fun ClearCacheConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Clear Export Cache?") },
+        title = { Text(stringResource(R.string.settings_clear_cache_title)) },
         text = {
             Text(
-                text =
-                    "Removes temporary exported CSV, PDF, and JSON files from app cache. " +
-                        "Your logged film rolls and gear stay intact.",
+                text = stringResource(R.string.settings_clear_cache_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onConfirm, modifier = Modifier.testTag("btn_confirm_clear_cache")) {
-                Text("Clear Cache")
+                Text(stringResource(R.string.settings_btn_clear_cache))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

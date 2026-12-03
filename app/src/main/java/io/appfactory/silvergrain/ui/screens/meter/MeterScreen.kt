@@ -39,8 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.MeterLockMode
@@ -152,7 +154,7 @@ private fun MeterActionAndAlertSection(
     )
     if (uiState.activeRoll == null) {
         Text(
-            text = "Load a film roll in Logbook to enable frame logging.",
+            text = stringResource(R.string.meter_load_roll_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -192,7 +194,7 @@ private fun MeterTopBar(
                 Icon(imageVector = Icons.Default.CameraRoll, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "$stockName • EI $effectiveIso",
+                    text = stringResource(R.string.meter_stock_ei_format, stockName, effectiveIso),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -205,7 +207,7 @@ private fun MeterTopBar(
                     val next = if (pushPullStops >= 2) -1 else pushPullStops + 1
                     onStepPushPull(next)
                 },
-                label = { Text("Push $pushLabel", maxLines = 1) },
+                label = { Text(stringResource(R.string.meter_push_format, pushLabel), maxLines = 1) },
                 modifier = Modifier.testTag("chip_push_pull"),
             )
         }
@@ -223,7 +225,7 @@ private fun CalibrationTipBanner(onDismiss: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Rangefinder ready: drag the dial or adjust EV below, then tap Log Frame.",
+                text = stringResource(R.string.meter_tip_banner),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 maxLines = 2,
@@ -233,7 +235,7 @@ private fun CalibrationTipBanner(onDismiss: () -> Unit) {
             IconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Dismiss tip",
+                    contentDescription = stringResource(R.string.meter_tip_dismiss),
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
@@ -260,7 +262,14 @@ private fun MeterModeAndLogRow(
             Icon(imageVector = Icons.Default.Lock, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (lockMode == MeterLockMode.APERTURE_PRIORITY) "Av Lock" else "Tv Lock",
+                text =
+                    stringResource(
+                        if (lockMode == MeterLockMode.APERTURE_PRIORITY) {
+                            R.string.meter_lock_av
+                        } else {
+                            R.string.meter_lock_tv
+                        },
+                    ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -273,7 +282,7 @@ private fun MeterModeAndLogRow(
             Icon(imageVector = Icons.Default.CameraAlt, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "Log Frame #$nextFrameNum",
+                text = stringResource(R.string.meter_log_frame_format, nextFrameNum),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -299,7 +308,7 @@ private fun ReciprocityAlertCard(
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
-                    text = "Reciprocity Active: $metered -> $corrected",
+                    text = stringResource(R.string.meter_reciprocity_active_format, metered, corrected),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
@@ -319,7 +328,7 @@ private fun ReciprocityAlertCard(
             ) {
                 Icon(imageVector = Icons.Default.Timer, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Timer", maxLines = 1)
+                Text(stringResource(R.string.meter_reciprocity_timer_btn), maxLines = 1)
             }
         }
     }
@@ -347,7 +356,7 @@ private fun EvSourceCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Scene Light • ${ExposureFormatters.formatEv(activeEv100)}",
+                    text = stringResource(R.string.meter_scene_light_format, ExposureFormatters.formatEv(activeEv100)),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -357,14 +366,14 @@ private fun EvSourceCard(
                     FilterChip(
                         selected = useManualEv,
                         onClick = { onUseManualEvChange(true) },
-                        label = { Text("Manual", maxLines = 1) },
+                        label = { Text(stringResource(R.string.meter_ev_source_manual), maxLines = 1) },
                         modifier = Modifier.testTag("ev_mode_manual"),
                     )
                     FilterChip(
                         selected = !useManualEv,
                         enabled = hasHardwareSensor,
                         onClick = { onUseManualEvChange(false) },
-                        label = { Text("Sensor", maxLines = 1) },
+                        label = { Text(stringResource(R.string.meter_ev_source_sensor), maxLines = 1) },
                         modifier = Modifier.testTag("ev_mode_sensor"),
                     )
                 }
@@ -372,13 +381,13 @@ private fun EvSourceCard(
             if (!useManualEv) {
                 if (liveLux != null) {
                     Text(
-                        text = String.format(Locale.US, "Ambient sensor: %.1f lux", liveLux),
+                        text = stringResource(R.string.meter_ambient_lux_format, liveLux),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary,
                     )
                 } else {
                     Text(
-                        text = "Waiting for ambient light sensor reading...",
+                        text = stringResource(R.string.meter_waiting_sensor),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -406,20 +415,20 @@ private fun ManualEvSliderSection(
     )
     val quickPresets =
         listOf(
-            "Night 5" to 5.0,
-            "Indoor 8" to 8.0,
-            "Shade 12" to 12.0,
-            "Sun 15" to 15.0,
+            R.string.meter_preset_night to 5.0,
+            R.string.meter_preset_indoor to 8.0,
+            R.string.meter_preset_shade to 12.0,
+            R.string.meter_preset_sun to 15.0,
         )
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        quickPresets.forEach { (label, ev) ->
+        quickPresets.forEach { (labelRes, ev) ->
             FilterChip(
                 selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
                 onClick = { onManualEvChange(ev) },
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -444,14 +453,14 @@ private fun CompensationAndFilterCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Exposure Comp",
+                    text = stringResource(R.string.meter_exposure_comp),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 Text(
-                    text = String.format(Locale.US, "%+.1f EV", compensationEv),
+                    text = stringResource(R.string.meter_ev_comp_value_format, compensationEv),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -464,7 +473,7 @@ private fun CompensationAndFilterCard(
                 modifier = Modifier.fillMaxWidth().testTag("slider_ev_comp"),
             )
             Text(
-                text = "Filter Factor (${selectedFilter.label})",
+                text = stringResource(R.string.meter_filter_factor_format, stringResource(selectedFilter.labelRes)),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

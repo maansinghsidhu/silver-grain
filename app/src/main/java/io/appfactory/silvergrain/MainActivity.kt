@@ -1,5 +1,6 @@
 package io.appfactory.silvergrain
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -13,11 +14,16 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.appfactory.silvergrain.platform.AppLocaleManager
 import io.appfactory.silvergrain.ui.AppRoot
 
 class MainActivity : ComponentActivity() {
     private val startRouteState = mutableStateOf(ROUTE_METER)
     private val routeTriggerState = mutableIntStateOf(0)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

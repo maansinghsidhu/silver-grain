@@ -1,0 +1,14 @@
+SilverGrain è un esposimetro di precisione offline per fotografia analogica su pellicola, calcolatore di difetto di reciprocità Schwarzschild e registro rullini 35mm e medio formato 120. Progettato con un'estetica tattile ispirata a Leica e colori da camera oscura, SilverGrain funziona al 100% offline senza pubblicità, tracker o registrazione obbligatoria.
+
+CARATTERISTICHE PRINCIPALI:
+- Esposimetro EV calibrato offline: usa il sensore di luce ambientale del telefono o la regolazione EV manuale con ghiera meccanica accoppiata di Diaframma, Tempi e ISO.
+- Registro rullini: annota fotocamera, obiettivi, pellicole (HP5+, Tri-X, Portra 400, Gold 200, Ektar e altre) e note per ogni scatto senza Internet né account.
+- Calcolatore di reciprocità: curve precise di Schwarzschild per lunghe esposizioni su Ilford, Kodak e Fujifilm, abbinate a un timer posa B dal vivo.
+- Calcolatore iperfocale e profondità di campo: calcola distanze di messa a fuoco e PdC per formati 35mm, 6x6, 6x7 e 4x5.
+- Guida Sunny-16 e Consulente IA: riferimenti analogici integrati e consulente opzionale basato su Gemini.
+- Funzioni native Android: riquadro Impostazioni rapide, widget Glance con il rullino caricato e scorciatoie rapide.
+- Esportazione e condivisione: esporta l'intero registro in CSV EXIF pulito o fogli provini in PDF.
+- Piani Gratuito e Pro: livello gratuito completo offline senza pubblicità. Nelle versioni Play è disponibile il backup cloud opzionale con Firebase Auth e Firestore isolato.
+
+PRIVACY E OPEN SOURCE:
+SilverGrain è 100% open source sotto licenza Apache 2.0. Le build FOSS non contengono telemetria, tracker né SDK di terze parti.

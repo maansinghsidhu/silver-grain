@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Sync
@@ -32,9 +32,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.AuthCapabilities
@@ -68,7 +70,14 @@ fun AccountAndSyncCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (capabilities.isSignInSupported) "Account & Cloud Sync" else "Offline Privacy & Vault",
+                    text =
+                        stringResource(
+                            if (capabilities.isSignInSupported) {
+                                R.string.settings_account_cloud_title
+                            } else {
+                                R.string.settings_account_foss_title
+                            },
+                        ),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -120,7 +129,7 @@ private fun FossAccountCardBody(onExportLocalBackup: () -> Unit) {
             tint = MaterialTheme.colorScheme.secondary,
         )
         Text(
-            text = "100% offline-first. Zero telemetry, zero trackers, and zero external accounts.",
+            text = stringResource(R.string.settings_foss_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -131,7 +140,7 @@ private fun FossAccountCardBody(onExportLocalBackup: () -> Unit) {
     ) {
         Icon(imageVector = Icons.Default.Backup, contentDescription = null)
         Spacer(modifier = Modifier.width(6.dp))
-        Text("Export Local Backup (JSON)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.settings_foss_export_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -144,9 +153,7 @@ private fun SignedOutCardBody(onOpenAuth: () -> Unit) {
             tint = MaterialTheme.colorScheme.secondary,
         )
         Text(
-            text =
-                "Back up your film rolls, logged frames, gear locker, and meter calibration " +
-                    "across devices. Always optional — your meter works 100% offline.",
+            text = stringResource(R.string.settings_cloud_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -155,7 +162,7 @@ private fun SignedOutCardBody(onOpenAuth: () -> Unit) {
         onClick = onOpenAuth,
         modifier = Modifier.fillMaxWidth().testTag("btn_account_signin"),
     ) {
-        Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.settings_btn_signin_create), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -177,9 +184,9 @@ private fun SignedInCardBody(
             onClick = onRequestLogout,
             modifier = Modifier.weight(1f).testTag("btn_logout"),
         ) {
-            Icon(imageVector = Icons.Default.Logout, contentDescription = null)
+            Icon(imageVector = Icons.AutoMirrored.Filled.Logout, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_btn_log_out), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onRequestDeleteAccount,
@@ -188,7 +195,7 @@ private fun SignedInCardBody(
         ) {
             Icon(imageVector = Icons.Default.DeleteForever, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Delete", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.settings_btn_delete_short), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -239,7 +246,11 @@ private fun SignedInProfileHeader(account: AccountState.SignedIn) {
                 )
             }
             Text(
-                text = "Signed in via ${account.provider.displayLabel}",
+                text =
+                    stringResource(
+                        R.string.settings_signed_in_via_format,
+                        stringResource(account.provider.displayLabelRes),
+                    ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 1,
@@ -257,19 +268,19 @@ private fun SyncStatusRow(
     val isSyncing = syncState.status == CloudSyncStatus.SYNCING
     val statusText =
         when (syncState.status) {
-            CloudSyncStatus.SYNCING -> "Syncing film logbook..."
+            CloudSyncStatus.SYNCING -> stringResource(R.string.settings_sync_syncing)
             CloudSyncStatus.SYNCED -> {
                 val ts =
                     syncState.lastSyncedAtMs?.let {
                         DateFormat
                             .getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault())
                             .format(Date(it))
-                    } ?: "Just now"
-                "Synced (${syncState.syncedItemCount} items) • $ts"
+                    } ?: stringResource(R.string.settings_sync_just_now)
+                stringResource(R.string.settings_sync_synced_format, syncState.syncedItemCount, ts)
             }
 
-            CloudSyncStatus.ERROR -> syncState.message ?: "Sync paused — tap to retry"
-            CloudSyncStatus.IDLE -> "Ready to sync your film rolls & meter preferences"
+            CloudSyncStatus.ERROR -> syncState.message ?: stringResource(R.string.settings_sync_error_fallback)
+            CloudSyncStatus.IDLE -> stringResource(R.string.settings_sync_idle)
         }
 
     Row(
@@ -313,7 +324,7 @@ private fun SyncStatusRow(
                 Icon(imageVector = Icons.Default.Sync, contentDescription = null)
             }
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Sync Now", maxLines = 1)
+            Text(stringResource(R.string.settings_btn_sync_now), maxLines = 1)
         }
     }
 }
@@ -337,12 +348,12 @@ fun SubscriptionSummaryCard(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(
-                        text = "Subscription & Plan",
+                        text = stringResource(R.string.settings_sub_title),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                     )
                     Text(
-                        text = if (isPro) "Active Plan: PRO" else "Active Plan: FREE",
+                        text = stringResource(if (isPro) R.string.settings_tier_pro else R.string.settings_tier_free),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary,
                         maxLines = 1,
@@ -363,11 +374,9 @@ fun SubscriptionSummaryCard(
             }
             Text(
                 text =
-                    if (isPro) {
-                        "Reciprocity bulb timer, hyperfocal DoF, PDF contact sheets, and AI Advisor are active."
-                    } else {
-                        "Core EV light meter & unlimited roll logbook are free forever. Explore Pro darkroom tools."
-                    },
+                    stringResource(
+                        if (isPro) R.string.settings_sub_pro_desc else R.string.settings_sub_free_desc,
+                    ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -375,7 +384,7 @@ fun SubscriptionSummaryCard(
                 onClick = onOpenSubscription,
                 modifier = Modifier.fillMaxWidth().testTag("btn_open_subscription"),
             ) {
-                Text("Manage Plan & Compare Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_btn_manage_plans), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

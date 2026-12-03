@@ -1,0 +1,7 @@
+SilverGrain v1.0.0 ilk sürümü:
+- Mekanik pozlama üçgeni kadranlı Leica esintili analog pozometre
+- ISO ve push/pull destekli 20+ 35mm ve 120 film profili
+- Çevrimdışı 35mm/120 rulo günlüğü ve kare takipçisi
+- Schwarzschild resiprosite hesaplayıcı ve canlı bulb sayacı
+- Hızlı Ayarlar karesi, Glance widget ve uygulama kısayolları
+- %100 çevrimdışı, reklamsız, Apache 2.0 açık kaynak

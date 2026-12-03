@@ -1,0 +1,7 @@
+Sortie initiale v1.0.0 de SilverGrain :
+- Posemètre argentique tactile inspiré de Leica avec cadran mécanique couplé
+- 20+ profils de pellicules 35mm et 120 avec gestion ISO et poussé/retenu
+- Carnet hors ligne 35mm/120 et suivi des vues
+- Calculateur de réciprocité de Schwarzschild et minuteur Pose B
+- Tuile Paramètres rapides, widget Glance et raccourcis
+- 100 % hors ligne, sans pub, open source Apache 2.0

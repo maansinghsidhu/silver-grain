@@ -26,10 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
@@ -64,38 +66,29 @@ fun NewFilmRollDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text("Load New Film Roll", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = {
+            Text(
+                stringResource(R.string.logbook_dialog_new_roll_title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Roll Title (e.g. Kyoto Dusk)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("dialog_roll_title"),
-                )
-                OutlinedButton(
-                    onClick = { showStockPicker = true },
-                    modifier = Modifier.fillMaxWidth().testTag("dialog_pick_stock"),
-                ) {
-                    Text("${stock.fullName} (ISO ${stock.boxIso})", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                FormatAndPushSelectors(
-                    format = format,
-                    pushStops = pushStops,
-                    onFormatSelect = { formatName = it.name },
-                    onPushSelect = { pushStops = it },
-                )
-                RollGearInputs(
-                    camera = camera,
-                    lens = lens,
-                    onCameraChange = { camera = it },
-                    onLensChange = { lens = it },
-                )
-            }
+            NewFilmRollDialogBody(
+                title = title,
+                stockFullName = stock.fullName,
+                boxIso = stock.boxIso,
+                format = format,
+                pushStops = pushStops,
+                camera = camera,
+                lens = lens,
+                onTitleChange = { title = it },
+                onPickStock = { showStockPicker = true },
+                onFormatSelect = { formatName = it.name },
+                onPushSelect = { pushStops = it },
+                onCameraChange = { camera = it },
+                onLensChange = { lens = it },
+            )
         },
         confirmButton = {
             Button(
@@ -106,13 +99,65 @@ fun NewFilmRollDialog(
                 },
                 modifier = Modifier.testTag("dialog_save_roll"),
             ) {
-                Text("Load Roll")
+                Text(stringResource(R.string.logbook_dialog_load_roll_btn))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+}
+
+@Composable
+private fun NewFilmRollDialogBody(
+    title: String,
+    stockFullName: String,
+    boxIso: Int,
+    format: FilmFormat,
+    pushStops: Int,
+    camera: String,
+    lens: String,
+    onTitleChange: (String) -> Unit,
+    onPickStock: () -> Unit,
+    onFormatSelect: (FilmFormat) -> Unit,
+    onPushSelect: (Int) -> Unit,
+    onCameraChange: (String) -> Unit,
+    onLensChange: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            label = { Text(stringResource(R.string.logbook_dialog_roll_title_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("dialog_roll_title"),
+        )
+        OutlinedButton(
+            onClick = onPickStock,
+            modifier = Modifier.fillMaxWidth().testTag("dialog_pick_stock"),
+        ) {
+            Text(
+                stringResource(R.string.logbook_dialog_pick_stock_format, stockFullName, boxIso),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        FormatAndPushSelectors(
+            format = format,
+            pushStops = pushStops,
+            onFormatSelect = onFormatSelect,
+            onPushSelect = onPushSelect,
+        )
+        RollGearInputs(
+            camera = camera,
+            lens = lens,
+            onCameraChange = onCameraChange,
+            onLensChange = onLensChange,
+        )
+    }
 }
 
 @Composable
@@ -125,14 +170,14 @@ private fun RollGearInputs(
     OutlinedTextField(
         value = camera,
         onValueChange = onCameraChange,
-        label = { Text("Camera Body") },
+        label = { Text(stringResource(R.string.logbook_dialog_camera_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
     OutlinedTextField(
         value = lens,
         onValueChange = onLensChange,
-        label = { Text("Lens") },
+        label = { Text(stringResource(R.string.logbook_dialog_lens_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -153,7 +198,7 @@ private fun FormatAndPushSelectors(
             FilterChip(
                 selected = format == item,
                 onClick = { onFormatSelect(item) },
-                label = { Text(item.label, maxLines = 1) },
+                label = { Text(stringResource(item.labelRes), maxLines = 1) },
             )
         }
     }
@@ -161,7 +206,7 @@ private fun FormatAndPushSelectors(
         listOf(-1, 0, 1, 2).forEach { stop ->
             val label =
                 when {
-                    stop == 0 -> "Box"
+                    stop == 0 -> stringResource(R.string.logbook_dialog_push_box)
                     stop > 0 -> "+$stop"
                     else -> "$stop"
                 }
@@ -187,27 +232,27 @@ fun AddGearBodyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Camera Body", maxLines = 1) },
+        title = { Text(stringResource(R.string.logbook_dialog_add_gear_title), maxLines = 1) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Body Name (e.g. Nikon FM2n)") },
+                    label = { Text(stringResource(R.string.logbook_dialog_gear_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("dialog_gear_name"),
                 )
                 OutlinedTextField(
                     value = lens,
                     onValueChange = { lens = it },
-                    label = { Text("Default Lens") },
+                    label = { Text(stringResource(R.string.logbook_dialog_default_lens_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = mount,
                     onValueChange = { mount = it },
-                    label = { Text("Lens Mount") },
+                    label = { Text(stringResource(R.string.logbook_dialog_lens_mount_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -220,7 +265,7 @@ fun AddGearBodyDialog(
                         FilterChip(
                             selected = format == item,
                             onClick = { formatName = item.name },
-                            label = { Text(item.label, maxLines = 1) },
+                            label = { Text(stringResource(item.labelRes), maxLines = 1) },
                         )
                     }
                 }
@@ -237,11 +282,15 @@ fun AddGearBodyDialog(
                 enabled = name.isNotBlank(),
                 modifier = Modifier.testTag("dialog_save_gear"),
             ) {
-                Text("Save Body", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.logbook_dialog_save_body_btn),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -258,7 +307,9 @@ fun ArchiveRollDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Archive & Lab Notes", style = MaterialTheme.typography.titleLarge) },
+        title = {
+            Text(stringResource(R.string.logbook_dialog_archive_title), style = MaterialTheme.typography.titleLarge)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -273,7 +324,7 @@ fun ArchiveRollDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Developer, time, lab notes") },
+                    label = { Text(stringResource(R.string.logbook_dialog_archive_notes_label)) },
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -286,11 +337,11 @@ fun ArchiveRollDialog(
                     onDismiss()
                 },
             ) {
-                Text("Archive")
+                Text(stringResource(R.string.logbook_dialog_archive_btn))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

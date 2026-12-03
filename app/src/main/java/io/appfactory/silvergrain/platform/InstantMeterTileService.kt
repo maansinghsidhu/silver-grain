@@ -7,15 +7,16 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.appfactory.silvergrain.MainActivity
+import io.appfactory.silvergrain.R
 
 class InstantMeterTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_ACTIVE
-            label = "EV Light Meter"
+            label = getString(R.string.tile_short_label)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                subtitle = "SilverGrain"
+                subtitle = getString(R.string.app_name)
             }
             updateTile()
         }

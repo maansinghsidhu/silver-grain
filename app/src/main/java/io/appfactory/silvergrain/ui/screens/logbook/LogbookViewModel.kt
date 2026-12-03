@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.ContactSheetExporter
 import io.appfactory.silvergrain.data.FilmRollEntity
 import io.appfactory.silvergrain.data.FrameLogEntity
@@ -104,14 +105,23 @@ class LogbookViewModel(
             val rollId =
                 repository.filmRollDao.insertAsActive(
                     FilmRollEntity(
-                        title = request.title.ifBlank { "${stock.name} Roll" },
+                        title =
+                            request.title.ifBlank {
+                                appContext.getString(R.string.logbook_default_roll_title_format, stock.name)
+                            },
                         stockId = stock.id,
                         formatName = request.format.name,
                         ratedIso = ratedIso,
                         pushPullStops = request.pushPullStops,
                         totalFrames = request.format.defaultFrameCount,
-                        cameraName = request.cameraName.ifBlank { "35mm Body" },
-                        lensName = request.lensName.ifBlank { "${request.focalLengthMm}mm Lens" },
+                        cameraName =
+                            request.cameraName.ifBlank {
+                                appContext.getString(R.string.logbook_default_camera_name)
+                            },
+                        lensName =
+                            request.lensName.ifBlank {
+                                appContext.getString(R.string.logbook_default_lens_format, request.focalLengthMm)
+                            },
                         focalLengthMm = request.focalLengthMm.coerceIn(12, 600),
                         isActive = true,
                         isArchived = false,
@@ -119,7 +129,12 @@ class LogbookViewModel(
                     ),
                 )
             selectedRollIdFlow.value = rollId
-            _uiState.update { it.copy(selectedRollId = rollId, exportMessage = "Loaded ${stock.fullName}") }
+            _uiState.update {
+                it.copy(
+                    selectedRollId = rollId,
+                    exportMessage = appContext.getString(R.string.logbook_loaded_stock_format, stock.fullName),
+                )
+            }
             runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
         }
     }
@@ -147,7 +162,9 @@ class LogbookViewModel(
                 ),
             )
             runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
-            _uiState.update { it.copy(exportMessage = "Saved Frame #$nextNumber") }
+            _uiState.update {
+                it.copy(exportMessage = appContext.getString(R.string.logbook_saved_frame_format, nextNumber))
+            }
         }
     }
 
@@ -167,7 +184,9 @@ class LogbookViewModel(
             repository.filmRollDao.updateLabNotes(rollId, devProcess, labNotes.trim())
             repository.filmRollDao.setArchived(rollId, archived = true, finishedAt = System.currentTimeMillis())
             runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
-            _uiState.update { it.copy(exportMessage = "Roll archived with $devProcess lab notes") }
+            _uiState.update {
+                it.copy(exportMessage = appContext.getString(R.string.logbook_archived_roll_format, devProcess))
+            }
         }
     }
 
@@ -186,10 +205,12 @@ class LogbookViewModel(
                     formatName = format.name,
                     defaultLensName = defaultLens.ifBlank { "${focalLengthMm}mm" },
                     defaultFocalLengthMm = focalLengthMm.coerceIn(12, 600),
-                    mount = mount.ifBlank { "Manual" },
+                    mount = mount.ifBlank { appContext.getString(R.string.logbook_default_mount) },
                 ),
             )
-            _uiState.update { it.copy(exportMessage = "Added $name to Gear Locker") }
+            _uiState.update {
+                it.copy(exportMessage = appContext.getString(R.string.logbook_added_gear_format, name))
+            }
         }
     }
 
@@ -242,7 +263,7 @@ class LogbookViewModel(
             _uiState.update {
                 it.copy(
                     lastExportedFile = file,
-                    exportMessage = "Exported ${file.name}",
+                    exportMessage = appContext.getString(R.string.logbook_exported_file_format, file.name),
                 )
             }
         }

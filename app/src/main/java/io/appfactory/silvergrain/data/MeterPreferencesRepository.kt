@@ -1,6 +1,7 @@
 package io.appfactory.silvergrain.data
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -8,6 +9,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -21,6 +23,16 @@ enum class ThemeMode(
     DARK("Darkroom"),
     LIGHT("Baryta Paper"),
     SYSTEM("System"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                DARK -> R.string.theme_mode_dark
+                LIGHT -> R.string.theme_mode_light
+                SYSTEM -> R.string.theme_mode_system
+            }
 }
 
 data class MeterPreferences(

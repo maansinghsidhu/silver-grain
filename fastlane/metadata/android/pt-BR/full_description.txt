@@ -1,0 +1,14 @@
+SilverGrain é um fotômetro de precisão offline para fotografia analógica em filme, calculadora de falha de reciprocidade de Schwarzschild e diário de filmes 35mm e médio formato 120. Criado com estética tátil inspirada na Leica e paleta de câmara escura, o SilverGrain funciona 100% offline, sem anúncios, rastreadores ou login obrigatório.
+
+RECURSOS PRINCIPAIS:
+- Fotômetro EV calibrado offline: utilize o sensor de luz ambiente do aparelho ou o controle manual de EV com dial mecânico acoplado de Abertura, Velocidade e ISO.
+- Diário de filmes: registre corpo da câmera, objetivas, filmes (HP5+, Tri-X, Portra 400, Gold 200, Ektar e mais) e notas por pose sem internet ou contas.
+- Calculadora de reciprocidade: curvas precisas de Schwarzschild para longas exposições em filmes Ilford, Kodak e Fujifilm, com timer bulbo ao vivo.
+- Calculadora de profundidade de campo e hiperfocal: calcule distâncias de foco e PdC para formatos 35mm, 6x6, 6x7 e 4x5.
+- Guia Sunny-16 e Consultor IA: guias de campo integrados e consultor opcional de exposição com Gemini.
+- Recursos nativos do Android: bloco de Configurações rápidas para medição instantânea, widget Glance com o filme carregado e atalhos rápidos.
+- Exportação e compartilhamento: exporte todo o seu diário para CSV EXIF limpo ou folhas de contato em PDF.
+- Planos Gratuito e Pro: aproveite o plano gratuito offline sem anúncios. Nas versões Play, o backup na nuvem é opcional via Firebase Auth e Firestore isolado.
+
+PRIVACIDADE E CÓDIGO ABERTO:
+SilverGrain é 100% código aberto sob a licença Apache 2.0. As compilações FOSS não contêm telemetria, rastreadores ou SDKs de terceiros.

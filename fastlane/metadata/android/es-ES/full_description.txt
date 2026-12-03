@@ -1,0 +1,14 @@
+SilverGrain es un fotómetro de precisión sin conexión para fotografía analógica, calculadora de fallo de reciprocidad de Schwarzschild y registro de carretes de 35mm y formato medio 120. Diseñado con una estética táctil inspirada en Leica y una paleta de luz roja de cuarto oscuro, SilverGrain funciona 100 % sin conexión, sin anuncios, rastreadores ni registros obligatorios.
+
+CARACTERÍSTICAS PRINCIPALES:
+- Fotómetro EV calibrado sin conexión: usa el sensor de luz ambiental del teléfono o el ajuste manual EV con un dial mecánico acoplado de Apertura, Obturación e ISO.
+- Registro de carretes: lleva el control de tu cuerpo de cámara, objetivos, películas (HP5+, Tri-X, Portra 400, Gold 200, Ektar y más) y notas por fotograma sin internet ni cuentas.
+- Calculadora de reciprocidad: curvas precisas de Schwarzschild para largas exposiciones en películas Ilford, Kodak y Fujifilm, junto con un temporizador bulbo en vivo.
+- Calculadora de profundidad de campo e hiperfocal: calcula distancias de enfoque y PdC para formatos 35mm, 6x6, 6x7 y 4x5.
+- Guía Sunny-16 y Asesor IA: guías de campo analógicas integradas y asesor opcional de exposición con Gemini.
+- Funciones nativas de Android: mosaico de Ajustes rápidos para medición instantánea, widget Glance en pantalla de inicio con tu carrete cargado y accesos directos.
+- Exportación y uso compartido: exporta tu registro completo a CSV EXIF limpio o a hojas de contacto en PDF.
+- Planes Gratis y Pro con sincronización: disfruta de un generoso nivel gratuito sin conexión y sin anuncios. En Play, la copia de seguridad en la nube es opcional vía Firebase Auth y Firestore aislado.
+
+PRIVACIDAD Y CÓDIGO ABIERTO:
+SilverGrain es 100 % código abierto bajo licencia Apache 2.0. Las compilaciones FOSS no contienen telemetría, rastreadores ni SDK de terceros.

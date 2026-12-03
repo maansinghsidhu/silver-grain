@@ -1,7 +1,9 @@
 package io.appfactory.silvergrain.ui.screens.darkroom
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
 import io.appfactory.silvergrain.domain.AdvisorRequest
 import io.appfactory.silvergrain.domain.DepthOfFieldResult
@@ -27,6 +29,16 @@ enum class DarkroomTab(
     RECIPROCITY("Reciprocity"),
     OPTICS("DoF & Sunny 16"),
     ADVISOR("AI Advisor"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                RECIPROCITY -> R.string.darkroom_tab_reciprocity
+                OPTICS -> R.string.darkroom_tab_optics
+                ADVISOR -> R.string.darkroom_tab_advisor
+            }
 }
 
 data class DarkroomUiState(

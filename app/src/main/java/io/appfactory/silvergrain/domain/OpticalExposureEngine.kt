@@ -1,5 +1,7 @@
 package io.appfactory.silvergrain.domain
 
+import androidx.annotation.StringRes
+import io.appfactory.silvergrain.R
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ln
@@ -29,6 +31,24 @@ enum class FilterPreset(
     ND8("nd8", "ND8 (0.9)", "+3.0 EV", 3.0),
     ND64("nd64", "ND64 (1.8)", "+6.0 EV", 6.0),
     ND1000("nd1000", "ND1000 (3.0)", "+10.0 EV", 10.0),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                NONE -> R.string.filter_none
+                UV -> R.string.filter_uv
+                YELLOW_8 -> R.string.filter_y8
+                ORANGE_21 -> R.string.filter_o21
+                RED_25 -> R.string.filter_r25
+                GREEN_11 -> R.string.filter_g11
+                CPL -> R.string.filter_cpl
+                WARMING_85B -> R.string.filter_85b
+                ND8 -> R.string.filter_nd8
+                ND64 -> R.string.filter_nd64
+                ND1000 -> R.string.filter_nd1000
+            }
 }
 
 data class Sunny16Condition(
@@ -36,7 +56,31 @@ data class Sunny16Condition(
     val ev100: Double,
     val apertureHint: String,
     val description: String,
-)
+) {
+    @get:StringRes
+    val titleRes: Int get() = sunny16ResByEv[ev100]?.first ?: R.string.sunny16_ev15_title
+
+    @get:StringRes
+    val apertureHintRes: Int get() = sunny16ResByEv[ev100]?.second ?: R.string.sunny16_ev15_hint
+
+    @get:StringRes
+    val descriptionRes: Int get() = sunny16ResByEv[ev100]?.third ?: R.string.sunny16_ev15_desc
+
+    private companion object {
+        val sunny16ResByEv: Map<Double, Triple<Int, Int, Int>> =
+            mapOf(
+                16.0 to Triple(R.string.sunny16_ev16_title, R.string.sunny16_ev16_hint, R.string.sunny16_ev16_desc),
+                15.0 to Triple(R.string.sunny16_ev15_title, R.string.sunny16_ev15_hint, R.string.sunny16_ev15_desc),
+                14.0 to Triple(R.string.sunny16_ev14_title, R.string.sunny16_ev14_hint, R.string.sunny16_ev14_desc),
+                13.0 to Triple(R.string.sunny16_ev13_title, R.string.sunny16_ev13_hint, R.string.sunny16_ev13_desc),
+                12.0 to Triple(R.string.sunny16_ev12_title, R.string.sunny16_ev12_hint, R.string.sunny16_ev12_desc),
+                11.0 to Triple(R.string.sunny16_ev11_title, R.string.sunny16_ev11_hint, R.string.sunny16_ev11_desc),
+                9.0 to Triple(R.string.sunny16_ev9_title, R.string.sunny16_ev9_hint, R.string.sunny16_ev9_desc),
+                6.0 to Triple(R.string.sunny16_ev6_title, R.string.sunny16_ev6_hint, R.string.sunny16_ev6_desc),
+                4.0 to Triple(R.string.sunny16_ev4_title, R.string.sunny16_ev4_hint, R.string.sunny16_ev4_desc),
+            )
+    }
+}
 
 data class ReciprocityResult(
     val meteredSeconds: Double,

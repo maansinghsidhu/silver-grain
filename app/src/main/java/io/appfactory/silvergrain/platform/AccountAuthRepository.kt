@@ -1,6 +1,8 @@
 package io.appfactory.silvergrain.platform
 
 import android.content.Context
+import androidx.annotation.StringRes
+import io.appfactory.silvergrain.R
 import kotlinx.coroutines.flow.StateFlow
 
 enum class AuthProvider(
@@ -10,6 +12,17 @@ enum class AuthProvider(
     EMAIL_FIREBASE("Email & Password"),
     LOCAL_PREVIEW("Cloud Preview"),
     NONE("Offline"),
+    ;
+
+    @get:StringRes
+    val displayLabelRes: Int
+        get() =
+            when (this) {
+                GOOGLE_FIREBASE -> R.string.auth_provider_google
+                EMAIL_FIREBASE -> R.string.auth_provider_email
+                LOCAL_PREVIEW -> R.string.auth_provider_local_preview
+                NONE -> R.string.auth_provider_none
+            }
 }
 
 data class AuthCapabilities(

@@ -1,0 +1,7 @@
+Rilis perdana v1.0.0 SilverGrain:
+- Pengukur cahaya analog bergaya Leica dengan dial segitiga eksposur mekanis
+- 20+ profil film 35mm & 120 dengan dukungan ISO dan push/pull
+- Buku catatan rol 35mm/120 luring dan pelacak frame
+- Kalkulator resiprositas Schwarzschild & timer bulb langsung
+- Ubin Pengaturan Cepat, widget Glance, dan pintasan aplikasi
+- 100% luring, tanpa iklan, sumber terbuka Apache 2.0

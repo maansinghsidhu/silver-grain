@@ -27,6 +27,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.appfactory.silvergrain.MainActivity
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.SilverGrainDatabase
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import kotlinx.coroutines.Dispatchers
@@ -41,15 +42,19 @@ class LoadedRollGlanceWidget : GlanceAppWidget() {
             withContext(Dispatchers.IO) {
                 runCatching { SilverGrainDatabase.getInstance(context).filmRollDao().getActiveRollOnce() }.getOrNull()
             }
-        val stockName = activeRoll?.let { FilmStockCatalog.findById(it.stockId).fullName } ?: "No Roll Loaded"
-        val cameraName = activeRoll?.cameraName ?: "Tap to load a roll"
+        val stockName =
+            activeRoll?.let { FilmStockCatalog.findById(it.stockId).fullName }
+                ?: context.getString(R.string.widget_no_roll_loaded)
+        val cameraName = activeRoll?.cameraName ?: context.getString(R.string.widget_tap_to_load)
         val frameText =
             if (activeRoll != null) {
-                "Frame ${activeRoll.loggedFrames} / ${activeRoll.totalFrames}"
+                context.getString(R.string.widget_frame_format, activeRoll.loggedFrames, activeRoll.totalFrames)
             } else {
-                "0 / 36"
+                context.getString(R.string.widget_frame_format, 0, 36)
             }
-        val isoText = activeRoll?.let { "EI ${it.ratedIso}" } ?: "ISO 400"
+        val isoText =
+            activeRoll?.let { context.getString(R.string.widget_ei_format, it.ratedIso) }
+                ?: context.getString(R.string.widget_default_iso)
 
         provideContent {
             LoadedRollWidgetContent(
@@ -90,7 +95,7 @@ private fun LoadedRollWidgetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "SILVERGRAIN",
+                text = context.getString(R.string.widget_brand_header),
                 style =
                     TextStyle(
                         color = ColorProvider(Color(0xFFE5484D)),

@@ -1,0 +1,7 @@
+Lançamento inicial v1.0.0 do SilverGrain:
+- Fotômetro analógico tátil inspirado na Leica com dial mecânico acoplado
+- 20+ perfis de filmes 35mm e 120 com suporte a ISO e puxada/subexposição
+- Diário offline de filmes 35mm/120 e contador de poses
+- Calculadora de reciprocidade de Schwarzschild e timer bulbo ao vivo
+- Bloco de Configurações rápidas, widget Glance e atalhos do app
+- 100% offline, sem anúncios, código aberto Apache 2.0

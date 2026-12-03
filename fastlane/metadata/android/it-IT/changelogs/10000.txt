@@ -1,0 +1,7 @@
+Versione iniziale v1.0.0 di SilverGrain:
+- Esposimetro analogico tattile stile Leica con ghiera meccanica accoppiata
+- 20+ profili pellicola 35mm e 120 con supporto ISO e push/pull
+- Registro offline rullini 35mm/120 e contascatti
+- Calcolatore di reciprocità Schwarzschild e timer posa B dal vivo
+- Riquadro Impostazioni rapide, widget Glance e scorciatoie
+- 100% offline, zero pubblicità, open source Apache 2.0

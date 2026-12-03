@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.AmbientLightMonitor
 import io.appfactory.silvergrain.data.FrameLogEntity
 import io.appfactory.silvergrain.data.MeterPreferences
@@ -203,7 +204,9 @@ class MeterViewModel(
             )
             runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
             _uiState.update {
-                it.copy(statusMessage = "Logged Frame #$nextFrame to ${roll.title}")
+                it.copy(
+                    statusMessage = appContext.getString(R.string.meter_logged_frame_status, nextFrame, roll.title),
+                )
             }
         }
     }

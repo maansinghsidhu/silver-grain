@@ -1,5 +1,8 @@
 package io.appfactory.silvergrain.ui.screens.settings
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -12,9 +15,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
@@ -24,13 +29,16 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.StarRate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -45,17 +53,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.silvergrain.BuildConfig
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.MeterPreferences
 import io.appfactory.silvergrain.data.ThemeMode
 import io.appfactory.silvergrain.platform.AccountState
+import io.appfactory.silvergrain.platform.AppLocaleManager
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.AuthCapabilities
 import io.appfactory.silvergrain.platform.CloudSyncState
 import io.appfactory.silvergrain.platform.DistributionInfo
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -84,6 +95,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var showClearCacheConfirm by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showClearCacheConfirm) {
         ClearCacheConfirmDialog(
@@ -93,6 +105,9 @@ fun SettingsScreen(
             },
             onDismiss = { showClearCacheConfirm = false },
         )
+    }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = { showLanguageDialog = false })
     }
 
     SettingsListContent(
@@ -112,6 +127,7 @@ fun SettingsScreen(
         onThemeModeChange = onThemeModeChange,
         onDynamicColorChange = onDynamicColorChange,
         onHapticsChange = onHapticsChange,
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onExportLocalBackup = onExportLocalBackup,
         onRequestClearCache = { showClearCacheConfirm = true },
         onOpenLegalDoc = onOpenLegalDoc,
@@ -140,6 +156,7 @@ private fun SettingsListContent(
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onExportLocalBackup: () -> Unit,
     onRequestClearCache: () -> Unit,
     onOpenLegalDoc: (LegalDocType) -> Unit,
@@ -157,7 +174,7 @@ private fun SettingsListContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Calibration & Settings",
+            text = stringResource(R.string.settings_title),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -187,6 +204,7 @@ private fun SettingsListContent(
             onDynamicColorChange = onDynamicColorChange,
             onHapticsChange = onHapticsChange,
         )
+        LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker)
         DataAndPrivacyCard(
             onExportLocalBackup = onExportLocalBackup,
             onRequestClearCache = onRequestClearCache,
@@ -204,7 +222,7 @@ private fun SettingsListContent(
 }
 
 private fun openRateApp(
-    context: android.content.Context,
+    context: Context,
     onShowMessage: (String) -> Unit,
 ) {
     val url =
@@ -220,32 +238,30 @@ private fun openRateApp(
             context.startActivity(intent)
             true
         }.getOrDefault(false)
-    if (!opened) onShowMessage("Thank you for shooting with SilverGrain!")
+    if (!opened) onShowMessage(context.getString(R.string.settings_rate_fallback))
 }
 
 private fun shareSilverGrainApp(
-    context: android.content.Context,
+    context: Context,
     onShowMessage: (String) -> Unit,
 ) {
-    val shareText =
-        "SilverGrain — Offline analog film light meter, reciprocity timer & roll logbook. " +
-            "https://github.com/maansinghsidhu/silver-grain"
+    val shareText = context.getString(R.string.settings_share_text)
     val intent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
     runCatching {
-        val chooser = Intent.createChooser(intent, "Share SilverGrain")
+        val chooser = Intent.createChooser(intent, context.getString(R.string.settings_share_chooser))
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     }.onFailure {
-        onShowMessage("Unable to open share sheet right now.")
+        onShowMessage(context.getString(R.string.settings_share_error))
     }
 }
 
 private fun sendSilverGrainFeedback(
-    context: android.content.Context,
+    context: Context,
     onShowMessage: (String) -> Unit,
 ) {
     val intent =
@@ -253,15 +269,19 @@ private fun sendSilverGrainFeedback(
             data = Uri.parse("mailto:")
             putExtra(
                 Intent.EXTRA_SUBJECT,
-                "SilverGrain v${BuildConfig.VERSION_NAME} (${DistributionInfo.CHANNEL}) Feedback",
+                context.getString(
+                    R.string.settings_feedback_subject,
+                    BuildConfig.VERSION_NAME,
+                    DistributionInfo.CHANNEL,
+                ),
             )
         }
     runCatching {
-        val chooser = Intent.createChooser(intent, "Send Feedback")
+        val chooser = Intent.createChooser(intent, context.getString(R.string.settings_feedback_chooser))
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     }.onFailure {
-        onShowMessage("Share feedback or open an issue on github.com/maansinghsidhu/silver-grain")
+        onShowMessage(context.getString(R.string.settings_feedback_error))
     }
 }
 
@@ -278,9 +298,9 @@ private fun CalibrationCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Optical Meter Calibration", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_calibration_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "Incident Constant C = ${calibrationC.roundToInt()} (ISO 2720 standard: 250)",
+                text = stringResource(R.string.settings_calibration_c_format, calibrationC.roundToInt()),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -291,7 +311,7 @@ private fun CalibrationCard(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                text = String.format(Locale.US, "Fine EV Offset: %+.1f stops", evOffset),
+                text = stringResource(R.string.settings_ev_offset_format, evOffset),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -321,7 +341,7 @@ private fun AppearanceCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Appearance & Tactile Detents", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -330,19 +350,19 @@ private fun AppearanceCard(
                     FilterChip(
                         selected = themeMode == mode,
                         onClick = { onThemeModeChange(mode) },
-                        label = { Text(mode.label, maxLines = 1) },
+                        label = { Text(stringResource(mode.labelRes), maxLines = 1) },
                         modifier = Modifier.testTag("theme_mode_${mode.name}"),
                     )
                 }
             }
             SettingsToggleRow(
-                label = "Material You Dynamic Color",
+                label = stringResource(R.string.settings_dynamic_color),
                 checked = dynamicColor,
                 onCheckedChange = onDynamicColorChange,
                 testTag = "switch_dynamic_color",
             )
             SettingsToggleRow(
-                label = "Mechanical Detent Haptics",
+                label = stringResource(R.string.settings_haptics),
                 checked = hapticsEnabled,
                 onCheckedChange = onHapticsChange,
                 testTag = "switch_haptics",
@@ -350,6 +370,106 @@ private fun AppearanceCard(
         }
     }
 }
+
+@Composable
+private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    Surface(
+        onClick = onOpenLanguagePicker,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("btn_language_picker"),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_language_change),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        onDismiss()
+                                        context.findActivity()?.let { activity ->
+                                            AppLocaleManager.setApplicationLocale(activity, tag)
+                                        }
+                                    },
+                                ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
 
 @Composable
 private fun SettingsToggleRow(
@@ -390,7 +510,7 @@ private fun DataAndPrivacyCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Data & Privacy", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_data_privacy_title), style = MaterialTheme.typography.titleMedium)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onExportLocalBackup,
@@ -398,7 +518,11 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(imageVector = Icons.Default.Backup, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Backup JSON", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_btn_backup_json),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 OutlinedButton(
                     onClick = onRequestClearCache,
@@ -406,7 +530,11 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(imageVector = Icons.Default.CleaningServices, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Clear Cache", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_btn_clear_cache),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -417,7 +545,7 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(imageVector = Icons.Default.Description, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Privacy Policy", maxLines = 1)
+                    Text(stringResource(R.string.legal_privacy_short), maxLines = 1)
                 }
                 TextButton(
                     onClick = { onOpenLegalDoc(LegalDocType.TERMS) },
@@ -425,7 +553,7 @@ private fun DataAndPrivacyCard(
                 ) {
                     Icon(imageVector = Icons.Default.Gavel, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Terms", maxLines = 1)
+                    Text(stringResource(R.string.legal_terms_short), maxLines = 1)
                 }
             }
         }
@@ -445,11 +573,9 @@ private fun AboutAndGrowthCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("About SilverGrain", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                text =
-                    "Quick Tools: Add the Quick Settings Tile ('Instant EV Light Meter'), " +
-                        "Glance Widget ('Loaded Film Roll'), or long-press the app icon for Shortcuts.",
+                text = stringResource(R.string.settings_about_quick_tools),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -457,17 +583,17 @@ private fun AboutAndGrowthCard(
                 OutlinedButton(onClick = onRateApp, modifier = Modifier.weight(1f).testTag("btn_rate_app")) {
                     Icon(imageVector = Icons.Default.StarRate, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Rate", maxLines = 1)
+                    Text(stringResource(R.string.action_rate), maxLines = 1)
                 }
                 OutlinedButton(onClick = onShareApp, modifier = Modifier.weight(1f).testTag("btn_share_app")) {
                     Icon(imageVector = Icons.Default.Share, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Share", maxLines = 1)
+                    Text(stringResource(R.string.action_share), maxLines = 1)
                 }
                 OutlinedButton(onClick = onSendFeedback, modifier = Modifier.weight(1f).testTag("btn_send_feedback")) {
                     Icon(imageVector = Icons.Default.Feedback, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Feedback", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_feedback), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(
@@ -476,7 +602,12 @@ private fun AboutAndGrowthCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    text =
+                        stringResource(
+                            R.string.settings_version_format,
+                            BuildConfig.VERSION_NAME,
+                            BuildConfig.VERSION_CODE,
+                        ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -484,7 +615,11 @@ private fun AboutAndGrowthCard(
                     modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 TextButton(onClick = onOpenLicenses, modifier = Modifier.testTag("btn_open_licenses")) {
-                    Text("Open-Source Licenses", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_open_source_licenses),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -515,7 +650,7 @@ private fun DeveloperPreviewCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Developer & Tier Preview",
+                    text = stringResource(R.string.settings_dev_title),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -523,22 +658,23 @@ private fun DeveloperPreviewCard(
                 )
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Collapse preview" else "Expand preview",
+                    contentDescription =
+                        stringResource(
+                            if (expanded) R.string.settings_dev_collapse_cd else R.string.settings_dev_expand_cd,
+                        ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             AnimatedVisibility(visible = expanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SettingsToggleRow(
-                        label = "Preview Mode (Free <-> Pro)",
+                        label = stringResource(R.string.settings_dev_preview_label),
                         checked = tier == AppTier.PRO,
                         onCheckedChange = onToggleProPreview,
                         testTag = "switch_pro_preview",
                     )
                     Text(
-                        text =
-                            "Locally switch between Free and Pro tiers to inspect every darkroom " +
-                                "calculator and export tool before billing is enabled.",
+                        text = stringResource(R.string.settings_dev_preview_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

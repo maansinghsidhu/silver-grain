@@ -2,6 +2,7 @@ package io.appfactory.silvergrain.ui.screens.subscription
 
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -48,40 +49,48 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AppTier
 
 private enum class SilverGrainPlanOption(
     val id: String,
-    val title: String,
+    @StringRes val titleRes: Int,
     val price: String,
-    val cadence: String,
-    val badge: String?,
+    @StringRes val cadenceRes: Int,
+    @StringRes val badgeRes: Int?,
 ) {
-    MONTHLY("monthly", "Monthly", "$2.99", "per month", null),
-    YEARLY("yearly", "Yearly", "$19.99", "per year", "Save 44%"),
-    LIFETIME("lifetime", "Lifetime", "$39.99", "one-time", "Best Value"),
+    MONTHLY("monthly", R.string.sub_plan_monthly, "$2.99", R.string.sub_plan_per_month, null),
+    YEARLY("yearly", R.string.sub_plan_yearly, "$19.99", R.string.sub_plan_per_year, R.string.sub_plan_save_44),
+    LIFETIME(
+        "lifetime",
+        R.string.sub_plan_lifetime,
+        "$39.99",
+        R.string.sub_plan_one_time,
+        R.string.sub_plan_best_value,
+    ),
 }
 
 private data class FeatureRow(
-    val name: String,
-    val freeText: String,
-    val proText: String,
+    @StringRes val nameRes: Int,
+    @StringRes val freeRes: Int?,
+    @StringRes val proRes: Int,
 )
 
 private val comparisonRows =
     listOf(
-        FeatureRow("Coupled EV Light Meter & Dial", "Included", "Included"),
-        FeatureRow("20+ Classic Film Stock Profiles", "Included", "Included"),
-        FeatureRow("Unlimited 35mm & 120 Roll Logbook", "Included", "Included"),
-        FeatureRow("Glance Widget & Quick Tile", "Included", "Included"),
-        FeatureRow("Schwarzschild Reciprocity Timer", "—", "Full Curves + Bulb"),
-        FeatureRow("Hyperfocal DoF & Sunny-16 Lab", "—", "35mm to 4x5"),
-        FeatureRow("Multi-Body Gear Locker & Lab Notes", "—", "Unlimited"),
-        FeatureRow("Contact Sheet PDF & EXIF CSV", "—", "Unlimited"),
-        FeatureRow("AI Darkroom & Exposure Advisor", "—", "Included"),
+        FeatureRow(R.string.sub_row_meter, R.string.sub_included, R.string.sub_included),
+        FeatureRow(R.string.sub_row_stocks, R.string.sub_included, R.string.sub_included),
+        FeatureRow(R.string.sub_row_logbook, R.string.sub_included, R.string.sub_included),
+        FeatureRow(R.string.sub_row_widget, R.string.sub_included, R.string.sub_included),
+        FeatureRow(R.string.sub_row_reciprocity, null, R.string.sub_row_reciprocity_pro),
+        FeatureRow(R.string.sub_row_dof, null, R.string.sub_row_dof_pro),
+        FeatureRow(R.string.sub_row_gear, null, R.string.sub_row_unlimited),
+        FeatureRow(R.string.sub_row_export, null, R.string.sub_row_unlimited),
+        FeatureRow(R.string.sub_row_advisor, null, R.string.sub_included),
     )
 
 @Composable
@@ -124,24 +133,23 @@ fun SubscriptionScreen(
                 onActivatePro()
                 onShowMessage(
                     if (isBillingLive) {
-                        "SilverGrain Pro (${selectedPlan.title}) unlocked."
+                        val planTitle = context.getString(selectedPlan.titleRes)
+                        context.getString(R.string.sub_msg_unlocked_live_format, planTitle)
                     } else {
-                        "SilverGrain Pro access enabled — enjoy every darkroom & optics tool."
+                        context.getString(R.string.sub_msg_unlocked_preview)
                     },
                 )
             },
             onSwitchToFree = {
                 onSwitchToFree()
-                onShowMessage("Switched to SilverGrain Free plan.")
+                onShowMessage(context.getString(R.string.sub_msg_switched_free))
             },
             onRestorePurchases = {
                 onRestorePurchases()
                 onShowMessage(
-                    if (isBillingLive) {
-                        "Checked Google Play for previous SilverGrain Pro purchases."
-                    } else {
-                        "Refreshed your current SilverGrain plan status."
-                    },
+                    context.getString(
+                        if (isBillingLive) R.string.sub_msg_restored_live else R.string.sub_msg_restored_preview,
+                    ),
                 )
             },
             onManageSubscription = { openPlaySubscriptions(context, onShowMessage) },
@@ -169,7 +177,7 @@ private fun openPlaySubscriptions(
             true
         }.getOrDefault(false)
     if (!opened) {
-        onShowMessage("Manage subscriptions in the Google Play Store app under Payments & subscriptions.")
+        onShowMessage(context.getString(R.string.sub_msg_manage_fallback))
     }
 }
 
@@ -183,11 +191,14 @@ private fun SubscriptionTopBar(onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.testTag("btn_subscription_back"),
         ) {
-            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Settings")
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.action_back_to_settings),
+            )
         }
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = "SilverGrain Plans",
+            text = stringResource(R.string.sub_title),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -218,7 +229,10 @@ private fun PlanStatusHeroCard(tier: AppTier) {
             ProDialBadgeCanvas(isPro = isPro, modifier = Modifier.size(60.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = if (isPro) "SilverGrain Pro Active" else "SilverGrain Free",
+                    text =
+                        stringResource(
+                            if (isPro) R.string.sub_hero_pro_title else R.string.sub_hero_free_title,
+                        ),
                     style = MaterialTheme.typography.titleLarge,
                     color =
                         if (isPro) {
@@ -231,11 +245,9 @@ private fun PlanStatusHeroCard(tier: AppTier) {
                 )
                 Text(
                     text =
-                        if (isPro) {
-                            "Reciprocity bulb timer, hyperfocal DoF, PDF contact sheets, and AI Advisor unlocked."
-                        } else {
-                            "Core EV light meter and unlimited roll logbook are free forever with zero ads."
-                        },
+                        stringResource(
+                            if (isPro) R.string.sub_hero_pro_desc else R.string.sub_hero_free_desc,
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                     color =
                         if (isPro) {
@@ -294,20 +306,20 @@ private fun FeatureComparisonCard() {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Free vs Pro",
+                    text = stringResource(R.string.sub_compare_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1.6f),
                     maxLines = 1,
                 )
                 Text(
-                    text = "Free",
+                    text = stringResource(R.string.sub_compare_free),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(0.7f),
                     maxLines = 1,
                 )
                 Text(
-                    text = "Pro",
+                    text = stringResource(R.string.sub_compare_pro),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.weight(1f),
@@ -321,14 +333,14 @@ private fun FeatureComparisonCard() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = row.name,
+                        text = stringResource(row.nameRes),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1.6f).padding(end = 6.dp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = row.freeText,
+                        text = row.freeRes?.let { stringResource(it) } ?: "—",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(0.7f),
@@ -336,7 +348,7 @@ private fun FeatureComparisonCard() {
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = row.proText,
+                        text = stringResource(row.proRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold,
@@ -356,7 +368,7 @@ private fun PlanOptionsSection(
     onSelectPlan: (SilverGrainPlanOption) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Choose Your Darkroom Plan", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.sub_choose_plan), style = MaterialTheme.typography.titleMedium)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -392,10 +404,10 @@ private fun PlanOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = plan.badge ?: "Flexible",
+                            text = stringResource(plan.badgeRes ?: R.string.sub_plan_flexible),
                             style = MaterialTheme.typography.labelSmall,
                             color =
-                                if (plan.badge != null) {
+                                if (plan.badgeRes != null) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -404,7 +416,7 @@ private fun PlanOptionsSection(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = plan.title,
+                            text = stringResource(plan.titleRes),
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -416,7 +428,7 @@ private fun PlanOptionsSection(
                             maxLines = 1,
                         )
                         Text(
-                            text = plan.cadence,
+                            text = stringResource(plan.cadenceRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -450,9 +462,9 @@ private fun PlanActionButtons(
                 Text(
                     text =
                         if (isBillingLive) {
-                            "Upgrade to Pro • ${selectedPlan.price}"
+                            stringResource(R.string.sub_btn_upgrade_format, selectedPlan.price)
                         } else {
-                            "Explore Pro Features Free"
+                            stringResource(R.string.sub_btn_explore_free)
                         },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -465,7 +477,7 @@ private fun PlanActionButtons(
             ) {
                 Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Pro Unlocked • Switch to Free Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_btn_switch_free), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(
@@ -478,7 +490,7 @@ private fun PlanActionButtons(
             ) {
                 Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = onManageSubscription,
@@ -486,7 +498,7 @@ private fun PlanActionButtons(
             ) {
                 Icon(imageVector = Icons.Default.LockOpen, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Manage", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_btn_manage), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -502,10 +514,10 @@ private fun LegalLinksRow(
         horizontalArrangement = Arrangement.Center,
     ) {
         TextButton(onClick = onOpenPrivacyPolicy) {
-            Text("Privacy Policy", maxLines = 1)
+            Text(stringResource(R.string.legal_privacy_short), maxLines = 1)
         }
         TextButton(onClick = onOpenTermsOfService) {
-            Text("Terms of Service", maxLines = 1)
+            Text(stringResource(R.string.legal_terms_full), maxLines = 1)
         }
     }
 }

@@ -1,0 +1,14 @@
+SilverGrain, film fotoğrafçıları için tasarlanmış hassas bir çevrimdışı analog pozometre, Schwarzschild resiprosite hesaplayıcısı ve 35mm / 120 orta format rulo günlüğüdür. Leica esintili dokunsal kadran estetiği ve karanlık oda renk paletiyle SilverGrain, reklam, izleyici veya zorunlu giriş olmadan %100 çevrimdışı çalışır.
+
+TEMEL ÖZELLİKLER:
+- Kalibre Edilebilir Çevrimdışı EV Pozometre: Telefonunuzun ortam ışık sensörünü veya manuel EV ayarını Diyafram, Enstantane ve ISO kadranıyla birlikte kullanın.
+- Film Rulo Günlüğü: Kamera gövdenizi, lenslerinizi, film stoklarını (HP5+, Tri-X, Portra 400, Gold 200, Ektar ve fazlası) ve kare notlarınızı internet olmadan kaydedin.
+- Resiprosite Hesaplayıcı ve Bulb Sayacı: Ilford, Kodak ve Fujifilm stokları için hassas Schwarzschild uzun pozlama eğrileri ve canlı geri sayım sayacı.
+- Alan Derinliği ve Hiperfokal Hesaplayıcı: 35mm, 6x6, 6x7 ve 4x5 formatlarında netleme mesafelerini hızla hesaplayın.
+- Sunny-16 Rehberi ve YZ Danışmanı: Dahili saha kılavuzları ve isteğe bağlı Gemini destekli pozlama danışmanı.
+- Yerel Android Özellikleri: Anlık ölçüm için Hızlı Ayarlar Karesi, takılı ruloyu gösteren Glance Ana Ekran Widget'ı ve Uygulama Kısayolları.
+- Dışa Aktarma: Tüm rulo verilerinizi temiz EXIF CSV veya PDF kontak baskı sayfalarına aktarın.
+- Ücretsiz ve Pro Planlar: Reklamsız cömert çevrimdışı ücretsiz katman. Play sürümlerinde isteğe bağlı Firebase bulut yedeklemesi sunulur.
+
+GİZLİLİK VE AÇIK KAYNAK:
+SilverGrain, Apache 2.0 lisansı altında %100 açık kaynaklıdır. FOSS sürümleri sıfır telemetri ve izleyici içerir.

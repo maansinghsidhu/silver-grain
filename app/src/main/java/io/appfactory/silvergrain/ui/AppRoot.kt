@@ -2,6 +2,7 @@ package io.appfactory.silvergrain.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +50,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.appfactory.silvergrain.AppContainer
 import io.appfactory.silvergrain.MainActivity
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.ThemeMode
 import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
@@ -81,14 +84,14 @@ import java.io.File
 
 private enum class SilverGrainDest(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val testTag: String,
 ) {
-    METER(MainActivity.ROUTE_METER, "Meter", Icons.Default.Camera, "tab_meter"),
-    LOGBOOK(MainActivity.ROUTE_LOGBOOK, "Logbook", Icons.Default.Book, "tab_logbook"),
-    DARKROOM(MainActivity.ROUTE_DARKROOM, "Darkroom", Icons.Default.Timer, "tab_darkroom"),
-    SETTINGS(MainActivity.ROUTE_SETTINGS, "Settings", Icons.Default.Settings, "tab_settings"),
+    METER(MainActivity.ROUTE_METER, R.string.nav_meter, Icons.Default.Camera, "tab_meter"),
+    LOGBOOK(MainActivity.ROUTE_LOGBOOK, R.string.nav_logbook, Icons.Default.Book, "tab_logbook"),
+    DARKROOM(MainActivity.ROUTE_DARKROOM, R.string.nav_darkroom, Icons.Default.Timer, "tab_darkroom"),
+    SETTINGS(MainActivity.ROUTE_SETTINGS, R.string.nav_settings, Icons.Default.Settings, "tab_settings"),
 }
 
 @Composable
@@ -291,8 +294,8 @@ private fun SilverGrainBottomBar(navController: NavHostController) {
                         restoreState = true
                     }
                 },
-                icon = { Icon(imageVector = dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                icon = { Icon(imageVector = dest.icon, contentDescription = stringResource(dest.labelRes)) },
+                label = { Text(stringResource(dest.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag(dest.testTag),
             )
         }
@@ -514,8 +517,11 @@ private fun SettingsRoute(
             scope.launch {
                 val res = container.cloudSyncRepository.syncNow(uid)
                 res
-                    .onSuccess { state -> onShowMessage(state.message ?: "Cloud sync complete.") }
-                    .onFailure { err -> onShowMessage(err.message ?: "Unable to sync right now.") }
+                    .onSuccess { state ->
+                        onShowMessage(state.message ?: context.getString(R.string.settings_cloud_sync_complete))
+                    }.onFailure { err ->
+                        onShowMessage(err.message ?: context.getString(R.string.settings_cloud_sync_error))
+                    }
             }
         },
         onRequestLogout = { showLogoutDialog = true },
@@ -534,13 +540,13 @@ private fun SettingsRoute(
                         container.exporter.exportLocalBackupJson(json)
                     }
                 shareExportedFile(context, file)
-                onShowMessage("Exported local backup (${file.name})")
+                onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
             }
         },
         onClearExportCache = {
             scope.launch {
                 val deleted = withContext(Dispatchers.IO) { container.exporter.clearExportCache() }
-                onShowMessage("Cleared $deleted cached export file(s).")
+                onShowMessage(context.getString(R.string.settings_cleared_cache_format, deleted))
             }
         },
         onOpenLegalDoc = onOpenLegalDoc,
@@ -558,6 +564,7 @@ private fun AccountDeletionDialogsHost(
     onStepChange: (Int) -> Unit,
     onShowMessage: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     var isDeleting by remember { mutableStateOf(false) }
     var reauthProviderName by rememberSaveable { mutableStateOf<String?>(null) }
     var reauthEmail by rememberSaveable { mutableStateOf("") }
@@ -576,7 +583,7 @@ private fun AccountDeletionDialogsHost(
                 DeleteAccountResult.Success -> {
                     container.cloudSyncRepository.resetLocalSyncMetadata()
                     reauthProviderName = null
-                    onShowMessage("Cloud account deleted. Local film rolls remain safe.")
+                    onShowMessage(context.getString(R.string.settings_account_deleted_message))
                 }
 
                 is DeleteAccountResult.RequiresRecentLogin -> {
@@ -597,7 +604,7 @@ private fun AccountDeletionDialogsHost(
                 scope.launch {
                     container.accountAuthRepository.signOut()
                     container.cloudSyncRepository.resetLocalSyncMetadata()
-                    onShowMessage("Logged out. Your local film rolls remain safe.")
+                    onShowMessage(context.getString(R.string.settings_logged_out_message))
                 }
             },
             onDismiss = onDismissLogout,
@@ -661,7 +668,10 @@ private fun ReauthHostDialog(
                     onRetryDeletion()
                 } else {
                     onSetBusy(false)
-                    onSetError(res.exceptionOrNull()?.message ?: "Google verification failed.")
+                    onSetError(
+                        res.exceptionOrNull()?.message
+                            ?: context.getString(R.string.settings_reauth_google_failed),
+                    )
                 }
             }
         },
@@ -674,7 +684,9 @@ private fun ReauthHostDialog(
                     onRetryDeletion()
                 } else {
                     onSetBusy(false)
-                    onSetError(res.exceptionOrNull()?.message ?: "Password verification failed.")
+                    onSetError(
+                        res.exceptionOrNull()?.message ?: context.getString(R.string.settings_reauth_password_failed),
+                    )
                 }
             }
         },
@@ -700,7 +712,7 @@ private fun shareExportedFile(
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-        val chooser = Intent.createChooser(intent, "Share ${file.name}")
+        val chooser = Intent.createChooser(intent, context.getString(R.string.share_file_chooser_format, file.name))
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     }

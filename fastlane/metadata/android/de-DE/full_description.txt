@@ -1,0 +1,14 @@
+SilverGrain ist ein präziser Offline-Belichtungsmesser für die analoge Filmfotografie, Schwarzschild-Rechner und ein Filmtagebuch für 35mm- und 120-Mittelformatfilme. Im taktilen Leica-Instrumentendesign mit Dunkelkammer-Safelight-Farben arbeitet SilverGrain zu 100 % offline — ohne Werbung, Tracker oder Registrierungszwang.
+
+HAUPTFUNKTIONEN:
+- Kalibrierter Offline-EV-Belichtungsmesser: Nutze den Umgebungslichtsensor oder den manuellen EV-Regler mit gekoppeltem Einstellrad für Blende, Verschlusszeit und ISO.
+- Filmtagebuch: Verwalte Kameragehäuse, Objektive, Filmtypen (HP5+, Tri-X, Portra 400, Gold 200, Ektar u. v. m.) und Bildnotizen ganz ohne Internet oder Konto.
+- Schwarzschild-Rechner: Präzise Korrekturkurven für Langzeitbelichtungen auf Ilford-, Kodak- und Fujifilm-Emulsionen samt Live-Bulb-Countdown.
+- Schärfentiefe- & Hyperfokalrechner: Berechne Fokusdistanzen und Schärfentiefe für 35mm, 6x6, 6x7 und 4x5.
+- Sunny-16-Referenz & KI-Berater: Integrierte Analog-Leitfäden und optionaler Gemini-Belichtungsberater.
+- Native Android-Features: Schnelleinstellungs-Kachel für Sofortmessung, Glance-Widget für den eingelegten Film und App-Shortcuts.
+- Export & Teilen: Exportiere dein Filmbuch als sauberes EXIF-CSV oder formatierten PDF-Kontaktbogen.
+- Free- & Pro-Tarife: Großzügige kostenlose Offline-Basis ohne Werbung. In Play-Builds ist optionales Cloud-Backup über Firebase Auth + isoliertes Firestore verfügbar.
+
+DATENSCHUTZ & OPEN SOURCE:
+SilverGrain ist zu 100 % Open Source unter der Apache-2.0-Lizenz. FOSS-Builds enthalten keine Telemetrie, Tracker oder Drittanbieter-SDKs.

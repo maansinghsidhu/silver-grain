@@ -1,5 +1,8 @@
 package io.appfactory.silvergrain.ui.screens.settings
 
+import androidx.annotation.StringRes
+import io.appfactory.silvergrain.R
+
 enum class LegalDocType(
     val title: String,
     val body: String,
@@ -36,4 +39,23 @@ enum class LegalDocType(
                 "• AndroidX Room, DataStore & Glance (Apache 2.0)\n" +
                 "• Syne, Instrument Sans & JetBrains Mono fonts (SIL Open Font License 1.1)",
     ),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                PRIVACY -> R.string.legal_privacy_title
+                TERMS -> R.string.legal_terms_title
+                LICENSES -> R.string.legal_licenses_title
+            }
+
+    @get:StringRes
+    val bodyRes: Int
+        get() =
+            when (this) {
+                PRIVACY -> R.string.legal_privacy_body
+                TERMS -> R.string.legal_terms_body
+                LICENSES -> R.string.legal_licenses_body
+            }
 }

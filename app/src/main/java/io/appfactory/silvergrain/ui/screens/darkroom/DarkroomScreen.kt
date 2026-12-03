@@ -44,10 +44,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
 import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.FilmFormat
@@ -98,7 +100,7 @@ fun DarkroomScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Darkroom & Pro Optics",
+            text = stringResource(R.string.darkroom_title),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -112,7 +114,7 @@ fun DarkroomScreen(
                 FilterChip(
                     selected = uiState.selectedTab == tab,
                     onClick = { onSelectTab(tab) },
-                    label = { Text(tab.label, maxLines = 1) },
+                    label = { Text(stringResource(tab.labelRes), maxLines = 1) },
                     modifier = Modifier.testTag("darkroom_tab_${tab.name}"),
                 )
             }
@@ -164,14 +166,12 @@ private fun ProLockedBanner(onEnableProPreview: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "SilverGrain Pro Suite",
+                text = stringResource(R.string.darkroom_pro_suite_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Text(
-                text =
-                    "Unlock Schwarzschild reciprocity countdown timer, hyperfocal Depth-of-Field calculator, " +
-                        "Sunny-16 reference, and AI Darkroom & Exposure Advisor.",
+                text = stringResource(R.string.darkroom_pro_suite_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -179,7 +179,11 @@ private fun ProLockedBanner(onEnableProPreview: () -> Unit) {
                 onClick = onEnableProPreview,
                 modifier = Modifier.fillMaxWidth().testTag("btn_unlock_pro_preview"),
             ) {
-                Text("Explore SilverGrain Pro Plans", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.darkroom_pro_suite_btn),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -225,9 +229,12 @@ private fun ReciprocitySection(
 
             Text(
                 text =
-                    "Metered ${ExposureFormatters.formatDuration(rec.meteredSeconds)} -> " +
-                        "Corrected ${ExposureFormatters.formatDuration(rec.correctedSeconds)} " +
-                        String.format(Locale.US, "(+%.1f EV)", rec.addedStops),
+                    stringResource(
+                        R.string.darkroom_reciprocity_readout_format,
+                        ExposureFormatters.formatDuration(rec.meteredSeconds),
+                        ExposureFormatters.formatDuration(rec.correctedSeconds),
+                        rec.addedStops,
+                    ),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 2,
@@ -244,31 +251,51 @@ private fun ReciprocitySection(
                 valueRange = 1f..240f,
                 modifier = Modifier.fillMaxWidth().testTag("slider_reciprocity_seconds"),
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = onToggleTimer,
-                    modifier = Modifier.weight(1.3f).testTag("btn_timer_start"),
-                ) {
-                    Icon(
-                        imageVector = if (uiState.timerRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = null,
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (uiState.timerRunning) "Pause" else "Start Bulb",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                OutlinedButton(
-                    onClick = onResetTimer,
-                    modifier = Modifier.weight(1f).testTag("btn_timer_reset"),
-                ) {
-                    Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Reset", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            ReciprocityControlsRow(
+                timerRunning = uiState.timerRunning,
+                onToggleTimer = onToggleTimer,
+                onResetTimer = onResetTimer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReciprocityControlsRow(
+    timerRunning: Boolean,
+    onToggleTimer: () -> Unit,
+    onResetTimer: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Button(
+            onClick = onToggleTimer,
+            modifier = Modifier.weight(1.3f).testTag("btn_timer_start"),
+        ) {
+            Icon(
+                imageVector = if (timerRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = null,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text =
+                    stringResource(
+                        if (timerRunning) {
+                            R.string.darkroom_timer_pause
+                        } else {
+                            R.string.darkroom_timer_start
+                        },
+                    ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        OutlinedButton(
+            onClick = onResetTimer,
+            modifier = Modifier.weight(1f).testTag("btn_timer_reset"),
+        ) {
+            Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(stringResource(R.string.action_reset), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -311,7 +338,10 @@ private fun ReciprocityTimerRing(
                 modifier = Modifier.testTag("timer_readout"),
             )
             Text(
-                text = if (timerCompleted) "SHUTTER CLOSE" else "BULB TIMER",
+                text =
+                    stringResource(
+                        if (timerCompleted) R.string.darkroom_timer_shutter_close else R.string.darkroom_timer_bulb,
+                    ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -355,7 +385,7 @@ private fun DofCalculatorCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Hyperfocal & Depth of Field", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.darkroom_dof_title), style = MaterialTheme.typography.titleLarge)
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -364,25 +394,30 @@ private fun DofCalculatorCard(
                     FilterChip(
                         selected = uiState.dofFormat == fmt,
                         onClick = { onFormatChange(fmt) },
-                        label = { Text(fmt.label, maxLines = 1) },
+                        label = { Text(stringResource(fmt.labelRes), maxLines = 1) },
                     )
                 }
             }
+            val farLabel =
+                if (dof.isInfinityFar) {
+                    stringResource(R.string.darkroom_dof_infinity)
+                } else {
+                    String.format(Locale.US, "%.2fm", dof.farLimitMeters)
+                }
             Text(
                 text =
-                    String.format(
-                        Locale.US,
-                        "Hyperfocal: %.2fm • Near: %.2fm • Far: %s",
+                    stringResource(
+                        R.string.darkroom_dof_readout_format,
                         dof.hyperfocalMeters,
                         dof.nearLimitMeters,
-                        if (dof.isInfinityFar) "Infinity" else String.format(Locale.US, "%.2fm", dof.farLimitMeters),
+                        farLabel,
                     ),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.testTag("dof_readout"),
             )
             Text(
-                text = "Focal Length: ${uiState.dofFocalLengthMm.roundToInt()}mm",
+                text = stringResource(R.string.darkroom_dof_focal_format, uiState.dofFocalLengthMm.roundToInt()),
                 style = MaterialTheme.typography.labelLarge,
             )
             Slider(
@@ -391,7 +426,7 @@ private fun DofCalculatorCard(
                 valueRange = 24f..200f,
             )
             Text(
-                text = "Focus Distance: ${String.format(Locale.US, "%.1fm", uiState.dofFocusMeters)}",
+                text = stringResource(R.string.darkroom_dof_focus_format, uiState.dofFocusMeters),
                 style = MaterialTheme.typography.labelLarge,
             )
             Slider(
@@ -423,7 +458,7 @@ private fun Sunny16ReferenceCard(onApplySunny16Ev: (Double) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Sunny-16 Visual Reference", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.darkroom_sunny16_title), style = MaterialTheme.typography.titleLarge)
             OpticalExposureEngine.sunny16Conditions.forEach { cond ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -432,13 +467,13 @@ private fun Sunny16ReferenceCard(onApplySunny16Ev: (Double) -> Unit) {
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
-                            text = "${cond.title} (${cond.apertureHint})",
+                            text = "${stringResource(cond.titleRes)} (${stringResource(cond.apertureHintRes)})",
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = cond.description,
+                            text = stringResource(cond.descriptionRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -446,7 +481,10 @@ private fun Sunny16ReferenceCard(onApplySunny16Ev: (Double) -> Unit) {
                         )
                     }
                     FilledTonalButton(onClick = { onApplySunny16Ev(cond.ev100) }) {
-                        Text("EV ${cond.ev100.roundToInt()}", maxLines = 1)
+                        Text(
+                            stringResource(R.string.darkroom_sunny16_ev_btn_format, cond.ev100.roundToInt()),
+                            maxLines = 1,
+                        )
                     }
                 }
             }
@@ -468,21 +506,30 @@ private fun AiAdvisorSection(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("AI Darkroom & Exposure Advisor", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.darkroom_advisor_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Engine: ${uiState.advisorEngineLabel} • Scene ${ExposureFormatters.formatEv(currentEv100)}",
+                text =
+                    stringResource(
+                        R.string.darkroom_advisor_engine_format,
+                        uiState.advisorEngineLabel,
+                        ExposureFormatters.formatEv(currentEv100),
+                    ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             FilledTonalButton(onClick = onPickStock, modifier = Modifier.fillMaxWidth()) {
-                Text("Film Stock: ${uiState.selectedStock.fullName}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.darkroom_advisor_stock_format, uiState.selectedStock.fullName),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             OutlinedTextField(
                 value = uiState.advisorSceneNotes,
                 onValueChange = onNotesChange,
-                label = { Text("Scene lighting or mood (optional)") },
+                label = { Text(stringResource(R.string.darkroom_advisor_notes_label)) },
                 maxLines = 2,
                 modifier = Modifier.fillMaxWidth().testTag("ai_scene_notes"),
             )
@@ -497,7 +544,11 @@ private fun AiAdvisorSection(
                     Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Analyze Exposure & Darkroom Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.darkroom_advisor_analyze_btn),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -520,10 +571,10 @@ private fun AdvisorResultCard(advice: AdvisorRecommendation) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
-            AdvisorLine("Push / Pull", advice.pushPullAdvice)
-            AdvisorLine("Metering Strategy", advice.meteringStrategy)
-            AdvisorLine("Filter Compensation", advice.filterGuidance)
-            AdvisorLine("Darkroom Recipe", advice.darkroomRecipe)
+            AdvisorLine(stringResource(R.string.darkroom_advisor_label_push_pull), advice.pushPullAdvice)
+            AdvisorLine(stringResource(R.string.darkroom_advisor_label_metering), advice.meteringStrategy)
+            AdvisorLine(stringResource(R.string.darkroom_advisor_label_filter), advice.filterGuidance)
+            AdvisorLine(stringResource(R.string.darkroom_advisor_label_recipe), advice.darkroomRecipe)
         }
     }
 }

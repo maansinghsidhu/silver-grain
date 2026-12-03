@@ -1,0 +1,14 @@
+SilverGrain adalah pengukur cahaya (light meter) fotografi film analog luring yang presisi, kalkulator kegagalan resiprositas Schwarzschild, serta buku catatan rol film 35mm dan medium format 120. Dirancang dengan estetika instrumen taktil ala Leica dan palet kamar gelap, SilverGrain bekerja 100% luring tanpa iklan, pelacak, maupun login wajib.
+
+FITUR UTAMA:
+- Light Meter EV Luring Terkalibrasi: Gunakan sensor cahaya sekitar ponsel atau mode EV manual dengan dial mekanis Bukaan, Rana, dan ISO yang saling terhubung.
+- Buku Catatan Rol Film: Catat bodi kamera, lensa, stok film (HP5+, Tri-X, Portra 400, Gold 200, Ektar, dll.), serta catatan tiap frame tanpa internet.
+- Kalkulator Resiprositas & Timer Bulb: Kurva kompensasi Schwarzschild akurat untuk eksposur panjang pada film Ilford, Kodak, dan Fujifilm beserta timer hitung mundur.
+- Kalkulator DoF & Hyperfocal: Hitung jarak fokus dan ruang tajam untuk format 35mm, 6x6, 6x7, dan 4x5.
+- Panduan Sunny-16 & Penasihat AI: Referensi lapangan bawaan dan penasihat eksposur opsional bertenaga Gemini.
+- Fitur Native Android: Ubin Pengaturan Cepat untuk pengukuran instan, Widget Glance layar utama yang menampilkan rol terpasang, dan Pintasan Aplikasi.
+- Ekspor & Berbagi: Ekspor catatan rol Anda menjadi file EXIF CSV rapi atau contact sheet PDF.
+- Paket Gratis & Pro: Nikmati fitur dasar luring gratis tanpa iklan. Di build Play, tersedia sinkronisasi cloud opsional melalui Firebase Auth dan Firestore terisolasi.
+
+PRIVASI & SUMBER TERBUKA:
+SilverGrain 100% sumber terbuka di bawah lisensi Apache 2.0. Build FOSS bebas telemetri, pelacak, maupun SDK pihak ketiga.

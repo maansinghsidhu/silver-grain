@@ -43,13 +43,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.ExposureFormatters
 import io.appfactory.silvergrain.domain.ExposureSolution
 import io.appfactory.silvergrain.domain.MeterLockMode
@@ -139,9 +143,18 @@ private fun DialCanvasBox(
     onStepDial: (Int) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    val layoutDirection = LocalLayoutDirection.current
+    val rtlDragSign = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
     val latestOnStep by rememberUpdatedState(onStepDial)
     val latestHaptics by rememberUpdatedState(hapticsEnabled)
     var dragAccum by remember { mutableFloatStateOf(0f) }
+    val dialDescription =
+        stringResource(
+            R.string.dial_content_description,
+            apertureLabel,
+            shutterLabel,
+            ExposureFormatters.formatEv(solution.ev100),
+        )
     val colors = MaterialTheme.colorScheme
     val dialColors =
         DialColors(
@@ -159,15 +172,13 @@ private fun DialCanvasBox(
                 .size(236.dp)
                 .testTag("exposure_dial")
                 .semantics {
-                    contentDescription =
-                        "Mechanical exposure dial: $apertureLabel at $shutterLabel, " +
-                        ExposureFormatters.formatEv(solution.ev100)
-                }.pointerInput(Unit) {
+                    contentDescription = dialDescription
+                }.pointerInput(rtlDragSign) {
                     detectHorizontalDragGestures(
                         onDragEnd = { dragAccum = 0f },
                         onDragCancel = { dragAccum = 0f },
                         onHorizontalDrag = { _, dragAmount ->
-                            dragAccum += dragAmount
+                            dragAccum += dragAmount * rtlDragSign
                             val threshold = 34f
                             if (dragAccum >= threshold || dragAccum <= -threshold) {
                                 val step = if (dragAccum > 0f) 1 else -1
@@ -189,7 +200,7 @@ private fun DialCanvasBox(
             apertureLabel = apertureLabel,
             shutterLabel = shutterLabel,
             evLabel = ExposureFormatters.formatEv(solution.ev100),
-            isoLabel = "EI ${solution.effectiveIso}",
+            isoLabel = stringResource(R.string.dial_ei_format, solution.effectiveIso),
             isReciprocity = solution.reciprocity.requiresCorrection,
         )
     }
@@ -269,7 +280,7 @@ private fun DialStepperRow(
             onClick = onMinus,
             modifier = Modifier.size(48.dp).testTag("dial_step_minus"),
         ) {
-            Icon(imageVector = Icons.Default.Remove, contentDescription = "Step exposure dial down")
+            Icon(imageVector = Icons.Default.Remove, contentDescription = stringResource(R.string.dial_step_down_cd))
         }
         Column(
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
@@ -278,9 +289,9 @@ private fun DialStepperRow(
             Text(
                 text =
                     if (lockMode == MeterLockMode.APERTURE_PRIORITY) {
-                        "APERTURE RING ($apertureLabel)"
+                        stringResource(R.string.dial_aperture_ring_format, apertureLabel)
                     } else {
-                        "SHUTTER RING ($shutterLabel)"
+                        stringResource(R.string.dial_shutter_ring_format, shutterLabel)
                     },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -288,7 +299,7 @@ private fun DialStepperRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Drag dial or tap detents",
+                text = stringResource(R.string.dial_drag_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -299,7 +310,7 @@ private fun DialStepperRow(
             onClick = onPlus,
             modifier = Modifier.size(48.dp).testTag("dial_step_plus"),
         ) {
-            Icon(imageVector = Icons.Default.Add, contentDescription = "Step exposure dial up")
+            Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.dial_step_up_cd))
         }
     }
 }

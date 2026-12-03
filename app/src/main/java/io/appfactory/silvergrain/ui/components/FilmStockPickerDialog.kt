@@ -28,10 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.FilmStock
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilmType
@@ -63,7 +65,7 @@ fun FilmStockPickerDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Film Stock Catalog (${FilmStockCatalog.stocks.size})",
+                text = stringResource(R.string.stock_picker_title_format, FilmStockCatalog.stocks.size),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -85,7 +87,7 @@ fun FilmStockPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", maxLines = 1)
+                Text(stringResource(R.string.action_close), maxLines = 1)
             }
         },
     )
@@ -106,7 +108,7 @@ private fun FilmStockPickerBody(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = { Text("Search Ilford, Kodak, Fuji...") },
+            label = { Text(stringResource(R.string.stock_picker_search_hint)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("stock_search_input"),
         )
@@ -115,17 +117,35 @@ private fun FilmStockPickerBody(
             FilterChip(
                 selected = filterType == null,
                 onClick = { onFilterTypeChange(null) },
-                label = { Text("All", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        stringResource(R.string.stock_picker_filter_all),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
             FilterChip(
                 selected = filterType == FilmType.BW_NEGATIVE,
                 onClick = { onFilterTypeChange(FilmType.BW_NEGATIVE) },
-                label = { Text("B&W", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        stringResource(R.string.stock_picker_filter_bw),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
             FilterChip(
                 selected = filterType == FilmType.COLOR_NEGATIVE,
                 onClick = { onFilterTypeChange(FilmType.COLOR_NEGATIVE) },
-                label = { Text("C-41", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        stringResource(R.string.stock_picker_filter_c41),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -172,7 +192,7 @@ private fun StockPickerRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stock.characterNotes,
+                text = stringResource(stock.characterNotesRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -181,7 +201,7 @@ private fun StockPickerRow(
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "ISO ${stock.boxIso}",
+                text = stringResource(R.string.stock_picker_iso_format, stock.boxIso),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 1,

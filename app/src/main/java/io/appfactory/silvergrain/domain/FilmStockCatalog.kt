@@ -1,5 +1,7 @@
 package io.appfactory.silvergrain.domain
 
+import androidx.annotation.StringRes
+import io.appfactory.silvergrain.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -11,6 +13,17 @@ enum class FilmType(
     COLOR_NEGATIVE("Color Negative", "C-41"),
     COLOR_SLIDE("Color Slide", "E-6"),
     CINE_NEGATIVE("Cine Negative", "ECN-2 / C-41"),
+    ;
+
+    @get:StringRes
+    val displayLabelRes: Int
+        get() =
+            when (this) {
+                BW_NEGATIVE -> R.string.film_type_bw_negative
+                COLOR_NEGATIVE -> R.string.film_type_color_negative
+                COLOR_SLIDE -> R.string.film_type_color_slide
+                CINE_NEGATIVE -> R.string.film_type_cine_negative
+            }
 }
 
 @Serializable
@@ -26,6 +39,18 @@ enum class FilmFormat(
     FORMAT_120_6X6("120 (6x6)", 12, 0.045, 56.0, 56.0),
     FORMAT_120_6X7("120 (6x7)", 10, 0.050, 56.0, 70.0),
     FORMAT_4X5("4x5 Sheet", 1, 0.100, 102.0, 127.0),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                FORMAT_35MM -> R.string.film_format_35mm
+                FORMAT_120_6X45 -> R.string.film_format_120_6x45
+                FORMAT_120_6X6 -> R.string.film_format_120_6x6
+                FORMAT_120_6X7 -> R.string.film_format_120_6x7
+                FORMAT_4X5 -> R.string.film_format_4x5
+            }
 }
 
 @Serializable
@@ -60,6 +85,9 @@ data class FilmStock(
     val developerTip: String,
 ) {
     val fullName: String get() = "$brand $name"
+
+    @get:StringRes
+    val characterNotesRes: Int get() = FilmStockCatalog.characterNotesRes(id)
 }
 
 object FilmStockCatalog {
@@ -383,6 +411,37 @@ object FilmStockCatalog {
                 developerTip = "Pushes smoothly to EI 1600 in Microphen or HC-110 with added contrast.",
             ),
         )
+
+    private val characterNotesResById: Map<String, Int> =
+        mapOf(
+            "ilford-hp5-plus" to R.string.stock_note_ilford_hp5_plus,
+            "ilford-fp4-plus" to R.string.stock_note_ilford_fp4_plus,
+            "ilford-delta-100" to R.string.stock_note_ilford_delta_100,
+            "ilford-delta-400" to R.string.stock_note_ilford_delta_400,
+            "ilford-delta-3200" to R.string.stock_note_ilford_delta_3200,
+            "ilford-pan-f-50" to R.string.stock_note_ilford_pan_f_50,
+            "ilford-xp2-super" to R.string.stock_note_ilford_xp2_super,
+            "kodak-trix-400" to R.string.stock_note_kodak_trix_400,
+            "kodak-tmax-100" to R.string.stock_note_kodak_tmax_100,
+            "kodak-tmax-400" to R.string.stock_note_kodak_tmax_400,
+            "kodak-portra-160" to R.string.stock_note_kodak_portra_160,
+            "kodak-portra-400" to R.string.stock_note_kodak_portra_400,
+            "kodak-portra-800" to R.string.stock_note_kodak_portra_800,
+            "kodak-gold-200" to R.string.stock_note_kodak_gold_200,
+            "kodak-ultramax-400" to R.string.stock_note_kodak_ultramax_400,
+            "kodak-ektar-100" to R.string.stock_note_kodak_ektar_100,
+            "kodak-ektachrome-e100" to R.string.stock_note_kodak_ektachrome_e100,
+            "fuji-acros-100-ii" to R.string.stock_note_fuji_acros_100_ii,
+            "fuji-provia-100f" to R.string.stock_note_fuji_provia_100f,
+            "fuji-velvia-50" to R.string.stock_note_fuji_velvia_50,
+            "cinestill-800t" to R.string.stock_note_cinestill_800t,
+            "cinestill-400d" to R.string.stock_note_cinestill_400d,
+            "fomapan-100" to R.string.stock_note_fomapan_100,
+            "kentmere-pan-400" to R.string.stock_note_kentmere_pan_400,
+        )
+
+    @StringRes
+    fun characterNotesRes(id: String): Int = characterNotesResById[id] ?: R.string.stock_note_ilford_hp5_plus
 
     fun findById(id: String): FilmStock = stocks.firstOrNull { it.id == id } ?: stocks.first()
 }

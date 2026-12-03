@@ -40,9 +40,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.FrameLogEntity
 import io.appfactory.silvergrain.data.GearBodyEntity
 import io.appfactory.silvergrain.data.RollWithFrameCount
@@ -136,6 +139,7 @@ private fun LogbookListContent(
     onEnableProPreview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -162,7 +166,7 @@ private fun LogbookListContent(
                             currentMeterAperture,
                             currentMeterShutter,
                             currentMeterEv100,
-                            "Logged from Logbook",
+                            context.getString(R.string.logbook_quick_log_note),
                         )
                     },
                     onExportCsv = { onExportRoll(false) },
@@ -177,7 +181,7 @@ private fun LogbookListContent(
 
         item {
             Text(
-                text = "Frame Exposures (${uiState.frames.size})",
+                text = stringResource(R.string.logbook_frames_header_format, uiState.frames.size),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
             )
@@ -221,7 +225,13 @@ private fun RollChipsStrip(
                 onClick = { onSelectRoll(roll.id) },
                 label = {
                     Text(
-                        text = "${roll.title} (${roll.loggedFrames}/${roll.totalFrames})",
+                        text =
+                            stringResource(
+                                R.string.logbook_roll_chip_format,
+                                roll.title,
+                                roll.loggedFrames,
+                                roll.totalFrames,
+                            ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -240,7 +250,7 @@ private fun EmptyFramesCard() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "No frames logged on this roll yet. Meter a scene or tap Log Frame above.",
+            text = stringResource(R.string.logbook_empty_frames),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(16.dp),
@@ -260,13 +270,13 @@ private fun LogbookHeaderRow(
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
-                text = "Film Roll Logbook",
+                text = stringResource(R.string.logbook_title),
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "$rollCount roll(s) tracked offline",
+                text = stringResource(R.string.logbook_rolls_tracked_format, rollCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -278,7 +288,7 @@ private fun LogbookHeaderRow(
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
-            Text("New Roll", maxLines = 1)
+            Text(stringResource(R.string.logbook_btn_new_roll), maxLines = 1)
         }
     }
 }
@@ -315,14 +325,21 @@ private fun ActiveRollHeroCard(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = "Frame ${roll.loggedFrames}/${roll.totalFrames}",
+                    text = stringResource(R.string.logbook_frame_counter_format, roll.loggedFrames, roll.totalFrames),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.testTag("roll_frame_counter"),
                 )
             }
             Text(
-                text = "${stock.fullName} • EI ${roll.ratedIso} • ${roll.cameraName} (${roll.lensName})",
+                text =
+                    stringResource(
+                        R.string.logbook_roll_meta_format,
+                        stock.fullName,
+                        roll.ratedIso,
+                        roll.cameraName,
+                        roll.lensName,
+                    ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -342,7 +359,7 @@ private fun ActiveRollHeroCard(
                 ) {
                     Icon(imageVector = Icons.Default.CameraAlt, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Log Frame", maxLines = 1)
+                    Text(stringResource(R.string.logbook_btn_log_frame), maxLines = 1)
                 }
                 if (tier == AppTier.PRO) {
                     FilledTonalButton(
@@ -351,7 +368,7 @@ private fun ActiveRollHeroCard(
                     ) {
                         Icon(imageVector = Icons.Default.Archive, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Lab", maxLines = 1)
+                        Text(stringResource(R.string.logbook_btn_lab), maxLines = 1)
                     }
                 }
             }
@@ -383,7 +400,7 @@ private fun RollProActionRow(
             ) {
                 Icon(imageVector = Icons.Default.Description, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("EXIF CSV", maxLines = 1)
+                Text(stringResource(R.string.logbook_btn_exif_csv), maxLines = 1)
             }
             OutlinedButton(
                 onClick = onExportPdf,
@@ -391,7 +408,7 @@ private fun RollProActionRow(
             ) {
                 Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Sheet PDF", maxLines = 1)
+                Text(stringResource(R.string.logbook_btn_sheet_pdf), maxLines = 1)
             }
         }
     } else {
@@ -400,7 +417,7 @@ private fun RollProActionRow(
             modifier = Modifier.fillMaxWidth().testTag("btn_pro_preview_banner"),
         ) {
             Text(
-                text = "Upgrade to Pro: Contact Sheet PDF, EXIF CSV & Lab Archive",
+                text = stringResource(R.string.logbook_upgrade_pro_banner),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -420,14 +437,14 @@ private fun EmptyLogbookCard(onNewRoll: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("No Film Roll Loaded", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.logbook_empty_roll_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Load a 35mm or 120 roll to track every shutter speed, aperture, and filter offline.",
+                text = stringResource(R.string.logbook_empty_roll_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onNewRoll) {
-                Text("Load Your First Roll")
+                Text(stringResource(R.string.logbook_empty_roll_btn))
             }
         }
     }
@@ -448,7 +465,7 @@ private fun FrameLogRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "#${frame.frameNumber}",
+                text = stringResource(R.string.logbook_frame_number_format, frame.frameNumber),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -465,7 +482,10 @@ private fun FrameLogRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = frame.notes.ifBlank { "${frame.lensName} • EI ${frame.iso}" },
+                    text =
+                        frame.notes.ifBlank {
+                            stringResource(R.string.logbook_frame_subtitle_fallback, frame.lensName, frame.iso)
+                        },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -475,7 +495,7 @@ private fun FrameLogRow(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete frame #${frame.frameNumber}",
+                    contentDescription = stringResource(R.string.logbook_delete_frame_cd, frame.frameNumber),
                 )
             }
         }
@@ -501,7 +521,7 @@ private fun GearLockerSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Camera Gear Locker (Pro)",
+                    text = stringResource(R.string.logbook_gear_title),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -512,22 +532,26 @@ private fun GearLockerSection(
                         onClick = onAddBody,
                         modifier = Modifier.testTag("btn_add_gear"),
                     ) {
-                        Text("+ Body", maxLines = 1)
+                        Text(stringResource(R.string.logbook_gear_add_body_btn), maxLines = 1)
                     }
                 }
             }
             if (tier != AppTier.PRO) {
                 Text(
-                    text = "Track multiple 35mm, 6x6, and 4x5 camera bodies with default lenses.",
+                    text = stringResource(R.string.logbook_gear_pro_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedButton(onClick = onEnableProPreview) {
-                    Text("Explore SilverGrain Pro", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.logbook_gear_explore_pro),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             } else if (gearBodies.isEmpty()) {
                 Text(
-                    text = "No camera bodies saved yet. Tap + Body to add your first camera.",
+                    text = stringResource(R.string.logbook_gear_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -549,7 +573,10 @@ private fun GearLockerSection(
                             )
                         }
                         IconButton(onClick = { onDeleteBody(body.id) }) {
-                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Remove ${body.name}")
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.logbook_gear_remove_cd, body.name),
+                            )
                         }
                     }
                 }

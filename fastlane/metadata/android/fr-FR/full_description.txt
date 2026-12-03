@@ -1,0 +1,14 @@
+SilverGrain est un posemètre de précision hors ligne pour la photographie argentique, un calculateur d'écart de réciprocité de Schwarzschild et un carnet de pellicules 35mm et moyen format 120. Doté d'une esthétique tactile inspirée de Leica et d'une palette de chambre noire, SilverGrain fonctionne 100 % hors ligne, sans publicité, sans traceur et sans inscription obligatoire.
+
+FONCTIONNALITÉS CLÉS :
+- Posemètre EV étalonné hors ligne : utilisez le capteur de lumière ambiante du téléphone ou le réglage manuel EV avec un cadran mécanique couplé Ouverture, Vitesse et ISO.
+- Carnet de pellicules : suivez votre boîtier, vos objectifs, vos films (HP5+, Tri-X, Portra 400, Gold 200, Ektar, etc.) et vos notes par vue sans Internet ni compte.
+- Calculateur de réciprocité : courbes précises de Schwarzschild pour les poses longues sur Ilford, Kodak et Fujifilm, avec minuteur Pose B en direct.
+- Calculateur d'hyperfocale et de profondeur de champ : calculez instantanément les distances de mise au point en 35mm, 6x6, 6x7 et 4x5.
+- Guide Sunny-16 & Conseiller IA : guides de terrain intégrés et conseiller d'exposition optionnel propulsé par Gemini.
+- Superpouvoirs natifs Android : tuile Paramètres rapides pour une mesure instantanée, widget Glance affichant la pellicule chargée et raccourcis d'application.
+- Export et partage : exportez vos pellicules en CSV EXIF propre ou en planches contact PDF.
+- Formules Gratuit et Pro : profitez d'une version gratuite complète sans publicité. Sur Play, la sauvegarde cloud est facultative via Firebase Auth et Firestore isolé.
+
+VIE PRIVÉE & OPEN SOURCE :
+SilverGrain est 100 % open source sous licence Apache 2.0. Les versions FOSS ne contiennent ni télémétrie, ni traceur, ni SDK tiers.

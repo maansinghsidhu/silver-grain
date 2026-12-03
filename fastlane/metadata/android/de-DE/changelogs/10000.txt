@@ -1,0 +1,7 @@
+Erstveröffentlichung v1.0.0 von SilverGrain:
+- Taktiler Analog-Belichtungsmesser im Leica-Stil mit gekoppeltem Einstellrad
+- 20+ Profile für 35mm- & 120-Filme mit ISO- und Push/Pull-Unterstützung
+- Offline-Filmtagebuch für 35mm/120 und Bildzähler
+- Schwarzschild-Rechner & Live-Bulb-Countdown-Timer
+- Schnelleinstellungs-Kachel, Glance-Widget & App-Shortcuts
+- 100 % offline, werbefrei, Open Source Apache 2.0
