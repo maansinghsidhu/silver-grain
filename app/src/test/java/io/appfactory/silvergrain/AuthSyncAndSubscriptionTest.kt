@@ -72,28 +72,33 @@ class AuthSyncAndSubscriptionTest {
         composeRule.onNodeWithTag("input_auth_name").assertDoesNotExist()
         composeRule.onNodeWithTag("btn_email_auth_submit").assertTextContains("Sign In with Email")
 
+        composeRule.mainClock.autoAdvance = false
         composeRule.onNodeWithTag("input_auth_password").performScrollTo().performTextInput("kodak123")
+        composeRule.mainClock.advanceTimeBy(100)
         composeRule.onNodeWithContentDescription("Show password").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(100)
         composeRule.onNodeWithContentDescription("Hide password").assertExists()
         composeRule.onNodeWithContentDescription("Hide password").performClick()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(100)
         composeRule.onNodeWithContentDescription("Show password").assertExists()
 
         composeRule.onNodeWithTag("input_auth_email").performScrollTo().performTextInput("ansel@silvergrain.app")
+        composeRule.mainClock.advanceTimeBy(100)
         composeRule.onNodeWithTag("btn_forgot_password").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithText("Reset Password").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_send_reset").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            fakeAuth.resetPasswordEmails.size == 1 && messages.isNotEmpty()
+        repeat(10) {
+            composeRule.mainClock.advanceTimeBy(100)
+            if (fakeAuth.resetPasswordEmails.size == 1 && messages.isNotEmpty()) return@repeat
         }
         assertEquals(listOf("ansel@silvergrain.app"), fakeAuth.resetPasswordEmails)
         assertTrue(messages.last().contains("ansel@silvergrain.app"))
 
         composeRule.onNodeWithTag("btn_google_signin").performScrollTo().performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            fakeAuth.signInWithGoogleCalls == 1 && authEvents.isNotEmpty()
+        repeat(10) {
+            composeRule.mainClock.advanceTimeBy(100)
+            if (fakeAuth.signInWithGoogleCalls == 1 && authEvents.isNotEmpty()) return@repeat
         }
         assertTrue(authEvents.single().contains("Google Photographer"))
     }
@@ -187,31 +192,45 @@ class AuthSyncAndSubscriptionTest {
         }
         composeRule.waitForIdle()
 
+        composeRule.mainClock.autoAdvance = false
+        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithTag("btn_delete_account").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithText("Delete Cloud Account?").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_delete_step_one").performClick()
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithText("Confirm Permanent Deletion").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_delete_confirm_final").performClick()
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("input_reauth_password").fetchSemanticsNodes().isNotEmpty()
+        repeat(15) {
+            composeRule.mainClock.advanceTimeBy(100)
+            if (composeRule.onAllNodesWithTag("input_reauth_password").fetchSemanticsNodes().isNotEmpty()) {
+                return@repeat
+            }
         }
+        assertTrue(
+            composeRule.onAllNodesWithTag("input_reauth_password").fetchSemanticsNodes().isNotEmpty(),
+        )
         assertTrue(fakeSync.deletedCloudUids.isEmpty())
         assertEquals(0, fakeAuth.beforeAuthDeleteInvocations)
         assertEquals(0, fakeAuth.signOutCalls)
 
         composeRule.onNodeWithTag("input_reauth_password").performTextInput("darkroom-pw")
+        composeRule.mainClock.advanceTimeBy(100)
         composeRule.onNodeWithTag("btn_reauth_password").performClick()
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            fakeAuth.accountState.value == AccountState.SignedOut &&
+        repeat(20) {
+            composeRule.mainClock.advanceTimeBy(100)
+            if (fakeAuth.accountState.value == AccountState.SignedOut &&
                 composeRule
                     .onAllNodesWithText("Cloud account deleted. Local film rolls remain safe.")
                     .fetchSemanticsNodes()
                     .isNotEmpty()
+            ) {
+                return@repeat
+            }
         }
+        assertEquals(AccountState.SignedOut, fakeAuth.accountState.value)
         assertEquals(listOf("darkroom-pw"), fakeAuth.reauthEmailPasswords)
         assertEquals(listOf("uid-42"), fakeSync.deletedCloudUids)
         assertTrue(fakeSync.resetLocalSyncMetadataCalls >= 1)
@@ -331,6 +350,20 @@ class AuthSyncAndSubscriptionTest {
         assertEquals(1, termsCalls)
         assertEquals(1, backCalls)
         assertTrue(messages.any { it.contains("SilverGrain Pro") })
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp", fontScale = 1.5f)
+    fun appRoot_rendersCleanlyAt150PercentFontScale() {
+        composeRule.setContent {
+            AppRoot()
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("exposure_dial").assertIsDisplayed()
+        composeRule.onNodeWithTag("tab_settings").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Calibration & Settings").assertIsDisplayed()
     }
 
     private fun playAuthCapabilities(): AuthCapabilities =
