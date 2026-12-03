@@ -46,4 +46,6 @@ object PlatformFactory {
         preferencesRepository
         return PlatformCloudSyncRepository()
     }
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

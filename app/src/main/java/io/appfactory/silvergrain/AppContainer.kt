@@ -10,6 +10,7 @@ import io.appfactory.silvergrain.platform.AccountAuthRepository
 import io.appfactory.silvergrain.platform.AiAdvisorRepository
 import io.appfactory.silvergrain.platform.CloudSyncRepository
 import io.appfactory.silvergrain.platform.EntitlementRepository
+import io.appfactory.silvergrain.platform.InAppReviewHelper
 import io.appfactory.silvergrain.platform.LocalPreviewEntitlementRepository
 import io.appfactory.silvergrain.platform.PlatformFactory
 
@@ -37,6 +38,7 @@ class AppContainer(
             ?: PlatformFactory.createCloudSyncRepository(appContext, repository, preferencesRepository)
     }
     val aiAdvisorRepository: AiAdvisorRepository by lazy { PlatformFactory.createAiAdvisorRepository(appContext) }
+    val inAppReviewHelper: InAppReviewHelper by lazy { PlatformFactory.createInAppReviewHelper() }
 
     companion object {
         @Volatile
