@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -494,64 +495,66 @@ private fun SettingsRoute(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
 
-    AccountDeletionDialogsHost(
-        container = container,
-        scope = scope,
-        showLogoutDialog = showLogoutDialog,
-        deleteStep = deleteStep,
-        onDismissLogout = { showLogoutDialog = false },
-        onStepChange = { deleteStep = it },
-        onShowMessage = onShowMessage,
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        SettingsScreen(
+            preferences = preferences,
+            tier = tier,
+            accountState = accountState,
+            authCapabilities = container.accountAuthRepository.capabilities,
+            syncState = syncState,
+            onOpenAuth = onOpenAuth,
+            onOpenSubscription = onOpenSubscription,
+            onSyncNow = {
+                val uid = (accountState as? AccountState.SignedIn)?.uid.orEmpty()
+                scope.launch {
+                    val res = container.cloudSyncRepository.syncNow(uid)
+                    res
+                        .onSuccess { state ->
+                            onShowMessage(state.message ?: context.getString(R.string.settings_cloud_sync_complete))
+                        }.onFailure { err ->
+                            onShowMessage(err.message ?: context.getString(R.string.settings_cloud_sync_error))
+                        }
+                }
+            },
+            onRequestLogout = { showLogoutDialog = true },
+            onRequestDeleteAccount = { deleteStep = 1 },
+            onToggleProPreview = onSetProPreview,
+            onCalibrationCChange = { c -> scope.launch { container.preferencesRepository.setCalibrationC(c) } },
+            onEvOffsetChange = { off -> scope.launch { container.preferencesRepository.setEvOffset(off) } },
+            onThemeModeChange = { m -> scope.launch { container.preferencesRepository.setThemeMode(m) } },
+            onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
+            onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
+            onExportLocalBackup = {
+                scope.launch {
+                    val file =
+                        withContext(Dispatchers.IO) {
+                            val (json, _) = container.repository.exportBoundedBackupSnapshot()
+                            container.exporter.exportLocalBackupJson(json)
+                        }
+                    shareExportedFile(context, file)
+                    onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
+                }
+            },
+            onClearExportCache = {
+                scope.launch {
+                    val deleted = withContext(Dispatchers.IO) { container.exporter.clearExportCache() }
+                    onShowMessage(context.getString(R.string.settings_cleared_cache_format, deleted))
+                }
+            },
+            onOpenLegalDoc = onOpenLegalDoc,
+            onShowMessage = onShowMessage,
+        )
 
-    SettingsScreen(
-        preferences = preferences,
-        tier = tier,
-        accountState = accountState,
-        authCapabilities = container.accountAuthRepository.capabilities,
-        syncState = syncState,
-        onOpenAuth = onOpenAuth,
-        onOpenSubscription = onOpenSubscription,
-        onSyncNow = {
-            val uid = (accountState as? AccountState.SignedIn)?.uid.orEmpty()
-            scope.launch {
-                val res = container.cloudSyncRepository.syncNow(uid)
-                res
-                    .onSuccess { state ->
-                        onShowMessage(state.message ?: context.getString(R.string.settings_cloud_sync_complete))
-                    }.onFailure { err ->
-                        onShowMessage(err.message ?: context.getString(R.string.settings_cloud_sync_error))
-                    }
-            }
-        },
-        onRequestLogout = { showLogoutDialog = true },
-        onRequestDeleteAccount = { deleteStep = 1 },
-        onToggleProPreview = onSetProPreview,
-        onCalibrationCChange = { c -> scope.launch { container.preferencesRepository.setCalibrationC(c) } },
-        onEvOffsetChange = { off -> scope.launch { container.preferencesRepository.setEvOffset(off) } },
-        onThemeModeChange = { m -> scope.launch { container.preferencesRepository.setThemeMode(m) } },
-        onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
-        onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
-        onExportLocalBackup = {
-            scope.launch {
-                val file =
-                    withContext(Dispatchers.IO) {
-                        val (json, _) = container.repository.exportBoundedBackupSnapshot()
-                        container.exporter.exportLocalBackupJson(json)
-                    }
-                shareExportedFile(context, file)
-                onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
-            }
-        },
-        onClearExportCache = {
-            scope.launch {
-                val deleted = withContext(Dispatchers.IO) { container.exporter.clearExportCache() }
-                onShowMessage(context.getString(R.string.settings_cleared_cache_format, deleted))
-            }
-        },
-        onOpenLegalDoc = onOpenLegalDoc,
-        onShowMessage = onShowMessage,
-    )
+        AccountDeletionDialogsHost(
+            container = container,
+            scope = scope,
+            showLogoutDialog = showLogoutDialog,
+            deleteStep = deleteStep,
+            onDismissLogout = { showLogoutDialog = false },
+            onStepChange = { deleteStep = it },
+            onShowMessage = onShowMessage,
+        )
+    }
 }
 
 @Composable

@@ -245,7 +245,7 @@
 
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Continua offline</string>
-    <string name="auth_hero_foss_title">Camera oscura 100% offline</string>
+    <string name="auth_hero_foss_title" formatted="false">Camera oscura 100% offline</string>
     <string name="auth_hero_signup_title">Crea account SilverGrain</string>
     <string name="auth_hero_signin_title">Accedi a SilverGrain</string>
     <string name="auth_hero_play_desc" formatted="false">Sincronizzazione cloud cifrata opzionale per rullini 35mm e 120, scatti, corredo e calibrazione.</string>

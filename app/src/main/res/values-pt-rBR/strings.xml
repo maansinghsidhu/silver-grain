@@ -245,12 +245,12 @@
 
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Continuar offline</string>
-    <string name="auth_hero_foss_title">Câmara escura 100% offline</string>
+    <string name="auth_hero_foss_title" formatted="false">Câmara escura 100% offline</string>
     <string name="auth_hero_signup_title">Criar conta SilverGrain</string>
     <string name="auth_hero_signin_title">Entrar no SilverGrain</string>
     <string name="auth_hero_play_desc" formatted="false">Sincronização criptografada opcional na nuvem para seus filmes 35mm e 120, poses, equipamento e calibração.</string>
-    <string name="auth_hero_foss_desc" formatted="false">Seu fotômetro, timer de reciprocidad e diário vivem 100% no dispositivo, sem contas na nuvem nem rastreadores.</string>
-    <string name="auth_foss_card_title">Modo FOSS 100% offline</string>
+    <string name="auth_hero_foss_desc" formatted="false">Seu fotômetro, timer de reciprocidade e diário vivem 100% no dispositivo, sem contas na nuvem nem rastreadores.</string>
+    <string name="auth_foss_card_title" formatted="false">Modo FOSS 100% offline</string>
     <string name="auth_foss_card_body">Esta versão de código aberto exclui o Google Play Services e SDKs do Firebase. Use Exportar backup local em Ajustes para salvar um arquivo JSON quando desejar.</string>
     <string name="auth_foss_return_btn">Voltar ao app</string>
     <string name="auth_skip_offline_btn">Continuar sem conta (Modo offline)</string>

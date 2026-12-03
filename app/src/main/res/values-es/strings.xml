@@ -245,7 +245,7 @@
 
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Continuar sin conexión</string>
-    <string name="auth_hero_foss_title">Cuarto oscuro 100% local</string>
+    <string name="auth_hero_foss_title" formatted="false">Cuarto oscuro 100% local</string>
     <string name="auth_hero_signup_title">Crear cuenta en SilverGrain</string>
     <string name="auth_hero_signin_title">Iniciar sesión en SilverGrain</string>
     <string name="auth_hero_play_desc" formatted="false">Sincronización cifrada opcional en la nube para tus carretes de 35mm y 120, fotogramas, equipo y calibración.</string>
