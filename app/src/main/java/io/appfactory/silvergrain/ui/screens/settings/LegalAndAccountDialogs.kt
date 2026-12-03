@@ -2,7 +2,11 @@ package io.appfactory.silvergrain.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -11,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AuthProvider
 
@@ -157,11 +163,17 @@ fun ReauthBeforeDeleteDialog(
     onDismiss: () -> Unit,
 ) {
     var password by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = { if (!isBusy) onDismiss() },
-        title = { Text(stringResource(R.string.settings_reauth_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Dialog(onDismissRequest = { if (!isBusy) onDismiss() }) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_reauth_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
                 Text(
                     text =
                         stringResource(
@@ -191,41 +203,59 @@ fun ReauthBeforeDeleteDialog(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                ReauthDialogActions(
+                    provider = provider,
+                    isBusy = isBusy,
+                    password = password,
+                    onReauthGoogle = onReauthGoogle,
+                    onReauthPassword = onReauthPassword,
+                    onDismiss = onDismiss,
+                )
             }
-        },
-        confirmButton = {
-            if (provider == AuthProvider.GOOGLE_FIREBASE) {
-                Button(
-                    onClick = onReauthGoogle,
-                    enabled = !isBusy,
-                    modifier = Modifier.testTag("btn_reauth_google"),
-                ) {
-                    Text(
-                        stringResource(
-                            if (isBusy) R.string.settings_reauth_verifying else R.string.settings_reauth_verify_google,
-                        ),
-                    )
-                }
-            } else {
-                Button(
-                    onClick = { onReauthPassword(password) },
-                    enabled = !isBusy && password.isNotBlank(),
-                    modifier = Modifier.testTag("btn_reauth_password"),
-                ) {
-                    Text(
-                        stringResource(
-                            if (isBusy) R.string.settings_reauth_verifying else R.string.settings_reauth_verify_delete,
-                        ),
-                    )
-                }
+        }
+    }
+}
+
+@Composable
+private fun ReauthDialogActions(
+    provider: AuthProvider,
+    isBusy: Boolean,
+    password: String,
+    onReauthGoogle: () -> Unit,
+    onReauthPassword: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        OutlinedButton(onClick = onDismiss, enabled = !isBusy) {
+            Text(stringResource(R.string.action_cancel))
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        if (provider == AuthProvider.GOOGLE_FIREBASE) {
+            Button(
+                onClick = onReauthGoogle,
+                enabled = !isBusy,
+                modifier = Modifier.testTag("btn_reauth_google"),
+            ) {
+                Text(
+                    stringResource(
+                        if (isBusy) R.string.settings_reauth_verifying else R.string.settings_reauth_verify_google,
+                    ),
+                )
             }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = onDismiss, enabled = !isBusy) {
-                Text(stringResource(R.string.action_cancel))
+        } else {
+            Button(
+                onClick = { onReauthPassword(password) },
+                enabled = !isBusy && password.isNotBlank(),
+                modifier = Modifier.testTag("btn_reauth_password"),
+            ) {
+                Text(
+                    stringResource(
+                        if (isBusy) R.string.settings_reauth_verifying else R.string.settings_reauth_verify_delete,
+                    ),
+                )
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable

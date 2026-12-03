@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,6 +62,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AccountAuthRepository
 import io.appfactory.silvergrain.platform.AuthCapabilities
@@ -643,11 +643,18 @@ private fun PasswordResetDialog(
     onDismiss: () -> Unit,
 ) {
     var resetEmail by rememberSaveable(initialEmail) { mutableStateOf(initialEmail) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.auth_reset_title), maxLines = 1) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.auth_reset_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 1,
+                )
                 Text(
                     text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -661,19 +668,18 @@ private fun PasswordResetDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth().testTag("input_reset_email"),
                 )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(
+                        onClick = { onSendReset(resetEmail) },
+                        enabled = resetEmail.isNotBlank(),
+                        modifier = Modifier.testTag("btn_send_reset"),
+                    ) {
+                        Text(stringResource(R.string.auth_reset_send_btn))
+                    }
+                }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSendReset(resetEmail) },
-                enabled = resetEmail.isNotBlank(),
-                modifier = Modifier.testTag("btn_send_reset"),
-            ) {
-                Text(stringResource(R.string.auth_reset_send_btn))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
+        }
+    }
 }
