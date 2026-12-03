@@ -631,6 +631,7 @@ private fun DeveloperPreviewCard(
     tier: AppTier,
     onToggleProPreview: (Boolean) -> Unit,
 ) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     Surface(

@@ -1,13 +1,20 @@
 # SilverGrain — Offline Analog Film Light Meter & Roll Logbook
 
+![SilverGrain Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 
+[![Website](https://img.shields.io/badge/Website-SilverGrain-1f6feb.svg)](https://maansinghsidhu.github.io/northfield-software-ltd/apps/silver-grain.html)
+[![GitHub Releases](https://img.shields.io/github/v/release/maansinghsidhu/silver-grain?label=GitHub%20Releases)](https://github.com/maansinghsidhu/silver-grain/releases)
 [![F-Droid](https://img.shields.io/badge/F-Droid-blue.svg)](https://f-droid.org)
 [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-orange.svg)](https://apt.izzysoft.de/)
 [![Google Play](https://img.shields.io/badge/Google%20Play-Store-green.svg)](https://play.google.com/store/apps/details?id=io.appfactory.silvergrain)
 [![License](https://img.shields.io/badge/License-Apache%202.0-yellow.svg)](LICENSE)
 
 **SilverGrain** (`io.appfactory.silvergrain`) is a precision-crafted, offline analog film photography light meter, Schwarzschild reciprocity failure calculator, and 35mm / 120 medium-format roll logbook. Designed with a Leica-inspired tactile instrument aesthetic and darkroom safelight color palette, SilverGrain works 100% offline with zero advertisements, trackers, or mandatory login walls.
+
+- **Official App Page**: [SilverGrain on Northfield Software](https://maansinghsidhu.github.io/northfield-software-ltd/apps/silver-grain.html)
+- **FOSS APK Downloads**: [GitHub Releases](https://github.com/maansinghsidhu/silver-grain/releases)
 
 ---
 

@@ -96,4 +96,6 @@ object PlatformFactory {
         repository: SilverGrainRepository,
         preferencesRepository: MeterPreferencesRepository,
     ): CloudSyncRepository = PlatformCloudSyncRepository(context, repository, preferencesRepository)
+
+    fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }
