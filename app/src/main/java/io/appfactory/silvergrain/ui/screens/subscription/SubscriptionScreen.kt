@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.silvergrain.BuildConfig
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.DistributionInfo
@@ -454,24 +455,26 @@ private fun PlanActionButtons(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (tier != AppTier.PRO) {
-            Button(
-                onClick = onActivatePro,
-                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("btn_subscribe_pro"),
-            ) {
-                Icon(imageVector = Icons.Default.Star, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text =
-                        if (isBillingLive) {
-                            stringResource(R.string.sub_btn_upgrade_format, selectedPlan.price)
-                        } else {
-                            stringResource(R.string.sub_btn_explore_free)
-                        },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            if (isBillingLive || BuildConfig.DEBUG) {
+                Button(
+                    onClick = onActivatePro,
+                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("btn_subscribe_pro"),
+                ) {
+                    Icon(imageVector = Icons.Default.Star, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text =
+                            if (isBillingLive) {
+                                stringResource(R.string.sub_btn_upgrade_format, selectedPlan.price)
+                            } else {
+                                stringResource(R.string.sub_btn_explore_free)
+                            },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-        } else {
+        } else if (BuildConfig.DEBUG) {
             OutlinedButton(
                 onClick = onSwitchToFree,
                 modifier = Modifier.fillMaxWidth().testTag("btn_switch_free"),
