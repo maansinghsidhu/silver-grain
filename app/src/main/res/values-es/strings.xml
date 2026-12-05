@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title" formatted="false">Cuarto oscuro 100% local</string>
     <string name="auth_hero_signup_title">Crear cuenta en SilverGrain</string>
     <string name="auth_hero_signin_title">Iniciar sesión en SilverGrain</string>
-    <string name="auth_hero_play_desc" formatted="false">Sincronización cifrada opcional en la nube para tus carretes de 35mm y 120, fotogramas, equipo y calibración.</string>
+    <string name="auth_hero_play_desc" formatted="false">Sincronización opcional en la nube para tus carretes de 35mm y 120, fotogramas, equipo y calibración.</string>
     <string name="auth_hero_foss_desc" formatted="false">Tu fotómetro, temporizador de reciprocidad y registro viven 100% en tu dispositivo, sin cuentas en la nube ni rastreadores.</string>
     <string name="auth_foss_card_title">Modo FOSS puramente offline</string>
     <string name="auth_foss_card_body">Esta compilación de código abierto excluye los servicios de Google Play y los SDK de Firebase. Usa Exportar copia local en Ajustes para guardar un archivo JSON cuando quieras.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">Política de privacidad de SilverGrain</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain está diseñado sin conexión primero. Tus lecturas del fotómetro, carretes, notas y equipo se guardan localmente en tu dispositivo.\n\n• Compilaciones FOSS (F-Droid / GitHub): Cero telemetría, cero analíticas, cero Servicios de Google Play y cero dependencias de cuenta de red.\n\n• Compilaciones de Google Play: El inicio de sesión y la copia en la nube son 100% opcionales. Al iniciar sesión, tu copia cifrada y ajustes se guardan únicamente en la base de datos aislada de SilverGrain bajo tu ID privado.\n\n• Eliminación de cuenta: Puedes eliminar permanentemente tu cuenta y datos en la nube en cualquier momento desde Ajustes -&gt; Cuenta -&gt; Eliminar.</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain está diseñado sin conexión primero. Tus lecturas del fotómetro, carretes, notas y equipo se guardan localmente en tu dispositivo.\n\n• Compilaciones FOSS (F-Droid / GitHub): Cero telemetría, cero analíticas, cero Servicios de Google Play y cero dependencias de cuenta de red.\n\n• Compilaciones de Google Play: El inicio de sesión y la copia en la nube son 100% opcionales. Al iniciar sesión, tu copia y ajustes se transmiten por TLS y se guardan con cifrado en reposo de Google Cloud en la base de datos aislada de SilverGrain bajo tu ID privado.\n\n• Eliminación de cuenta: Puedes eliminar permanentemente tu cuenta y datos en la nube en cualquier momento desde Ajustes -&gt; Cuenta -&gt; Eliminar.</string>
+    <string name="legal_privacy_web_link">Ver política de privacidad en línea</string>
+    <string name="legal_privacy_web_fallback">Política de privacidad: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Información y solicitud web de eliminación</string>
+    <string name="settings_delete_account_web_fallback">Eliminación de cuenta: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">No se pudo exportar el archivo en este momento.</string>
+    <string name="settings_export_backup_error">No se pudo exportar la copia local en este momento.</string>
+    <string name="meter_log_frame_error">No se pudo guardar el fotograma en este momento.</string>
+    <string name="logbook_action_error">No se pudo actualizar el cuaderno en este momento.</string>
     <string name="legal_terms_title">Términos de servicio de SilverGrain</string>
     <string name="legal_terms_body">SilverGrain se distribuye bajo la licencia Apache 2.0.\n\n• Guía óptica y de cuarto oscuro: Las lecturas EV, estimaciones de reciprocidad de Schwarzschild, cálculos hiperfocales y recomendaciones son herramientas de apoyo para tu flujo analógico. Haz horquillado en tomas críticas.\n\n• Suscripciones: Las funciones Pro se desbloquean localmente o mediante Google Play Billing cuando están activas. Puedes gestionar o cancelar suscripciones en Google Play.</string>
     <string name="legal_licenses_title">Licencias de código abierto</string>

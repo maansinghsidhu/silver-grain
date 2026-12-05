@@ -75,6 +75,10 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+private const val MAX_AUTH_NAME_LEN = 60
+private const val MAX_AUTH_EMAIL_LEN = 254
+private const val MAX_AUTH_PASSWORD_LEN = 128
+
 @Composable
 fun AuthScreen(
     capabilities: AuthCapabilities,
@@ -109,9 +113,9 @@ fun AuthScreen(
                 isSignUpMode = signUp
                 errorMessage = null
             },
-            onDisplayNameChange = { displayName = it },
-            onEmailChange = { email = it },
-            onPasswordChange = { password = it },
+            onDisplayNameChange = { displayName = it.take(MAX_AUTH_NAME_LEN) },
+            onEmailChange = { email = it.take(MAX_AUTH_EMAIL_LEN) },
+            onPasswordChange = { password = it.take(MAX_AUTH_PASSWORD_LEN) },
             onTogglePasswordVisible = { passwordVisible = !passwordVisible },
             onOpenForgotPassword = { showResetDialog = true },
             onGoogleSignIn = {
@@ -691,7 +695,7 @@ private fun PasswordResetDialog(
                 )
                 OutlinedTextField(
                     value = resetEmail,
-                    onValueChange = { resetEmail = it },
+                    onValueChange = { resetEmail = it.take(MAX_AUTH_EMAIL_LEN) },
                     label = { Text(stringResource(R.string.auth_email_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),

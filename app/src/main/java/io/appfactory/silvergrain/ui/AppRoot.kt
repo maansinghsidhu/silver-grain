@@ -77,6 +77,7 @@ import io.appfactory.silvergrain.ui.screens.settings.ReauthBeforeDeleteDialog
 import io.appfactory.silvergrain.ui.screens.settings.SettingsScreen
 import io.appfactory.silvergrain.ui.screens.subscription.SubscriptionScreen
 import io.appfactory.silvergrain.ui.theme.SilverGrainTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -265,15 +266,23 @@ private fun SilverGrainShellEffects(
             onClearLogbookMessage()
         }
     }
-    LaunchedEffect(initialRoute, routeTrigger) {
-        val target = SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route
-        val current = navController.currentDestination?.route
-        if (target != null && current != null && current != target) {
-            navController.navigate(target) { launchSingleTop = true }
+    var lastHandledTrigger by rememberSaveable { mutableIntStateOf(routeTrigger) }
+    var previousTier by rememberSaveable { mutableStateOf<AppTier?>(null) }
+
+    LaunchedEffect(routeTrigger) {
+        if (routeTrigger > lastHandledTrigger) {
+            lastHandledTrigger = routeTrigger
+            val target = SilverGrainDest.entries.firstOrNull { it.route == initialRoute }?.route
+            val current = navController.currentDestination?.route
+            if (target != null && current != null && current != target) {
+                navController.navigate(target) { launchSingleTop = true }
+            }
         }
     }
     LaunchedEffect(tier) {
-        if (tier != AppTier.PRO) {
+        val prev = previousTier
+        previousTier = tier
+        if (prev == AppTier.PRO && tier != AppTier.PRO) {
             onResetDarkroomTimer()
         }
     }
@@ -326,7 +335,11 @@ private fun SilverGrainNavHost(
 
     activeLegalDocName?.let { name ->
         runCatching { LegalDocType.valueOf(name) }.getOrNull()?.let { doc ->
-            LegalDocumentDialog(docType = doc, onDismiss = { activeLegalDocName = null })
+            LegalDocumentDialog(
+                docType = doc,
+                onShowMessage = onShowMessage,
+                onDismiss = { activeLegalDocName = null },
+            )
         }
     }
 
@@ -526,13 +539,24 @@ private fun SettingsRoute(
             onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
             onExportLocalBackup = {
                 scope.launch {
-                    val file =
+                    val result =
                         withContext(Dispatchers.IO) {
-                            val (json, _) = container.repository.exportBoundedBackupSnapshot()
-                            container.exporter.exportLocalBackupJson(json)
+                            try {
+                                val (json, _) = container.repository.exportBoundedBackupSnapshot()
+                                container.exporter.exportLocalBackupJson(json)
+                            } catch (err: CancellationException) {
+                                throw err
+                            } catch (err: IllegalStateException) {
+                                Result.failure(err)
+                            }
                         }
-                    shareExportedFile(context, file)
-                    onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
+                    result
+                        .onSuccess { file ->
+                            shareExportedFile(context, file)
+                            onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
+                        }.onFailure {
+                            onShowMessage(context.getString(R.string.settings_export_backup_error))
+                        }
                 }
             },
             onClearExportCache = {
@@ -620,6 +644,7 @@ private fun AccountDeletionDialogsHost(
             isBusy = isDeleting,
             onNextStep = { onStepChange(2) },
             onConfirmDelete = { executeDeletion() },
+            onShowMessage = onShowMessage,
             onDismiss = { onStepChange(0) },
         )
     }

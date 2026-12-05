@@ -3,19 +3,26 @@ package io.appfactory.silvergrain.data
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
-private val Context.meterPrefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "silvergrain_prefs")
+private val Context.meterPrefsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "silvergrain_prefs",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 enum class ThemeMode(
     val label: String,
@@ -61,20 +68,26 @@ class MeterPreferencesRepository(
     private val onboardingKey = booleanPreferencesKey("onboarding_dismissed")
 
     val preferences: Flow<MeterPreferences> =
-        dataStore.data.map { prefs ->
-            val rawTheme = prefs[themeModeKey] ?: ThemeMode.DARK.name
-            val theme = runCatching { ThemeMode.valueOf(rawTheme) }.getOrDefault(ThemeMode.DARK)
-            MeterPreferences(
-                calibrationC = prefs[calibrationKey] ?: OpticalExposureEngine.DEFAULT_CALIBRATION_C,
-                evOffset = prefs[evOffsetKey] ?: 0.0,
-                useManualEv = prefs[useManualEvKey] ?: true,
-                manualEv100 = prefs[manualEvKey] ?: 12.0,
-                themeMode = theme,
-                dynamicColor = prefs[dynamicColorKey] ?: false,
-                hapticsEnabled = prefs[hapticsKey] ?: true,
-                onboardingDismissed = prefs[onboardingKey] ?: false,
-            )
-        }
+        dataStore.data
+            .catch { err ->
+                if (err is IOException) emit(emptyPreferences()) else throw err
+            }.map { prefs ->
+                val rawTheme = prefs[themeModeKey] ?: ThemeMode.DARK.name
+                val theme = runCatching { ThemeMode.valueOf(rawTheme) }.getOrDefault(ThemeMode.DARK)
+                val storedC = prefs[calibrationKey]?.takeIf { it.isFinite() }
+                val storedOffset = prefs[evOffsetKey]?.takeIf { it.isFinite() }
+                val storedManualEv = prefs[manualEvKey]?.takeIf { it.isFinite() }
+                MeterPreferences(
+                    calibrationC = storedC ?: OpticalExposureEngine.DEFAULT_CALIBRATION_C,
+                    evOffset = storedOffset ?: 0.0,
+                    useManualEv = prefs[useManualEvKey] ?: true,
+                    manualEv100 = storedManualEv ?: 12.0,
+                    themeMode = theme,
+                    dynamicColor = prefs[dynamicColorKey] ?: false,
+                    hapticsEnabled = prefs[hapticsKey] ?: true,
+                    onboardingDismissed = prefs[onboardingKey] ?: false,
+                )
+            }
 
     suspend fun current(): MeterPreferences = preferences.first()
 

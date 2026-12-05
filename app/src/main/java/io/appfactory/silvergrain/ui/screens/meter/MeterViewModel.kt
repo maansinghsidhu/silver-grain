@@ -1,7 +1,7 @@
 package io.appfactory.silvergrain.ui.screens.meter
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.appfactory.silvergrain.R
@@ -19,13 +19,23 @@ import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.MeterLockMode
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
-import io.appfactory.silvergrain.platform.LoadedRollGlanceWidget
+import io.appfactory.silvergrain.platform.updateLoadedRollWidgetSafely
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 data class MeterUiState(
     val selectedStock: FilmStock = FilmStockCatalog.stocks.first(),
@@ -75,6 +85,7 @@ data class MeterUiState(
             )
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MeterViewModel(
     private val appContext: Context,
     private val repository: SilverGrainRepository,
@@ -85,15 +96,40 @@ class MeterViewModel(
         MutableStateFlow(
             MeterUiState(hasHardwareSensor = ambientLightMonitor.hasHardwareSensor),
         )
-    val uiState: StateFlow<MeterUiState> = _uiState.asStateFlow()
+
+    private val liveLuxFlow: Flow<Float?> =
+        if (!ambientLightMonitor.hasHardwareSensor) {
+            flowOf(null)
+        } else {
+            preferencesRepository.preferences
+                .map { it.useManualEv }
+                .distinctUntilChanged()
+                .flatMapLatest { useManual ->
+                    if (useManual) flowOf(null) else ambientLightMonitor.observeLux()
+                }
+        }
+
+    val uiState: StateFlow<MeterUiState> =
+        combine(
+            _uiState,
+            preferencesRepository.preferences,
+            liveLuxFlow,
+        ) { local, prefs, lux ->
+            local.copy(preferences = prefs, liveLux = lux)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000L),
+            initialValue = _uiState.value,
+        )
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.ensureSeeded()
-        }
-        viewModelScope.launch {
-            preferencesRepository.preferences.collect { prefs ->
-                _uiState.update { it.copy(preferences = prefs) }
+            try {
+                repository.ensureSeeded()
+            } catch (err: CancellationException) {
+                throw err
+            } catch (_: SQLiteException) {
+                // Keep UI usable even if initial seed hits transient SQLite contention
             }
         }
         viewModelScope.launch {
@@ -108,13 +144,6 @@ class MeterViewModel(
                         selectedStock = syncedStock,
                         pushPullStops = syncedPush,
                     )
-                }
-            }
-        }
-        if (ambientLightMonitor.hasHardwareSensor) {
-            viewModelScope.launch {
-                ambientLightMonitor.observeLux().collect { lux ->
-                    _uiState.update { it.copy(liveLux = lux) }
                 }
             }
         }
@@ -165,53 +194,75 @@ class MeterViewModel(
         manual: Boolean? = null,
     ) {
         viewModelScope.launch {
-            ev100?.let { preferencesRepository.setManualEv100(it) }
-            manual?.let { preferencesRepository.setUseManualEv(it) }
+            try {
+                ev100?.let { preferencesRepository.setManualEv100(it) }
+                manual?.let { preferencesRepository.setUseManualEv(it) }
+            } catch (err: CancellationException) {
+                throw err
+            } catch (_: IOException) {
+                // Non-fatal DataStore write failure
+            }
         }
     }
 
     fun dismissOnboarding() {
         viewModelScope.launch {
-            preferencesRepository.dismissOnboarding()
+            try {
+                preferencesRepository.dismissOnboarding()
+            } catch (err: CancellationException) {
+                throw err
+            } catch (_: IOException) {
+                // Non-fatal DataStore write failure
+            }
         }
     }
 
     fun logCurrentFrame(notes: String = "") {
-        val current = _uiState.value
+        val current = uiState.value
         val roll = current.activeRoll ?: return
         val sol = current.solution
         viewModelScope.launch(Dispatchers.IO) {
-            val nextFrame = repository.frameLogDao.maxFrameNumber(roll.id) + 1
-            repository.frameLogDao.insert(
-                FrameLogEntity(
-                    rollId = roll.id,
-                    frameNumber = nextFrame,
-                    aperture = sol.aperture,
-                    shutterSeconds =
-                        if (sol.reciprocity.requiresCorrection) {
-                            sol.reciprocity.correctedSeconds
-                        } else {
-                            sol.nearestShutterSeconds
-                        },
-                    ev100 = sol.ev100,
-                    iso = sol.effectiveIso,
-                    filterId = current.filterPreset.id,
-                    compensationEv = current.compensationEv,
-                    focalLengthMm = roll.focalLengthMm,
-                    lensName = roll.lensName,
-                    notes = notes.trim(),
-                ),
-            )
-            runCatching { LoadedRollGlanceWidget().updateAll(appContext) }
-            _uiState.update {
-                it.copy(
-                    statusMessage = appContext.getString(R.string.meter_logged_frame_status, nextFrame, roll.title),
-                )
+            try {
+                val nextFrame =
+                    repository.appendFrameToRoll(roll.id) { frameNumber ->
+                        FrameLogEntity(
+                            rollId = roll.id,
+                            frameNumber = frameNumber,
+                            aperture = sol.aperture,
+                            shutterSeconds =
+                                if (sol.reciprocity.requiresCorrection) {
+                                    sol.reciprocity.correctedSeconds
+                                } else {
+                                    sol.nearestShutterSeconds
+                                },
+                            ev100 = sol.ev100,
+                            iso = sol.effectiveIso,
+                            filterId = current.filterPreset.id,
+                            compensationEv = current.compensationEv,
+                            focalLengthMm = roll.focalLengthMm,
+                            lensName = roll.lensName,
+                            notes = notes.trim().take(MAX_FRAME_NOTES_LEN),
+                        )
+                    }
+                updateLoadedRollWidgetSafely(appContext)
+                _uiState.update {
+                    it.copy(
+                        statusMessage = appContext.getString(R.string.meter_logged_frame_status, nextFrame, roll.title),
+                    )
+                }
+            } catch (err: CancellationException) {
+                throw err
+            } catch (_: SQLiteException) {
+                _uiState.update { it.copy(statusMessage = appContext.getString(R.string.meter_log_frame_error)) }
             }
         }
     }
 
     fun clearStatusMessage() {
         _uiState.update { it.copy(statusMessage = null) }
+    }
+
+    private companion object {
+        const val MAX_FRAME_NOTES_LEN = 500
     }
 }

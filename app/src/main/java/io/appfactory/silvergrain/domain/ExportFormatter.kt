@@ -15,6 +15,7 @@ data class ExportRollSummary(
     val lensName: String,
     val labNotes: String,
     val startedAtMillis: Long,
+    val rollId: Long = 0L,
 )
 
 data class ExportFrameRow(

@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AppTier
+import io.appfactory.silvergrain.platform.DistributionInfo
 
 private enum class SilverGrainPlanOption(
     val id: String,
@@ -492,13 +493,15 @@ private fun PlanActionButtons(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            OutlinedButton(
-                onClick = onManageSubscription,
-                modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
-            ) {
-                Icon(imageVector = Icons.Default.LockOpen, contentDescription = null)
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.sub_btn_manage), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!DistributionInfo.IS_FOSS) {
+                OutlinedButton(
+                    onClick = onManageSubscription,
+                    modifier = Modifier.weight(1f).testTag("btn_manage_subscription"),
+                ) {
+                    Icon(imageVector = Icons.Default.LockOpen, contentDescription = null)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(stringResource(R.string.sub_btn_manage), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

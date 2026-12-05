@@ -8,6 +8,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -53,7 +54,7 @@ interface FilmRollDao {
     @Query("SELECT * FROM film_rolls ORDER BY startedAtMillis ASC")
     suspend fun getAllRollsOnce(): List<FilmRollEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(roll: FilmRollEntity): Long
 
     @Query("UPDATE film_rolls SET isActive = 0")
@@ -62,7 +63,8 @@ interface FilmRollDao {
     @Transaction
     suspend fun insertAsActive(roll: FilmRollEntity): Long {
         clearActiveFlags()
-        return insert(roll.copy(isActive = true, isArchived = false))
+        val resultId = insert(roll.copy(isActive = true, isArchived = false))
+        return if (resultId != -1L) resultId else roll.id
     }
 
     @Query(

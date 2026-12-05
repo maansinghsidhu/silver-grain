@@ -1,10 +1,16 @@
 package io.appfactory.silvergrain.data
 
 import android.content.Context
+import android.os.Build
+import androidx.annotation.VisibleForTesting
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.withTransaction
 import io.appfactory.silvergrain.domain.FilmFormat
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.Executors
 
 @Database(
     entities = [
@@ -28,23 +34,58 @@ abstract class SilverGrainDatabase : RoomDatabase() {
 
         fun getInstance(context: Context): SilverGrainDatabase =
             instance ?: synchronized(this) {
-                instance ?: Room
-                    .databaseBuilder(
-                        context.applicationContext,
+                instance ?: buildDatabase(context.applicationContext).also { instance = it }
+            }
+
+        private fun buildDatabase(appContext: Context): SilverGrainDatabase {
+            val isRobolectric = Build.FINGERPRINT.equals("robolectric", ignoreCase = true)
+            val builder =
+                if (isRobolectric) {
+                    val singleExecutor = Executors.newSingleThreadExecutor()
+                    Room
+                        .inMemoryDatabaseBuilder(appContext, SilverGrainDatabase::class.java)
+                        .allowMainThreadQueries()
+                        .setQueryExecutor(singleExecutor)
+                        .setTransactionExecutor(singleExecutor)
+                } else {
+                    Room.databaseBuilder(
+                        appContext,
                         SilverGrainDatabase::class.java,
                         "silvergrain.db",
-                    ).build()
-                    .also { instance = it }
+                    )
+                }
+            return builder.build()
+        }
+
+        @VisibleForTesting
+        internal fun resetForTests() {
+            synchronized(this) {
+                runCatching { instance?.close() }
+                instance = null
             }
+        }
     }
 }
 
 class SilverGrainRepository(
     private val database: SilverGrainDatabase,
 ) {
+    private val dbWriteMutex = Mutex()
     val filmRollDao: FilmRollDao get() = database.filmRollDao()
     val frameLogDao: FrameLogDao get() = database.frameLogDao()
     val gearBodyDao: GearBodyDao get() = database.gearBodyDao()
+
+    suspend fun appendFrameToRoll(
+        rollId: Long,
+        buildFrame: (nextFrameNumber: Int) -> FrameLogEntity,
+    ): Int =
+        dbWriteMutex.withLock {
+            database.withTransaction {
+                val nextFrame = frameLogDao.maxFrameNumber(rollId) + 1
+                frameLogDao.insert(buildFrame(nextFrame))
+                nextFrame
+            }
+        }
 
     suspend fun snapshotItemCount(): Int {
         val rolls = filmRollDao.countRolls()
@@ -71,9 +112,13 @@ class SilverGrainRepository(
 
     suspend fun mergeBackupJson(payloadJson: String): Result<Int> =
         SilverGrainBackupCodec.decode(payloadJson).mapCatching { snapshot ->
-            val gearMerged = mergeGearBodies(snapshot.gearBodies)
-            val rollsMerged = mergeRollsAndFrames(snapshot.rolls)
-            gearMerged + rollsMerged
+            dbWriteMutex.withLock {
+                database.withTransaction {
+                    val gearMerged = mergeGearBodies(snapshot.gearBodies)
+                    val rollsMerged = mergeRollsAndFrames(snapshot.rolls)
+                    gearMerged + rollsMerged
+                }
+            }
         }
 
     private suspend fun mergeGearBodies(gearBodies: List<BackupGearPayload>): Int {
@@ -108,7 +153,7 @@ class SilverGrainRepository(
         var mergedCount = 0
         val existingRolls = filmRollDao.getAllRollsOnce()
         val rollMap = existingRolls.associateBy { "${it.title}|${it.stockId}|${it.startedAtMillis}" }.toMutableMap()
-        val hasActiveRoll = existingRolls.any { it.isActive && !it.isArchived }
+        var hasActiveRoll = existingRolls.any { it.isActive && !it.isArchived }
 
         rolls.forEach { roll ->
             val rollKey = "${roll.title}|${roll.stockId}|${roll.startedAtMillis}"
@@ -118,6 +163,7 @@ class SilverGrainRepository(
                     existing.id
                 } else {
                     val shouldActivate = !hasActiveRoll && roll.isActive && !roll.isArchived
+                    if (shouldActivate) hasActiveRoll = true
                     mergedCount++
                     filmRollDao.insert(
                         FilmRollEntity(
@@ -166,6 +212,14 @@ class SilverGrainRepository(
     }
 
     suspend fun ensureSeeded() {
+        dbWriteMutex.withLock {
+            database.withTransaction {
+                ensureSeededInternal()
+            }
+        }
+    }
+
+    private suspend fun ensureSeededInternal() {
         if (gearBodyDao.count() == 0) {
             gearBodyDao.insert(
                 GearBodyEntity(

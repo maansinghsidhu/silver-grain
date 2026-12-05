@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">Offline-First Darkroom</string>
     <string name="auth_hero_signup_title">Create SilverGrain Account</string>
     <string name="auth_hero_signin_title">Sign In to SilverGrain</string>
-    <string name="auth_hero_play_desc" formatted="false">Optional encrypted cloud sync for your 35mm &amp; 120 film rolls, frames, gear locker, and meter calibration.</string>
+    <string name="auth_hero_play_desc" formatted="false">Optional cloud sync for your 35mm &amp; 120 film rolls, frames, gear locker, and meter calibration.</string>
     <string name="auth_hero_foss_desc" formatted="false">Your light meter, reciprocity timer, and film logbook live 100% locally with zero cloud accounts or trackers.</string>
     <string name="auth_foss_card_title">FOSS Pure Offline Mode</string>
     <string name="auth_foss_card_body">This open-source build excludes Google Play Services and Firebase SDKs. Use Export Local Backup in Settings to save a JSON archive of your film rolls anytime.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain Privacy Policy</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain is built offline-first. Your light meter readings, film rolls, frame notes, and camera gear stay stored locally on your device.\n\n• FOSS Builds (F-Droid / GitHub): Zero telemetry, zero analytics, zero Google Play Services, and zero network account dependencies.\n\n• Google Play Builds: Account sign-in and Cloud Backup are 100% optional. When signed in, your encrypted backup snapshot and meter preferences are stored solely in SilverGrain\'s isolated database under your private user ID.\n\n• Account Deletion: You may permanently delete your cloud account and synced cloud data at any time from Settings -&gt; Account -&gt; Delete Account.</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain is built offline-first. Your light meter readings, film rolls, frame notes, and camera gear stay stored locally on your device.\n\n• FOSS Builds (F-Droid / GitHub): Zero telemetry, zero analytics, zero Google Play Services, and zero network account dependencies.\n\n• Google Play Builds: Account sign-in and Cloud Backup are 100% optional. When signed in, your backup snapshot and meter preferences are transmitted over TLS and stored with Google Cloud encryption at rest in SilverGrain\'s isolated database under your private user ID.\n\n• Account Deletion: You may permanently delete your cloud account and synced cloud data at any time from Settings -&gt; Account -&gt; Delete Account.</string>
+    <string name="legal_privacy_web_link">View Online Privacy Policy</string>
+    <string name="legal_privacy_web_fallback">Privacy policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Account Deletion Info &amp; Web Request</string>
+    <string name="settings_delete_account_web_fallback">Delete account info: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">Unable to export file right now.</string>
+    <string name="settings_export_backup_error">Unable to export local backup right now.</string>
+    <string name="meter_log_frame_error">Unable to save frame right now.</string>
+    <string name="logbook_action_error">Unable to update logbook right now.</string>
     <string name="legal_terms_title">SilverGrain Terms of Service</string>
     <string name="legal_terms_body">SilverGrain is provided under the Apache License 2.0.\n\n• Optical &amp; Darkroom Guidance: EV readings, Schwarzschild reciprocity estimates, hyperfocal calculations, and darkroom recommendations are tools to assist your analog photography workflow. Always bracket critical exposures.\n\n• Subscriptions: Pro features unlock locally or via Google Play Billing when active. Subscriptions may be managed or canceled anytime in Google Play Subscriptions.</string>
     <string name="legal_licenses_title">Open-Source Licenses</string>

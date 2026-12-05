@@ -219,8 +219,9 @@ object OpticalExposureEngine {
         ev100: Double,
         calibrationC: Double = DEFAULT_CALIBRATION_C,
     ): Double {
-        val safeC = calibrationC.coerceIn(100.0, 500.0)
-        return (2.0.pow(ev100) * safeC) / 100.0
+        val safeEv = if (ev100.isFinite()) ev100.coerceIn(MIN_EV100, MAX_EV100) else 12.0
+        val safeC = if (calibrationC.isFinite()) calibrationC.coerceIn(100.0, 500.0) else DEFAULT_CALIBRATION_C
+        return (2.0.pow(safeEv) * safeC) / 100.0
     }
 
     fun effectiveIso(
@@ -237,8 +238,8 @@ object OpticalExposureEngine {
         shutterSeconds: Double,
         iso: Int,
     ): Double {
-        val safeN = aperture.coerceAtLeast(0.5)
-        val safeT = shutterSeconds.coerceAtLeast(1.0 / 32000.0)
+        val safeN = (if (aperture.isFinite()) aperture else 5.6).coerceAtLeast(0.5)
+        val safeT = (if (shutterSeconds.isFinite()) shutterSeconds else 1.0 / 125.0).coerceAtLeast(1.0 / 32000.0)
         val safeIso = iso.coerceAtLeast(6)
         return log2((safeN * safeN) / safeT) - log2(safeIso / 100.0)
     }
@@ -249,10 +250,13 @@ object OpticalExposureEngine {
         aperture: Double,
         adjustment: ExposureAdjustment = ExposureAdjustment(),
     ): Double {
-        val safeN = aperture.coerceAtLeast(0.7)
+        val safeEv = if (ev100.isFinite()) ev100.coerceIn(MIN_EV100, MAX_EV100) else 12.0
+        val safeShift = if (adjustment.totalEvShift.isFinite()) adjustment.totalEvShift else 0.0
+        val safeN = (if (aperture.isFinite()) aperture else 5.6).coerceAtLeast(0.7)
         val safeIso = effectiveIso.coerceAtLeast(6)
-        val effectiveEv = ev100 + log2(safeIso / 100.0) - adjustment.totalEvShift
-        return (safeN * safeN) / 2.0.pow(effectiveEv)
+        val effectiveEv = safeEv + log2(safeIso / 100.0) - safeShift
+        val solved = (safeN * safeN) / 2.0.pow(effectiveEv)
+        return if (solved.isFinite() && solved > 0.0) solved else 1.0 / 125.0
     }
 
     fun solveAperture(
@@ -261,10 +265,13 @@ object OpticalExposureEngine {
         shutterSeconds: Double,
         adjustment: ExposureAdjustment = ExposureAdjustment(),
     ): Double {
-        val safeT = shutterSeconds.coerceAtLeast(1.0 / 32000.0)
+        val safeEv = if (ev100.isFinite()) ev100.coerceIn(MIN_EV100, MAX_EV100) else 12.0
+        val safeShift = if (adjustment.totalEvShift.isFinite()) adjustment.totalEvShift else 0.0
+        val safeT = (if (shutterSeconds.isFinite()) shutterSeconds else 1.0 / 125.0).coerceAtLeast(1.0 / 32000.0)
         val safeIso = effectiveIso.coerceAtLeast(6)
-        val effectiveEv = ev100 + log2(safeIso / 100.0) - adjustment.totalEvShift
-        return sqrt(safeT * 2.0.pow(effectiveEv)).coerceIn(0.95, 64.0)
+        val effectiveEv = safeEv + log2(safeIso / 100.0) - safeShift
+        val raw = sqrt(safeT * 2.0.pow(effectiveEv))
+        return if (raw.isFinite()) raw.coerceIn(0.95, 64.0) else 5.6
     }
 
     fun solveExposure(request: ExposureSolveRequest): ExposureSolution {
@@ -310,7 +317,12 @@ object OpticalExposureEngine {
         meteredSeconds: Double,
         stock: FilmStock,
     ): ReciprocityResult {
-        val safeMetered = meteredSeconds.coerceAtLeast(0.0001)
+        val safeMetered =
+            if (meteredSeconds.isFinite()) {
+                meteredSeconds.coerceIn(0.0001, 86_400.0)
+            } else {
+                1.0
+            }
         return when (val model = stock.reciprocityModel) {
             is ReciprocityModel.PowerLaw -> {
                 if (safeMetered < model.thresholdSeconds) {
@@ -323,8 +335,17 @@ object OpticalExposureEngine {
                         formulaSummary = "Linear response (< $thresholdLabel)",
                     )
                 } else {
-                    val corrected = safeMetered.pow(model.pFactor)
-                    val addedStops = log2(corrected / safeMetered).coerceAtLeast(0.0)
+                    val rawCorrected = safeMetered.pow(model.pFactor)
+                    val corrected =
+                        if (rawCorrected.isFinite()) {
+                            rawCorrected.coerceAtLeast(
+                                safeMetered,
+                            )
+                        } else {
+                            safeMetered
+                        }
+                    val rawAdded = log2(corrected / safeMetered)
+                    val addedStops = if (rawAdded.isFinite()) rawAdded.coerceAtLeast(0.0) else 0.0
                     val pLabel = String.format(Locale.US, "%.2f", model.pFactor)
                     ReciprocityResult(
                         meteredSeconds = safeMetered,
@@ -359,8 +380,11 @@ object OpticalExposureEngine {
                     }
 
                     else -> {
-                        val corrected = safeMetered.pow(model.pFactorBeyond)
-                        val addedStops = log2(corrected / safeMetered)
+                        val rawCorrected = safeMetered.pow(model.pFactorBeyond)
+                        val corrected =
+                            if (rawCorrected.isFinite()) rawCorrected.coerceAtLeast(safeMetered) else safeMetered
+                        val rawAdded = log2(corrected / safeMetered)
+                        val addedStops = if (rawAdded.isFinite()) rawAdded.coerceAtLeast(0.0) else 0.0
                         ReciprocityResult(
                             meteredSeconds = safeMetered,
                             correctedSeconds = corrected,
@@ -380,9 +404,10 @@ object OpticalExposureEngine {
         focusDistanceMeters: Double,
         format: FilmFormat,
     ): DepthOfFieldResult {
-        val f = focalLengthMm.coerceIn(12.0, 600.0)
-        val n = aperture.coerceIn(1.0, 64.0)
-        val sMm = (focusDistanceMeters.coerceIn(0.25, 200.0)) * 1000.0
+        val f = (if (focalLengthMm.isFinite()) focalLengthMm else 50.0).coerceIn(12.0, 600.0)
+        val n = (if (aperture.isFinite()) aperture else 8.0).coerceIn(1.0, 64.0)
+        val safeFocus = if (focusDistanceMeters.isFinite()) focusDistanceMeters else 3.0
+        val sMm = (safeFocus.coerceIn(0.25, 200.0)) * 1000.0
         val c = format.circleOfConfusionMm
         val hyperfocalMm = (f * f) / (n * c) + f
         val nearMm = (hyperfocalMm * sMm) / (hyperfocalMm + (sMm - f))

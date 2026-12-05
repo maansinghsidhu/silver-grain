@@ -10,17 +10,23 @@ import io.appfactory.silvergrain.domain.ExportFrameRow
 import io.appfactory.silvergrain.domain.ExportRollSummary
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.Locale
 
 class ContactSheetExporter(
     private val context: Context,
 ) {
-    fun exportLocalBackupJson(backupJson: String): File {
-        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val file = File(dir, "silvergrain_backup_${System.currentTimeMillis()}.json")
-        file.writeText(backupJson)
-        return file
-    }
+    fun exportLocalBackupJson(backupJson: String): Result<File> =
+        try {
+            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val file = File(dir, "silvergrain_backup_${System.currentTimeMillis()}.json")
+            file.writeText(backupJson)
+            Result.success(file)
+        } catch (err: IOException) {
+            Result.failure(err)
+        } catch (err: SecurityException) {
+            Result.failure(err)
+        }
 
     fun clearExportCache(): Int {
         val dir = File(context.cacheDir, "exports")
@@ -36,31 +42,53 @@ class ContactSheetExporter(
     fun exportExifCsv(
         roll: ExportRollSummary,
         frames: List<ExportFrameRow>,
-    ): File {
-        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val safeName = roll.title.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
-        val file = File(dir, "${safeName}_exif.csv")
-        val csv = ExportFormatter.buildExifCsv(roll, frames)
-        file.writeText(csv)
-        return file
-    }
+    ): Result<File> =
+        try {
+            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val file = File(dir, "${buildSafeExportStem(roll)}_exif.csv")
+            val csv = ExportFormatter.buildExifCsv(roll, frames)
+            file.writeText(csv)
+            Result.success(file)
+        } catch (err: IOException) {
+            Result.failure(err)
+        } catch (err: SecurityException) {
+            Result.failure(err)
+        }
 
     fun exportContactSheetPdf(
         roll: ExportRollSummary,
         frames: List<ExportFrameRow>,
-    ): File {
-        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val safeName = roll.title.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
-        val file = File(dir, "${safeName}_contact_sheet.pdf")
+    ): Result<File> =
+        try {
+            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val file = File(dir, "${buildSafeExportStem(roll)}_contact_sheet.pdf")
+            val document = PdfDocument()
+            try {
+                val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+                val page = document.startPage(pageInfo)
+                renderContactSheetPage(page.canvas, roll, frames)
+                document.finishPage(page)
+                FileOutputStream(file).use { out -> document.writeTo(out) }
+            } finally {
+                document.close()
+            }
+            Result.success(file)
+        } catch (err: IOException) {
+            Result.failure(err)
+        } catch (err: SecurityException) {
+            Result.failure(err)
+        }
 
-        val document = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-        val page = document.startPage(pageInfo)
-        renderContactSheetPage(page.canvas, roll, frames)
-        document.finishPage(page)
-        FileOutputStream(file).use { out -> document.writeTo(out) }
-        document.close()
-        return file
+    private fun buildSafeExportStem(roll: ExportRollSummary): String {
+        val asciiSlug =
+            roll.title
+                .replace(Regex("[^A-Za-z0-9_-]+"), "_")
+                .trim('_')
+                .take(32)
+                .ifBlank { "roll" }
+        val idPart = if (roll.rollId > 0L) "r${roll.rollId}_" else ""
+        val hash = Integer.toHexString("${roll.rollId}:${roll.title}:${roll.startedAtMillis}".hashCode())
+        return "${asciiSlug}_$idPart$hash"
     }
 
     private fun renderContactSheetPage(

@@ -14,7 +14,7 @@ SilverGrain **hiçbir reklam SDK'sı**, **davranışsal analiz** veya **üçünc
 F-Droid, IzzyOnDroid ve GitHub Releases'ta dağıtılan açık kaynaklı `foss` derlemesi **sıfır Google Play Hizmetleri**, **sıfır Firebase SDK** ve **sıfır bulut hesabı bağımlılığı** içerir. Tüm veriler ve JSON yedekleri yalnızca cihazınızda kalır.
 
 ## 4. İsteğe Bağlı Bulut Eşitleme (`play` Çeşidi)
-Hesap girişi ve Bulut Yedekleme **%100 isteğe bağlıdır**. Google Play sürümünde Google veya E-posta ile giriş yaparsanız şifreli günlüğünüz ve tercihleriniz yalnızca özel kullanıcı kimliğiniz altında SilverGrain'in yalıtılmış Firestore veritabanına (`silver-grain`) eşitlenir. **Ayarlar → Hesap → Sil** üzerinden istediğiniz zaman çıkış yapabilir veya bulut verilerinizi kalıcı olarak silebilirsiniz.
+Hesap girişi ve Bulut Yedekleme **%100 isteğe bağlıdır**. Google Play sürümünde Google veya E-posta ile giriş yaparsanız günlüğünüz ve tercihleriniz TLS üzerinden iletilir ve özel kullanıcı kimliğiniz altında SilverGrain'in yalıtılmış Firestore veritabanında (`silver-grain`) Google Cloud durağan şifrelemesiyle saklanır. **Ayarlar → Hesap → Sil** üzerinden istediğiniz zaman çıkış yapabilir veya bulut verilerinizi kalıcı olarak silebilirsiniz.
 
 ## 5. Yerel Veri Kontrolü ve Taşınabilirlik
 Verileriniz üzerinde her zaman tam kontrole sahipsiniz:

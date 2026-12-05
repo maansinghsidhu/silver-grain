@@ -14,7 +14,7 @@ SilverGrain contains **no advertising SDKs**, **no behavioral analytics**, and *
 The open-source `foss` build (distributed on F-Droid, IzzyOnDroid, and GitHub Releases) includes **zero Google Play Services**, **zero Firebase SDKs**, and **zero cloud account dependencies**. All data and JSON backups stay exclusively on your device.
 
 ## 4. Optional Cloud Sync (`play` Flavor)
-Account sign-in and Cloud Backup are **100% optional**. If you choose to sign in with Google or Email in the Google Play build, your encrypted roll logbook snapshot and meter preferences are synced solely to SilverGrain's isolated Firestore database (`silver-grain`) under your private user ID. You can log out with one tap or permanently delete your cloud account and synced cloud data anytime from **Settings → Account → Delete**.
+Account sign-in and Cloud Backup are **100% optional**. If you choose to sign in with Google or Email in the Google Play build, your roll logbook snapshot and meter preferences are transmitted over TLS and stored with Google Cloud server-side encryption at rest in SilverGrain's isolated Firestore database (`silver-grain`) under your private user ID. You can log out with one tap or permanently delete your cloud account and synced cloud data anytime from **Settings → Account → Delete** or via our [Account Deletion page](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain).
 
 ## 5. Local Data Control & Portability
 You retain full ownership of your data at all times:

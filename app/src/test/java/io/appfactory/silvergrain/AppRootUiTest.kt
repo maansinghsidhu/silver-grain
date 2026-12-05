@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.appfactory.silvergrain.ui.AppRoot
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +26,16 @@ import org.robolectric.annotation.Config
 class AppRootUiTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        AppContainer.resetForTests()
+    }
+
+    @After
+    fun tearDown() {
+        AppContainer.resetForTests()
+    }
 
     @Test
     fun appRoot_dialStepsNavigateTabsAndToggleProPreview() {

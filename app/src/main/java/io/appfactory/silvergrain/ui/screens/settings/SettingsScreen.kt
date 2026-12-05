@@ -10,8 +10,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -131,6 +135,22 @@ fun SettingsScreen(
         onExportLocalBackup = onExportLocalBackup,
         onRequestClearCache = { showClearCacheConfirm = true },
         onOpenLegalDoc = onOpenLegalDoc,
+        onOpenPrivacyWeb = {
+            openStudioHubUrl(
+                context = context,
+                url = STUDIO_PRIVACY_POLICY_URL,
+                fallbackMessage = context.getString(R.string.legal_privacy_web_fallback),
+                onShowMessage = onShowMessage,
+            )
+        },
+        onOpenDeleteAccountWeb = {
+            openStudioHubUrl(
+                context = context,
+                url = STUDIO_DELETE_ACCOUNT_URL,
+                fallbackMessage = context.getString(R.string.settings_delete_account_web_fallback),
+                onShowMessage = onShowMessage,
+            )
+        },
         onRateApp = { openRateApp(context, onShowMessage) },
         onShareApp = { shareSilverGrainApp(context, onShowMessage) },
         onSendFeedback = { sendSilverGrainFeedback(context, onShowMessage) },
@@ -160,6 +180,8 @@ private fun SettingsListContent(
     onExportLocalBackup: () -> Unit,
     onRequestClearCache: () -> Unit,
     onOpenLegalDoc: (LegalDocType) -> Unit,
+    onOpenPrivacyWeb: () -> Unit,
+    onOpenDeleteAccountWeb: () -> Unit,
     onRateApp: () -> Unit,
     onShareApp: () -> Unit,
     onSendFeedback: () -> Unit,
@@ -188,6 +210,7 @@ private fun SettingsListContent(
             onRequestLogout = onRequestLogout,
             onRequestDeleteAccount = onRequestDeleteAccount,
             onExportLocalBackup = onExportLocalBackup,
+            onOpenDeleteAccountWeb = onOpenDeleteAccountWeb,
         )
         SubscriptionSummaryCard(tier = tier, onOpenSubscription = onOpenSubscription)
         CalibrationCard(
@@ -209,6 +232,7 @@ private fun SettingsListContent(
             onExportLocalBackup = onExportLocalBackup,
             onRequestClearCache = onRequestClearCache,
             onOpenLegalDoc = onOpenLegalDoc,
+            onOpenPrivacyWeb = onOpenPrivacyWeb,
         )
         AboutAndGrowthCard(
             onRateApp = onRateApp,
@@ -498,11 +522,13 @@ private fun SettingsToggleRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DataAndPrivacyCard(
     onExportLocalBackup: () -> Unit,
     onRequestClearCache: () -> Unit,
     onOpenLegalDoc: (LegalDocType) -> Unit,
+    onOpenPrivacyWeb: () -> Unit,
 ) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -538,10 +564,14 @@ private fun DataAndPrivacyCard(
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 TextButton(
                     onClick = { onOpenLegalDoc(LegalDocType.PRIVACY) },
-                    modifier = Modifier.testTag("btn_privacy_policy"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_privacy_policy"),
                 ) {
                     Icon(imageVector = Icons.Default.Description, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
@@ -549,17 +579,28 @@ private fun DataAndPrivacyCard(
                 }
                 TextButton(
                     onClick = { onOpenLegalDoc(LegalDocType.TERMS) },
-                    modifier = Modifier.testTag("btn_terms_of_service"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_terms_of_service"),
                 ) {
                     Icon(imageVector = Icons.Default.Gavel, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.legal_terms_short), maxLines = 1)
+                }
+                TextButton(
+                    onClick = onOpenPrivacyWeb,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_settings_privacy_web"),
+                ) {
+                    Text(
+                        stringResource(R.string.legal_privacy_web_link),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AboutAndGrowthCard(
     onRateApp: () -> Unit,
@@ -567,6 +608,7 @@ private fun AboutAndGrowthCard(
     onSendFeedback: () -> Unit,
     onOpenLicenses: () -> Unit,
 ) {
+    val compactPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -579,18 +621,34 @@ private fun AboutAndGrowthCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onRateApp, modifier = Modifier.weight(1f).testTag("btn_rate_app")) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onRateApp,
+                    contentPadding = compactPadding,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("btn_rate_app"),
+                ) {
                     Icon(imageVector = Icons.Default.StarRate, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.action_rate), maxLines = 1)
                 }
-                OutlinedButton(onClick = onShareApp, modifier = Modifier.weight(1f).testTag("btn_share_app")) {
+                OutlinedButton(
+                    onClick = onShareApp,
+                    contentPadding = compactPadding,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("btn_share_app"),
+                ) {
                     Icon(imageVector = Icons.Default.Share, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.action_share), maxLines = 1)
                 }
-                OutlinedButton(onClick = onSendFeedback, modifier = Modifier.weight(1f).testTag("btn_send_feedback")) {
+                OutlinedButton(
+                    onClick = onSendFeedback,
+                    contentPadding = compactPadding,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("btn_send_feedback"),
+                ) {
                     Icon(imageVector = Icons.Default.Feedback, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.action_feedback), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -644,6 +702,7 @@ private fun DeveloperPreviewCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .clickable { expanded = !expanded }
                         .padding(vertical = 4.dp)
                         .testTag("dev_preview_toggle"),

@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">本地离线暗房</string>
     <string name="auth_hero_signup_title">创建银粒账号</string>
     <string name="auth_hero_signin_title">登录银粒</string>
-    <string name="auth_hero_play_desc" formatted="false">可选的加密云同步，跨设备同步您的 35mm 与 120 胶卷、帧记录、器材柜和校准参数。</string>
+    <string name="auth_hero_play_desc" formatted="false">可选的云同步，跨设备同步您的 35mm 与 120 胶卷、帧记录、器材柜和校准参数。</string>
     <string name="auth_hero_foss_desc" formatted="false">测光表、倒易律计时器与胶卷记录完全保存在本地，无云端账号也无任何追踪器。</string>
     <string name="auth_foss_card_title">FOSS 纯净离线模式</string>
     <string name="auth_foss_card_body">此开源版本不包含 Google Play 服务与 Firebase SDK。您可随时在设置中使用“导出本地备份”保存 JSON 档案。</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain 隐私政策</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain 以离线优先为设计原则。您的测光读数、胶卷记录、单帧笔记和相机器材均保存在设备本地。\n\n• FOSS 版本（F-Droid / GitHub）：零遥测、零分析、无 Google Play 服务、无网络账号依赖。\n\n• Google Play 版本：账号登录与云备份完全可选。登录后，您的加密备份快照与测光偏好仅存储在您私有用户 ID 下的独立 SilverGrain 数据库中。\n\n• 删除账号：您可随时在 设置 -&gt; 账号 -&gt; 删除 中永久删除您的云端账号与同步数据。</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain 以离线优先为设计原则。您的测光读数、胶卷记录、单帧笔记和相机器材均保存在设备本地。\n\n• FOSS 版本（F-Droid / GitHub）：零遥测、零分析、无 Google Play 服务、无网络账号依赖。\n\n• Google Play 版本：账号登录与云备份完全可选。登录后，您的备份快照与测光偏好将通过 TLS 传输，并使用 Google Cloud 静态加密存储在您私有用户 ID 下的独立 SilverGrain 数据库中。\n\n• 删除账号：您可随时在 设置 -&gt; 账号 -&gt; 删除 中永久删除您的云端账号与同步数据。</string>
+    <string name="legal_privacy_web_link">查看在线隐私政策</string>
+    <string name="legal_privacy_web_fallback">隐私政策：https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">账号删除说明与网页申请</string>
+    <string name="settings_delete_account_web_fallback">删除账号说明：https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">暂时无法导出文件。</string>
+    <string name="settings_export_backup_error">暂时无法导出本地备份。</string>
+    <string name="meter_log_frame_error">暂时无法保存单帧记录。</string>
+    <string name="logbook_action_error">暂时无法更新记录本。</string>
     <string name="legal_terms_title">SilverGrain 服务条款</string>
     <string name="legal_terms_body">SilverGrain 依据 Apache 2.0 许可证提供。\n\n• 光学与暗房指导：EV 读数、施瓦茨希尔德倒易律估算、超焦距计算及暗房建议仅作为胶片摄影的辅助工具。关键画面请务必包围曝光。\n\n• 订阅：Pro 功能可在本地或通过已启用的 Google Play 结算解锁。您可随时在 Google Play 中管理或取消订阅。</string>
     <string name="legal_licenses_title">开源许可</string>

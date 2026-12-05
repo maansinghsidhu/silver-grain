@@ -14,7 +14,7 @@ O SilverGrain não contém **SDKs de publicidade**, **análises comportamentais*
 A compilação `foss` (distribuída no F-Droid, IzzyOnDroid e GitHub Releases) possui **zero Google Play Services**, **zero SDKs do Firebase** e **zero dependência de contas**. Seus dados e backups JSON permanecem exclusivamente no seu aparelho.
 
 ## 4. Sincronização opcional na nuvem (variante `play`)
-Login e backup na nuvem são **100% opcionais**. Se optar por entrar com Google ou E-mail na versão Google Play, seus filmes criptografados e preferências são sincronizados apenas no banco Firestore isolado do SilverGrain (`silver-grain`). Você pode sair ou excluir sua conta e dados na nuvem a qualquer momento em **Ajustes → Conta → Excluir**.
+Login e backup na nuvem são **100% opcionais**. Se optar por entrar com Google ou E-mail na versão Google Play, seus filmes e preferências são transmitidos via TLS e armazenados com criptografia em repouso do Google Cloud no banco Firestore isolado do SilverGrain (`silver-grain`) sob seu ID privado. Você pode sair ou excluir sua conta e dados na nuvem a qualquer momento em **Ajustes → Conta → Excluir**.
 
 ## 5. Controle local e portabilidade
 Você mantém controle total dos seus dados:

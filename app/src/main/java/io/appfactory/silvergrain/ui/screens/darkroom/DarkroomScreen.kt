@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -95,6 +96,7 @@ fun DarkroomScreen(
         modifier =
             modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -528,7 +530,7 @@ private fun AiAdvisorSection(
             }
             OutlinedTextField(
                 value = uiState.advisorSceneNotes,
-                onValueChange = onNotesChange,
+                onValueChange = { onNotesChange(it.take(MAX_SCENE_NOTES_LEN)) },
                 label = { Text(stringResource(R.string.darkroom_advisor_notes_label)) },
                 maxLines = 2,
                 modifier = Modifier.fillMaxWidth().testTag("ai_scene_notes"),
@@ -578,6 +580,8 @@ private fun AdvisorResultCard(advice: AdvisorRecommendation) {
         }
     }
 }
+
+private const val MAX_SCENE_NOTES_LEN = 500
 
 @Composable
 private fun AdvisorLine(

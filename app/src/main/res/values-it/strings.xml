@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title" formatted="false">Camera oscura 100% offline</string>
     <string name="auth_hero_signup_title">Crea account SilverGrain</string>
     <string name="auth_hero_signin_title">Accedi a SilverGrain</string>
-    <string name="auth_hero_play_desc" formatted="false">Sincronizzazione cloud cifrata opzionale per rullini 35mm e 120, scatti, corredo e calibrazione.</string>
+    <string name="auth_hero_play_desc" formatted="false">Sincronizzazione cloud opzionale per rullini 35mm e 120, scatti, corredo e calibrazione.</string>
     <string name="auth_hero_foss_desc" formatted="false">Esposimetro, timer di reciprocità e registro vivono al 100% sul dispositivo senza account cloud né tracker.</string>
     <string name="auth_foss_card_title">Modalità FOSS puramente offline</string>
     <string name="auth_foss_card_body">Questa build open source esclude Google Play Services e SDK Firebase. Usa Esporta backup locale nelle Impostazioni per salvare un archivio JSON.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">Informativa sulla privacy di SilverGrain</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain è progettato offline-first. Letture esposimetriche, rullini, note di scatto e corredo restano salvati localmente sul dispositivo.\n\n• Versioni FOSS (F-Droid / GitHub): Zero telemetria, zero analisi, zero Google Play Services e nessuna dipendenza da account di rete.\n\n• Versioni Google Play: Accesso e backup cloud sono al 100% opzionali. Quando connesso, il backup cifrato e le preferenze sono salvati solo nel database isolato di SilverGrain sotto il tuo ID privato.\n\n• Eliminazione account: Puoi eliminare definitivamente il tuo account e i dati cloud in qualsiasi momento da Impostazioni -&gt; Account -&gt; Elimina.</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain è progettato offline-first. Letture esposimetriche, rullini, note di scatto e corredo restano salvati localmente sul dispositivo.\n\n• Versioni FOSS (F-Droid / GitHub): Zero telemetria, zero analisi, zero Google Play Services e nessuna dipendenza da account di rete.\n\n• Versioni Google Play: Accesso e backup cloud sono al 100% opzionali. Quando connesso, il backup e le preferenze sono trasmessi tramite TLS e salvati con crittografia a riposo di Google Cloud nel database isolato di SilverGrain sotto il tuo ID privato.\n\n• Eliminazione account: Puoi eliminare definitivamente il tuo account e i dati cloud in qualsiasi momento da Impostazioni -&gt; Account -&gt; Elimina.</string>
+    <string name="legal_privacy_web_link">Visualizza informativa sulla privacy online</string>
+    <string name="legal_privacy_web_fallback">Informativa sulla privacy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Info e richiesta web eliminazione account</string>
+    <string name="settings_delete_account_web_fallback">Eliminazione account: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">Impossibile esportare il file al momento.</string>
+    <string name="settings_export_backup_error">Impossibile esportare il backup locale al momento.</string>
+    <string name="meter_log_frame_error">Impossibile salvare lo scatto al momento.</string>
+    <string name="logbook_action_error">Impossibile aggiornare il registro al momento.</string>
     <string name="legal_terms_title">Termini di servizio di SilverGrain</string>
     <string name="legal_terms_body">SilverGrain è fornito sotto licenza Apache 2.0.\n\n• Supporto ottico e camera oscura: Valori EV, stime di reciprocità Schwarzschild, calcoli iperfocali e consigli di sviluppo assistono il flusso analogico. Esegui il bracketing per scatti critici.\n\n• Abbonamenti: Le funzioni Pro si sbloccano localmente o tramite Google Play Billing quando attivo. Gestisci o annulla in qualsiasi momento su Google Play.</string>
     <string name="legal_licenses_title">Licenze open source</string>

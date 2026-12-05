@@ -36,6 +36,10 @@ import io.appfactory.silvergrain.domain.FilmFormat
 import io.appfactory.silvergrain.domain.FilmStockCatalog
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
 
+private const val MAX_ROLL_TEXT_LEN = 80
+private const val MAX_MOUNT_LEN = 60
+private const val MAX_LAB_NOTES_LEN = 500
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NewFilmRollDialog(
@@ -82,12 +86,12 @@ fun NewFilmRollDialog(
                 pushStops = pushStops,
                 camera = camera,
                 lens = lens,
-                onTitleChange = { title = it },
+                onTitleChange = { title = it.take(MAX_ROLL_TEXT_LEN) },
                 onPickStock = { showStockPicker = true },
                 onFormatSelect = { formatName = it.name },
                 onPushSelect = { pushStops = it },
-                onCameraChange = { camera = it },
-                onLensChange = { lens = it },
+                onCameraChange = { camera = it.take(MAX_ROLL_TEXT_LEN) },
+                onLensChange = { lens = it.take(MAX_ROLL_TEXT_LEN) },
             )
         },
         confirmButton = {
@@ -237,21 +241,21 @@ fun AddGearBodyDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it.take(MAX_ROLL_TEXT_LEN) },
                     label = { Text(stringResource(R.string.logbook_dialog_gear_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("dialog_gear_name"),
                 )
                 OutlinedTextField(
                     value = lens,
-                    onValueChange = { lens = it },
+                    onValueChange = { lens = it.take(MAX_ROLL_TEXT_LEN) },
                     label = { Text(stringResource(R.string.logbook_dialog_default_lens_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = mount,
-                    onValueChange = { mount = it },
+                    onValueChange = { mount = it.take(MAX_MOUNT_LEN) },
                     label = { Text(stringResource(R.string.logbook_dialog_lens_mount_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -323,7 +327,7 @@ fun ArchiveRollDialog(
                 }
                 OutlinedTextField(
                     value = notes,
-                    onValueChange = { notes = it },
+                    onValueChange = { notes = it.take(MAX_LAB_NOTES_LEN) },
                     label = { Text(stringResource(R.string.logbook_dialog_archive_notes_label)) },
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),

@@ -15,8 +15,8 @@ enum class LegalDocType(
                 "• FOSS Builds (F-Droid / GitHub): Zero telemetry, zero analytics, zero Google Play " +
                 "Services, and zero network account dependencies.\n\n" +
                 "• Google Play Builds: Account sign-in and Cloud Backup are 100% optional. When signed in, " +
-                "your encrypted backup snapshot and meter preferences are stored solely in SilverGrain's " +
-                "isolated database under your private user ID.\n\n" +
+                "your backup snapshot and meter preferences are transmitted over TLS and stored with " +
+                "Google Cloud encryption at rest in SilverGrain's isolated database under your private user ID.\n\n" +
                 "• Account Deletion: You may permanently delete your cloud account and synced cloud data " +
                 "at any time from Settings -> Account -> Delete Account.",
     ),

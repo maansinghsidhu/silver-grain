@@ -1,16 +1,14 @@
 package io.appfactory.silvergrain.ui.screens.settings
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -28,34 +26,80 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.platform.AuthProvider
+
+internal const val STUDIO_PRIVACY_POLICY_URL =
+    "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain"
+internal const val STUDIO_DELETE_ACCOUNT_URL =
+    "https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain"
+private const val MAX_REAUTH_PASSWORD_LEN = 128
+
+internal fun openStudioHubUrl(
+    context: Context,
+    url: String,
+    fallbackMessage: String,
+    onShowMessage: (String) -> Unit,
+) {
+    val opened =
+        runCatching {
+            val intent =
+                Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    if (!opened) {
+        onShowMessage(fallbackMessage)
+    }
+}
 
 @Composable
 fun LegalDocumentDialog(
     docType: LegalDocType,
+    onShowMessage: (String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(docType.titleRes)) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
                     text = stringResource(docType.bodyRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (docType == LegalDocType.PRIVACY) {
+                    TextButton(
+                        onClick = {
+                            openStudioHubUrl(
+                                context = context,
+                                url = STUDIO_PRIVACY_POLICY_URL,
+                                fallbackMessage = context.getString(R.string.legal_privacy_web_fallback),
+                                onShowMessage = onShowMessage,
+                            )
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("btn_privacy_web_link"),
+                    ) {
+                        Text(stringResource(R.string.legal_privacy_web_link))
+                    }
+                }
             }
         },
         confirmButton = {
@@ -100,8 +144,10 @@ fun DeleteAccountStepDialog(
     isBusy: Boolean,
     onNextStep: () -> Unit,
     onConfirmDelete: () -> Unit,
+    onShowMessage: (String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
         title = {
@@ -117,17 +163,35 @@ fun DeleteAccountStepDialog(
             )
         },
         text = {
-            Text(
-                text =
-                    stringResource(
-                        if (step == 1) {
-                            R.string.settings_delete_account_body_step1
-                        } else {
-                            R.string.settings_delete_account_body_step2
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text =
+                        stringResource(
+                            if (step == 1) {
+                                R.string.settings_delete_account_body_step1
+                            } else {
+                                R.string.settings_delete_account_body_step2
+                            },
+                        ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (step == 1) {
+                    TextButton(
+                        onClick = {
+                            openStudioHubUrl(
+                                context = context,
+                                url = STUDIO_DELETE_ACCOUNT_URL,
+                                fallbackMessage = context.getString(R.string.settings_delete_account_web_fallback),
+                                onShowMessage = onShowMessage,
+                            )
                         },
-                    ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+                        enabled = !isBusy,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("btn_delete_account_web_link"),
+                    ) {
+                        Text(stringResource(R.string.settings_delete_account_web_link))
+                    }
+                }
+            }
         },
         confirmButton = {
             if (step == 1) {
@@ -172,19 +236,14 @@ fun ReauthBeforeDeleteDialog(
     onDismiss: () -> Unit,
 ) {
     var password by rememberSaveable { mutableStateOf("") }
-    BackHandler(enabled = !isBusy, onBack = onDismiss)
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.56f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = { if (!isBusy) onDismiss() },
-                ).imePadding()
-                .padding(24.dp),
-        contentAlignment = Alignment.Center,
+    Dialog(
+        onDismissRequest = { if (!isBusy) onDismiss() },
+        properties =
+            DialogProperties(
+                dismissOnBackPress = !isBusy,
+                dismissOnClickOutside = !isBusy,
+                usePlatformDefaultWidth = false,
+            ),
     ) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
@@ -192,11 +251,8 @@ fun ReauthBeforeDeleteDialog(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
+                    .padding(horizontal = 24.dp)
+                    .imePadding(),
         ) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
@@ -221,7 +277,7 @@ fun ReauthBeforeDeleteDialog(
                 if (provider != AuthProvider.GOOGLE_FIREBASE) {
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = { password = it.take(MAX_REAUTH_PASSWORD_LEN) },
                         label = { Text(stringResource(R.string.settings_reauth_current_password)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,

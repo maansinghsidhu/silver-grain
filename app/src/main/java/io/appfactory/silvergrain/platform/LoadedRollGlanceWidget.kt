@@ -13,6 +13,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
@@ -30,8 +31,10 @@ import io.appfactory.silvergrain.MainActivity
 import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.SilverGrainDatabase
 import io.appfactory.silvergrain.domain.FilmStockCatalog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class LoadedRollGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(
@@ -150,4 +153,16 @@ private fun LoadedRollWidgetContent(
 
 class LoadedRollWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LoadedRollGlanceWidget()
+}
+
+internal suspend fun updateLoadedRollWidgetSafely(appContext: Context) {
+    try {
+        LoadedRollGlanceWidget().updateAll(appContext)
+    } catch (err: CancellationException) {
+        throw err
+    } catch (_: IOException) {
+        // Non-fatal widget refresh failure
+    } catch (_: IllegalStateException) {
+        // Non-fatal Glance state failure
+    }
 }

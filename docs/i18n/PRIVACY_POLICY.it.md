@@ -14,7 +14,7 @@ SilverGrain non contiene **SDK pubblicitari**, **analisi comportamentali** né *
 La build open source `foss` (su F-Droid, IzzyOnDroid e GitHub Releases) include **zero Google Play Services**, **zero SDK Firebase** e **nessuna dipendenza da account cloud**. Tutti i dati e i backup JSON restano sul tuo dispositivo.
 
 ## 4. Sincronizzazione cloud opzionale (variante `play`)
-Accesso e backup cloud sono al **100% opzionali**. Se accedi con Google o Email su Google Play, i tuoi dati cifrati vengono sincronizzati solo nel database Firestore isolato di SilverGrain (`silver-grain`). Puoi uscire o eliminare l'account e i dati cloud in qualsiasi momento da **Impostazioni → Account → Elimina**.
+Accesso e backup cloud sono al **100% opzionali**. Se accedi con Google o Email su Google Play, i tuoi rullini e le preferenze vengono trasmessi tramite TLS e salvati con crittografia a riposo di Google Cloud nel database Firestore isolato di SilverGrain (`silver-grain`) sotto il tuo ID privato. Puoi uscire o eliminare l'account e i dati cloud in qualsiasi momento da **Impostazioni → Account → Elimina**.
 
 ## 5. Controllo locale e portabilità dei dati
 Mantieni sempre il pieno controllo:

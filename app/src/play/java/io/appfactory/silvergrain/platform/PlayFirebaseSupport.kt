@@ -8,6 +8,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -37,10 +38,12 @@ import kotlin.coroutines.resumeWithException
 
 private val Context.playPreviewAccountStore: DataStore<Preferences> by preferencesDataStore(
     name = "silvergrain_play_account_preview",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
 private val Context.playCloudSyncStore: DataStore<Preferences> by preferencesDataStore(
     name = "silvergrain_play_cloud_sync",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
 internal object PlayFirebaseEnv {

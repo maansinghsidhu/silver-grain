@@ -253,13 +253,25 @@ class PlatformAccountAuthRepository(
 
     override suspend fun signOut() {
         if (isLiveFirebaseReady()) {
-            runCatching { tenantAuth().signOut() }
+            try {
+                tenantAuth().signOut()
+            } catch (err: CancellationException) {
+                throw err
+            } catch (_: IllegalStateException) {
+                // FirebaseAuth unavailable or missing tenant
+            } catch (_: SecurityException) {
+                // Play Services security provider unavailable
+            }
             try {
                 CredentialManager.create(appContext).clearCredentialState(ClearCredentialStateRequest())
             } catch (err: CancellationException) {
                 throw err
             } catch (_: ClearCredentialException) {
                 // Credential state already cleared or unavailable
+            } catch (_: IllegalStateException) {
+                // CredentialManager unavailable
+            } catch (_: SecurityException) {
+                // CredentialManager blocked by security provider
             }
         }
         lastVerifiedAuthElapsedMs = -1L
@@ -271,7 +283,16 @@ class PlatformAccountAuthRepository(
         if (!isLiveFirebaseReady()) {
             return deletePreviewAccount(beforeAuthDelete)
         }
-        val user = tenantAuth().currentUser
+        val user =
+            try {
+                tenantAuth().currentUser
+            } catch (err: CancellationException) {
+                throw err
+            } catch (_: IllegalStateException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
         return if (user == null) {
             DeleteAccountResult.Failure("No signed-in cloud account found.")
         } else {

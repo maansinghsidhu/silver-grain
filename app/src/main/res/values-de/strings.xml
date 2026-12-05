@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">Offline-First-Dunkelkammer</string>
     <string name="auth_hero_signup_title">SilverGrain-Konto erstellen</string>
     <string name="auth_hero_signin_title">Bei SilverGrain anmelden</string>
-    <string name="auth_hero_play_desc" formatted="false">Optionale verschlüsselte Cloud-Synchronisation für deine 35mm- &amp; 120-Filme, Bilder, Kameras und Kalibrierung.</string>
+    <string name="auth_hero_play_desc" formatted="false">Optionale Cloud-Synchronisation für deine 35mm- &amp; 120-Filme, Bilder, Kameras und Kalibrierung.</string>
     <string name="auth_hero_foss_desc" formatted="false">Belichtungsmesser, Schwarzschild-Timer und Filmbuch bleiben 100% lokal ohne Cloud-Konten oder Tracker.</string>
     <string name="auth_foss_card_title">Reiner FOSS-Offline-Modus</string>
     <string name="auth_foss_card_body">Dieser Open-Source-Build verzichtet auf Google Play Services und Firebase-SDKs. Nutze Lokales Backup exportieren in den Einstellungen für ein JSON-Archiv.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain-Datenschutzerklärung</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain ist offline-first konzipiert. Deine Messwerte, Filme, Bildnotizen und Kameradaten werden lokal auf deinem Gerät gespeichert.\n\n• FOSS-Builds (F-Droid / GitHub): Keine Telemetrie, keine Analysen, keine Google Play Services und keine Netzwerkkonto-Abhängigkeiten.\n\n• Google-Play-Builds: Anmeldung und Cloud-Backup sind zu 100% optional. Bei Anmeldung werden dein verschlüsseltes Backup und deine Einstellungen ausschließlich in der isolierten SilverGrain-Datenbank unter deiner privaten Nutzer-ID gespeichert.\n\n• Kontolöschung: Du kannst dein Cloud-Konto und synchronisierte Cloud-Daten jederzeit unter Einstellungen -&gt; Konto -&gt; Löschen entfernen.</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain ist offline-first konzipiert. Deine Messwerte, Filme, Bildnotizen und Kameradaten werden lokal auf deinem Gerät gespeichert.\n\n• FOSS-Builds (F-Droid / GitHub): Keine Telemetrie, keine Analysen, keine Google Play Services und keine Netzwerkkonto-Abhängigkeiten.\n\n• Google-Play-Builds: Anmeldung und Cloud-Backup sind zu 100% optional. Bei Anmeldung werden dein Backup und deine Einstellungen per TLS übertragen und mit Google-Cloud-Verschlüsselung im Ruhezustand in der isolierten SilverGrain-Datenbank unter deiner privaten Nutzer-ID gespeichert.\n\n• Kontolöschung: Du kannst dein Cloud-Konto und synchronisierte Cloud-Daten jederzeit unter Einstellungen -&gt; Konto -&gt; Löschen entfernen.</string>
+    <string name="legal_privacy_web_link">Datenschutzerklärung online ansehen</string>
+    <string name="legal_privacy_web_fallback">Datenschutzerklärung: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Infos &amp; Web-Antrag zur Kontolöschung</string>
+    <string name="settings_delete_account_web_fallback">Kontolöschung: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">Datei konnte derzeit nicht exportiert werden.</string>
+    <string name="settings_export_backup_error">Lokales Backup konnte derzeit nicht exportiert werden.</string>
+    <string name="meter_log_frame_error">Bild konnte derzeit nicht gespeichert werden.</string>
+    <string name="logbook_action_error">Logbuch konnte derzeit nicht aktualisiert werden.</string>
     <string name="legal_terms_title">SilverGrain-Nutzungsbedingungen</string>
     <string name="legal_terms_body">SilverGrain steht unter der Apache-Lizenz 2.0.\n\n• Optische &amp; Labor-Hinweise: EV-Werte, Schwarzschild-Schätzungen, Hyperfokal-Berechnungen und Dunkelkammer-Tipps unterstützen deinen analogen Workflow. Belichte kritische Motive stets als Reihe.\n\n• Abonnements: Pro-Funktionen werden lokal oder über Google Play Billing freigeschaltet, sofern aktiv. Abos lassen sich jederzeit in Google Play verwalten oder kündigen.</string>
     <string name="legal_licenses_title">Open-Source-Lizenzen</string>

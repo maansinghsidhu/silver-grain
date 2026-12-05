@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">غرفة مظلمة محلية بالكامل</string>
     <string name="auth_hero_signup_title">إنشاء حساب سيلفر غرين</string>
     <string name="auth_hero_signin_title">تسجيل الدخول إلى سيلفر غرين</string>
-    <string name="auth_hero_play_desc" formatted="false">مزامنة سحابية مشفرة اختيارية للفات 35mm و120 والإطارات وخزانة الكاميرات ومعايرة المقياس.</string>
+    <string name="auth_hero_play_desc" formatted="false">مزامنة سحابية اختيارية للفات 35mm و120 والإطارات وخزانة الكاميرات ومعايرة المقياس.</string>
     <string name="auth_hero_foss_desc" formatted="false">مقياس الإضاءة ومؤقت التبادلية وسجل الأفلام تعمل 100% محلياً بدون حسابات سحابية أو متتبعات.</string>
     <string name="auth_foss_card_title">وضع FOSS بدون اتصال تماماً</string>
     <string name="auth_foss_card_body">يستثني هذا الإصدار مفتوح المصدر خدمات Google Play وحزم Firebase. استخدم تصدير النسخ الاحتياطي المحلي في الإعدادات لحفظ أرشيف JSON في أي وقت.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">سياسة خصوصية SilverGrain</string>
-    <string name="legal_privacy_body" formatted="false">صُمم SilverGrain للعمل بدون اتصال أولاً. تبقى قراءات مقياس الإضاءة ولفات الأفلام وملاحظات الإطارات ومعدات الكاميرا مخزنة محلياً على جهازك.\n\n• إصدارات FOSS (F-Droid / GitHub): صفر قياس عن بُعد، صفر تحليلات، بدون خدمات Google Play وبدون اعتماد على حسابات الشبكة.\n\n• إصدارات Google Play: تسجيل الدخول والنسخ السحابي اختياريان بنسبة 100%. عند تسجيل الدخول، تُحفظ نسختك المشفرة وتفضيلاتك فقط في قاعدة بيانات SilverGrain المعزولة تحت معرّفك الخاص.\n\n• حذف الحساب: يمكنك حذف حسابك السحابي وبياناتك المتزامنة نهائياً في أي وقت من الإعدادات -&gt; الحساب -&gt; حذف.</string>
+    <string name="legal_privacy_body" formatted="false">صُمم SilverGrain للعمل بدون اتصال أولاً. تبقى قراءات مقياس الإضاءة ولفات الأفلام وملاحظات الإطارات ومعدات الكاميرا مخزنة محلياً على جهازك.\n\n• إصدارات FOSS (F-Droid / GitHub): صفر قياس عن بُعد، صفر تحليلات، بدون خدمات Google Play وبدون اعتماد على حسابات الشبكة.\n\n• إصدارات Google Play: تسجيل الدخول والنسخ السحابي اختياريان بنسبة 100%. عند تسجيل الدخول، تُنقل نسختك وتفضيلاتك عبر TLS وتُحفظ بتشفير Google Cloud أثناء التخزين في قاعدة بيانات SilverGrain المعزولة تحت معرّفك الخاص.\n\n• حذف الحساب: يمكنك حذف حسابك السحابي وبياناتك المتزامنة نهائياً في أي وقت من الإعدادات -&gt; الحساب -&gt; حذف.</string>
+    <string name="legal_privacy_web_link">عرض سياسة الخصوصية عبر الإنترنت</string>
+    <string name="legal_privacy_web_fallback">سياسة الخصوصية: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">معلومات وطلب حذف الحساب عبر الويب</string>
+    <string name="settings_delete_account_web_fallback">حذف الحساب: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">تعذر تصدير الملف حالياً.</string>
+    <string name="settings_export_backup_error">تعذر تصدير النسخة الاحتياطية المحلية حالياً.</string>
+    <string name="meter_log_frame_error">تعذر حفظ الإطار حالياً.</string>
+    <string name="logbook_action_error">تعذر تحديث سجل الأفلام حالياً.</string>
     <string name="legal_terms_title">شروط خدمة SilverGrain</string>
     <string name="legal_terms_body">يتوفر SilverGrain بموجب رخصة Apache 2.0.\n\n• الإرشاد البصري والغرفة المظلمة: قراءات EV وتقديرات تبادلية شفارتزشيلد وحسابات المسافة الفائقة وتوصيات التحميض أدوات مساعدة لتصويرك التناظري. قم دائماً بالتعريض المتدرج للقطات الحرجة.\n\n• الاشتراكات: تُفتح ميزات Pro محلياً أو عبر فواتير Google Play عند التفعيل. يمكن إدارة الاشتراكات أو إلغاؤها في أي وقت عبر Google Play.</string>
     <string name="legal_licenses_title">تراخيص المصدر المفتوح</string>

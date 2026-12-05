@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +59,7 @@ fun AccountAndSyncCard(
     onRequestLogout: () -> Unit,
     onRequestDeleteAccount: () -> Unit,
     onExportLocalBackup: () -> Unit,
+    onOpenDeleteAccountWeb: () -> Unit = {},
 ) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -113,6 +116,18 @@ fun AccountAndSyncCard(
                         onSyncNow = onSyncNow,
                         onRequestLogout = onRequestLogout,
                         onRequestDeleteAccount = onRequestDeleteAccount,
+                    )
+                }
+            }
+            if (capabilities.isSignInSupported) {
+                TextButton(
+                    onClick = onOpenDeleteAccountWeb,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_account_delete_web"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_delete_account_web_link),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

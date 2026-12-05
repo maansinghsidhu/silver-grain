@@ -19,13 +19,16 @@ import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.AuthCapabilities
 import io.appfactory.silvergrain.platform.AuthProvider
+import io.appfactory.silvergrain.platform.DistributionInfo
 import io.appfactory.silvergrain.ui.AppRoot
 import io.appfactory.silvergrain.ui.screens.auth.AuthScreen
 import io.appfactory.silvergrain.ui.screens.subscription.SubscriptionScreen
 import io.appfactory.silvergrain.ui.theme.SilverGrainTheme
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +41,16 @@ import org.robolectric.annotation.Config
 class AuthSyncAndSubscriptionTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun setUp() {
+        AppContainer.resetForTests()
+    }
+
+    @After
+    fun tearDown() {
+        AppContainer.resetForTests()
+    }
 
     @Test
     fun authScreen_playMode_togglesModePasswordVisibilityResetAndGoogleSignIn() {
@@ -350,6 +363,56 @@ class AuthSyncAndSubscriptionTest {
         assertEquals(1, termsCalls)
         assertEquals(1, backCalls)
         assertTrue(messages.any { it.contains("SilverGrain Pro") })
+
+        val manageNodes = composeRule.onAllNodesWithTag("btn_manage_subscription").fetchSemanticsNodes()
+        if (DistributionInfo.IS_FOSS) {
+            assertEquals(0, manageNodes.size)
+        } else {
+            assertEquals(1, manageNodes.size)
+        }
+    }
+
+    @Test
+    fun settings_studioHubPrivacyAndDeleteAccountLinks_areDisplayedAndInteractive() {
+        val fakeAuth =
+            FakeAccountAuthRepository(
+                initialAccount =
+                    AccountState.SignedIn(
+                        uid = "uid-links",
+                        displayName = "Henri Cartier",
+                        email = "henri@silvergrain.app",
+                        provider = AuthProvider.EMAIL_FIREBASE,
+                    ),
+                capabilities = playAuthCapabilities(),
+            )
+        val container =
+            AppContainer(
+                context = RuntimeEnvironment.getApplication(),
+                entitlementRepositoryOverride = FakeEntitlementRepository(),
+                accountAuthRepositoryOverride = fakeAuth,
+                cloudSyncRepositoryOverride = FakeCloudSyncRepository(),
+            )
+
+        composeRule.setContent {
+            AppRoot(
+                initialRoute = MainActivity.ROUTE_SETTINGS,
+                containerOverride = container,
+            )
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("btn_settings_privacy_web").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_account_delete_web").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithTag("btn_privacy_policy").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("btn_privacy_web_link").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Close").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("btn_delete_account").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("btn_delete_account_web_link").assertIsDisplayed().performClick()
     }
 
     @Test

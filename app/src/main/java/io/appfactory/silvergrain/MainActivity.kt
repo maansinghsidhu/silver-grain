@@ -28,7 +28,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        startRouteState.value = extractRoute(intent)
+        if (savedInstanceState == null) {
+            startRouteState.value = extractAndConsumeRoute(intent)
+        }
         setContent {
             var isDarkSystemBar by remember { mutableStateOf(true) }
             LaunchedEffect(isDarkSystemBar) {
@@ -51,14 +53,18 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        startRouteState.value = extractRoute(intent)
+        startRouteState.value = extractAndConsumeRoute(intent)
         routeTriggerState.intValue += 1
     }
 
-    private fun extractRoute(intent: Intent?): String =
-        intent?.getStringExtra(EXTRA_START_ROUTE)?.takeIf {
-            it in setOf(ROUTE_METER, ROUTE_LOGBOOK, ROUTE_DARKROOM, ROUTE_SETTINGS)
-        } ?: ROUTE_METER
+    private fun extractAndConsumeRoute(intent: Intent?): String {
+        val route =
+            intent?.getStringExtra(EXTRA_START_ROUTE)?.takeIf {
+                it in setOf(ROUTE_METER, ROUTE_LOGBOOK, ROUTE_DARKROOM, ROUTE_SETTINGS)
+            } ?: ROUTE_METER
+        intent?.removeExtra(EXTRA_START_ROUTE)
+        return route
+    }
 
     companion object {
         const val EXTRA_START_ROUTE = "extra_start_route"

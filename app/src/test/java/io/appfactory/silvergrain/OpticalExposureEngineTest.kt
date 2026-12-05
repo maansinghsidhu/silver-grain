@@ -391,4 +391,29 @@ class OpticalExposureEngineTest {
         assertTrue(daylight800T.filterGuidance.contains("85B warming filter"))
         assertTrue(daylight800T.filterGuidance.contains("3200K"))
     }
+
+    @Test
+    fun opticalEngine_handlesNaNAndInfiniteInputsSafely() {
+        val hp5 = FilmStockCatalog.findById("ilford-hp5-plus")
+        val luxNan = OpticalExposureEngine.ev100ToLux(Double.NaN, Double.POSITIVE_INFINITY)
+        assertTrue(luxNan.isFinite() && luxNan > 0.0)
+
+        val recNan = OpticalExposureEngine.calculateReciprocity(Double.NaN, hp5)
+        assertTrue(recNan.correctedSeconds.isFinite() && recNan.correctedSeconds > 0.0)
+        assertTrue(recNan.addedStops.isFinite() && recNan.addedStops >= 0.0)
+
+        val recInf = OpticalExposureEngine.calculateReciprocity(Double.POSITIVE_INFINITY, hp5)
+        assertTrue(recInf.correctedSeconds.isFinite() && recInf.correctedSeconds > 0.0)
+        assertTrue(recInf.addedStops.isFinite() && recInf.addedStops >= 0.0)
+
+        val dofNan =
+            OpticalExposureEngine.calculateDepthOfField(
+                focalLengthMm = Double.NaN,
+                aperture = Double.NEGATIVE_INFINITY,
+                focusDistanceMeters = Double.NaN,
+                format = FilmFormat.FORMAT_35MM,
+            )
+        assertTrue(dofNan.hyperfocalMeters.isFinite())
+        assertTrue(dofNan.nearLimitMeters.isFinite())
+    }
 }

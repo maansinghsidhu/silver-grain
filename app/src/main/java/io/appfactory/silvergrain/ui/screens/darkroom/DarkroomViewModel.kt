@@ -64,7 +64,7 @@ data class DarkroomUiState(
     val correctedTimerSeconds: Int
         get() {
             val raw = reciprocity.correctedSeconds
-            return raw.roundToInt().coerceAtLeast(1)
+            return if (raw.isFinite()) raw.roundToInt().coerceAtLeast(1) else 1
         }
 
     val dofResult: DepthOfFieldResult
@@ -105,7 +105,8 @@ class DarkroomViewModel(
 
     fun setMeteredSeconds(seconds: Double) {
         stopTimer()
-        val clamped = seconds.coerceIn(1.0, 240.0)
+        val safeSeconds = if (seconds.isFinite()) seconds else 1.0
+        val clamped = safeSeconds.coerceIn(1.0, 240.0)
         _uiState.update { state ->
             val updated = state.copy(meteredSeconds = clamped, timerCompleted = false)
             val secs = updated.correctedTimerSeconds
@@ -176,7 +177,7 @@ class DarkroomViewModel(
     }
 
     fun setAdvisorNotes(notes: String) {
-        _uiState.update { it.copy(advisorSceneNotes = notes) }
+        _uiState.update { it.copy(advisorSceneNotes = notes.take(MAX_ADVISOR_NOTES_LEN)) }
     }
 
     fun requestAdvice(
@@ -211,5 +212,9 @@ class DarkroomViewModel(
         timerJob?.cancel()
         timerJob = null
         _uiState.update { it.copy(timerRunning = false) }
+    }
+
+    private companion object {
+        const val MAX_ADVISOR_NOTES_LEN = 500
     }
 }

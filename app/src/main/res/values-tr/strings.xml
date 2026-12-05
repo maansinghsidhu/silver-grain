@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">Tamamen Çevrimdışı Karanlık Oda</string>
     <string name="auth_hero_signup_title">SilverGrain Hesabı Oluştur</string>
     <string name="auth_hero_signin_title">SilverGrain\'e Giriş Yap</string>
-    <string name="auth_hero_play_desc" formatted="false">35mm ve 120 film rulolarınız, kareleriniz, ekipman dolabınız ve pozometre kalibrasyonunuz için isteğe bağlı şifreli bulut eşitlemesi.</string>
+    <string name="auth_hero_play_desc" formatted="false">35mm ve 120 film rulolarınız, kareleriniz, ekipman dolabınız ve pozometre kalibrasyonunuz için isteğe bağlı bulut eşitlemesi.</string>
     <string name="auth_hero_foss_desc" formatted="false">Pozometreniz, resiprosite sayacınız ve film günlüğünüz bulut hesabı veya izleyici olmadan %100 yerel olarak çalışır.</string>
     <string name="auth_foss_card_title">FOSS Saf Çevrimdışı Mod</string>
     <string name="auth_foss_card_body">Bu açık kaynaklı derleme Google Play Hizmetlerini ve Firebase SDK\'larını içermez. İstediğiniz zaman JSON arşivi kaydetmek için Ayarlar\'da Yerel Yedeği Dışa Aktar\'ı kullanın.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain Gizlilik Politikası</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain çevrimdışı öncelikli olarak geliştirilmiştir. Pozometre ölçümleriniz, film rulolarınız, kare notlarınız ve kamera ekipmanınız cihazınızda yerel olarak saklanır.\n\n• FOSS Derlemeleri (F-Droid / GitHub): Sıfır telemetri, sıfır analiz, sıfır Google Play Hizmetleri ve sıfır ağ hesabı bağımlılığı.\n\n• Google Play Derlemeleri: Hesap girişi ve Bulut Yedekleme %100 isteğe bağlıdır. Giriş yapıldığında şifrelenmiş yedeğiniz ve tercihleriniz yalnızca özel kullanıcı kimliğiniz altında SilverGrain\'in yalıtılmış veritabanında saklanır.\n\n• Hesap Silme: Bulut hesabınızı ve eşitlenen verilerinizi istediğiniz zaman Ayarlar -&gt; Hesap -&gt; Sil üzerinden kalıcı olarak silebilirsiniz.</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain çevrimdışı öncelikli olarak geliştirilmiştir. Pozometre ölçümleriniz, film rulolarınız, kare notlarınız ve kamera ekipmanınız cihazınızda yerel olarak saklanır.\n\n• FOSS Derlemeleri (F-Droid / GitHub): Sıfır telemetri, sıfır analiz, sıfır Google Play Hizmetleri ve sıfır ağ hesabı bağımlılığı.\n\n• Google Play Derlemeleri: Hesap girişi ve Bulut Yedekleme %100 isteğe bağlıdır. Giriş yapıldığında yedeğiniz ve tercihleriniz TLS üzerinden iletilir ve özel kullanıcı kimliğiniz altında SilverGrain\'in yalıtılmış veritabanında Google Cloud durağan şifrelemesiyle saklanır.\n\n• Hesap Silme: Bulut hesabınızı ve eşitlenen verilerinizi istediğiniz zaman Ayarlar -&gt; Hesap -&gt; Sil üzerinden kalıcı olarak silebilirsiniz.</string>
+    <string name="legal_privacy_web_link">Çevrimiçi Gizlilik Politikasını Görüntüle</string>
+    <string name="legal_privacy_web_fallback">Gizlilik politikası: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Hesap Silme Bilgisi ve Web Talebi</string>
+    <string name="settings_delete_account_web_fallback">Hesap silme bilgisi: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">Dosya şu anda dışa aktarılamıyor.</string>
+    <string name="settings_export_backup_error">Yerel yedek şu anda dışa aktarılamıyor.</string>
+    <string name="meter_log_frame_error">Kare şu anda kaydedilemiyor.</string>
+    <string name="logbook_action_error">Kayıt defteri şu anda güncellenemiyor.</string>
     <string name="legal_terms_title">SilverGrain Hizmet Koşulları</string>
     <string name="legal_terms_body">SilverGrain Apache Lisansı 2.0 kapsamında sunulmaktadır.\n\n• Optik ve Karanlık Oda Rehberliği: EV ölçümleri, Schwarzschild resiprosite tahminleri, hiperfokal hesaplamalar ve karanlık oda önerileri analog fotoğrafçılık iş akışınıza yardımcı araçlardır. Kritik pozlamalarda her zaman basamaklama (bracketing) yapın.\n\n• Abonelikler: Pro özellikler etkin olduğunda yerel olarak veya Google Play Billing üzerinden açılır. Abonelikler Google Play üzerinden her zaman yönetilebilir veya iptal edilebilir.</string>
     <string name="legal_licenses_title">Açık Kaynak Lisansları</string>

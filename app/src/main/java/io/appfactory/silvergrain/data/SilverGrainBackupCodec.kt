@@ -123,27 +123,97 @@ object SilverGrainBackupCodec {
             }
 
         var trimmedRolls = rollPayloads
-        var encoded = json.encodeToString(SilverGrainBackupSnapshot(1, nowEpochMs, trimmedRolls, gearPayloads))
+        var trimmedGear = gearPayloads
+        var encoded = encodeSnapshot(nowEpochMs, trimmedRolls, trimmedGear)
         while (encoded.toByteArray(Charsets.UTF_8).size > maxBytes && trimmedRolls.size > 1) {
             trimmedRolls = trimmedRolls.drop(1)
-            encoded = json.encodeToString(SilverGrainBackupSnapshot(1, nowEpochMs, trimmedRolls, gearPayloads))
+            encoded = encodeSnapshot(nowEpochMs, trimmedRolls, trimmedGear)
         }
         if (encoded.toByteArray(Charsets.UTF_8).size > maxBytes && trimmedRolls.size == 1) {
             var lastRoll = trimmedRolls.first()
             while (encoded.toByteArray(Charsets.UTF_8).size > maxBytes && lastRoll.frames.isNotEmpty()) {
                 lastRoll = lastRoll.copy(frames = lastRoll.frames.drop(1))
                 trimmedRolls = listOf(lastRoll)
-                encoded = json.encodeToString(SilverGrainBackupSnapshot(1, nowEpochMs, trimmedRolls, gearPayloads))
+                encoded = encodeSnapshot(nowEpochMs, trimmedRolls, trimmedGear)
             }
         }
-        val itemCount = trimmedRolls.size + trimmedRolls.sumOf { it.frames.size } + gearPayloads.size
+        while (encoded.toByteArray(Charsets.UTF_8).size > maxBytes && trimmedGear.isNotEmpty()) {
+            trimmedGear = trimmedGear.drop(1)
+            encoded = encodeSnapshot(nowEpochMs, trimmedRolls, trimmedGear)
+        }
+        if (encoded.toByteArray(Charsets.UTF_8).size > maxBytes && trimmedRolls.isNotEmpty()) {
+            trimmedRolls = emptyList()
+            encoded = encodeSnapshot(nowEpochMs, trimmedRolls, trimmedGear)
+        }
+        val itemCount = trimmedRolls.size + trimmedRolls.sumOf { it.frames.size } + trimmedGear.size
         return encoded to itemCount
     }
 
+    private fun encodeSnapshot(
+        nowEpochMs: Long,
+        rolls: List<BackupRollPayload>,
+        gearBodies: List<BackupGearPayload>,
+    ): String = json.encodeToString(SilverGrainBackupSnapshot(1, nowEpochMs, rolls, gearBodies))
+
     fun decode(payloadJson: String): Result<SilverGrainBackupSnapshot> =
         runCatching {
-            json.decodeFromString<SilverGrainBackupSnapshot>(payloadJson)
+            require(payloadJson.toByteArray(Charsets.UTF_8).size <= MAX_DECODE_BYTES) {
+                "Backup payload exceeds maximum size"
+            }
+            val snapshot = json.decodeFromString<SilverGrainBackupSnapshot>(payloadJson)
+            validateSnapshot(snapshot)
+            snapshot
         }
 
+    private fun validateSnapshot(snapshot: SilverGrainBackupSnapshot) {
+        require(snapshot.version == SUPPORTED_SCHEMA_VERSION) {
+            "Unsupported backup schema version: ${snapshot.version}"
+        }
+        snapshot.rolls.forEach { roll -> validateRoll(roll) }
+        snapshot.gearBodies.forEach { gear -> validateGear(gear) }
+    }
+
+    private fun validateRoll(roll: BackupRollPayload) {
+        require(roll.ratedIso > 0) { "Invalid ratedIso: ${roll.ratedIso}" }
+        require(roll.totalFrames > 0) { "Invalid totalFrames: ${roll.totalFrames}" }
+        require(roll.focalLengthMm > 0) { "Invalid focalLengthMm: ${roll.focalLengthMm}" }
+        require(roll.title.length <= MAX_SHORT_TEXT_LEN) { "Roll title too long" }
+        require(roll.stockId.length <= MAX_ID_LEN) { "Roll stockId too long" }
+        require(roll.formatName.length <= MAX_ID_LEN) { "Roll formatName too long" }
+        require(roll.cameraName.length <= MAX_SHORT_TEXT_LEN) { "Roll cameraName too long" }
+        require(roll.lensName.length <= MAX_SHORT_TEXT_LEN) { "Roll lensName too long" }
+        require(roll.devProcess.length <= MAX_ID_LEN) { "Roll devProcess too long" }
+        require(roll.labNotes.length <= MAX_NOTES_LEN) { "Roll labNotes too long" }
+        roll.frames.forEach { frame -> validateFrame(frame) }
+    }
+
+    private fun validateFrame(frame: BackupFramePayload) {
+        require(frame.frameNumber > 0) { "Invalid frameNumber: ${frame.frameNumber}" }
+        require(frame.aperture.isFinite() && frame.aperture > 0.0) { "Invalid aperture: ${frame.aperture}" }
+        require(frame.shutterSeconds.isFinite() && frame.shutterSeconds > 0.0) {
+            "Invalid shutterSeconds: ${frame.shutterSeconds}"
+        }
+        require(frame.ev100.isFinite()) { "Invalid ev100: ${frame.ev100}" }
+        require(frame.compensationEv.isFinite()) { "Invalid compensationEv: ${frame.compensationEv}" }
+        require(frame.iso > 0) { "Invalid iso: ${frame.iso}" }
+        require(frame.filterId.length <= MAX_ID_LEN) { "Frame filterId too long" }
+        require(frame.lensName.length <= MAX_SHORT_TEXT_LEN) { "Frame lensName too long" }
+        require(frame.notes.length <= MAX_NOTES_LEN) { "Frame notes too long" }
+    }
+
+    private fun validateGear(gear: BackupGearPayload) {
+        require(gear.defaultFocalLengthMm > 0) { "Invalid defaultFocalLengthMm: ${gear.defaultFocalLengthMm}" }
+        require(gear.name.length <= MAX_SHORT_TEXT_LEN) { "Gear name too long" }
+        require(gear.formatName.length <= MAX_ID_LEN) { "Gear formatName too long" }
+        require(gear.defaultLensName.length <= MAX_SHORT_TEXT_LEN) { "Gear defaultLensName too long" }
+        require(gear.mount.length <= MAX_ID_LEN) { "Gear mount too long" }
+        require(gear.notes.length <= MAX_NOTES_LEN) { "Gear notes too long" }
+    }
+
+    private const val SUPPORTED_SCHEMA_VERSION = 1
+    private const val MAX_ID_LEN = 120
+    private const val MAX_SHORT_TEXT_LEN = 240
+    private const val MAX_NOTES_LEN = 4_000
+    private const val MAX_DECODE_BYTES = 2_000_000
     const val DEFAULT_MAX_BACKUP_BYTES = 480_000
 }

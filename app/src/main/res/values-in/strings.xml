@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">Kamar Gelap Luring Penuh</string>
     <string name="auth_hero_signup_title">Buat Akun SilverGrain</string>
     <string name="auth_hero_signin_title">Masuk ke SilverGrain</string>
-    <string name="auth_hero_play_desc" formatted="false">Sinkronisasi cloud terenkripsi opsional untuk rol film 35mm &amp; 120, frame, loker kamera, dan kalibrasi meter Anda.</string>
+    <string name="auth_hero_play_desc" formatted="false">Sinkronisasi cloud opsional untuk rol film 35mm &amp; 120, frame, loker kamera, dan kalibrasi meter Anda.</string>
     <string name="auth_hero_foss_desc" formatted="false">Pengukur cahaya, timer resiprositas, dan buku catatan film tersimpan 100% lokal tanpa akun cloud atau pelacak.</string>
     <string name="auth_foss_card_title">Mode FOSS Murni Luring</string>
     <string name="auth_foss_card_body">Build sumber terbuka ini tidak menyertakan Google Play Services dan SDK Firebase. Gunakan Ekspor Cadangan Lokal di Setelan untuk menyimpan arsip JSON kapan saja.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">Kebijakan Privasi SilverGrain</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain dibangun luring terlebih dahulu. Pembacaan meter cahaya, rol film, catatan frame, dan perlengkapan kamera tetap tersimpan lokal di perangkat Anda.\n\n• Build FOSS (F-Droid / GitHub): Tanpa telemetri, tanpa analitik, tanpa Google Play Services, dan tanpa ketergantungan akun jaringan.\n\n• Build Google Play: Login akun dan Cadangan Cloud 100% opsional. Saat masuk, cuplikan cadangan terenkripsi dan preferensi meter Anda disimpan hanya di basis data SilverGrain terisolasi di bawah ID pengguna pribadi Anda.\n\n• Penghapusan Akun: Anda dapat menghapus permanen akun cloud dan data cloud tersinkron kapan saja dari Setelan -&gt; Akun -&gt; Hapus.</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain dibangun luring terlebih dahulu. Pembacaan meter cahaya, rol film, catatan frame, dan perlengkapan kamera tetap tersimpan lokal di perangkat Anda.\n\n• Build FOSS (F-Droid / GitHub): Tanpa telemetri, tanpa analitik, tanpa Google Play Services, dan tanpa ketergantungan akun jaringan.\n\n• Build Google Play: Login akun dan Cadangan Cloud 100% opsional. Saat masuk, cuplikan cadangan dan preferensi meter Anda dikirim melalui TLS dan disimpan dengan enkripsi Google Cloud saat istirahat di basis data SilverGrain terisolasi di bawah ID pengguna pribadi Anda.\n\n• Penghapusan Akun: Anda dapat menghapus permanen akun cloud dan data cloud tersinkron kapan saja dari Setelan -&gt; Akun -&gt; Hapus.</string>
+    <string name="legal_privacy_web_link">Lihat Kebijakan Privasi Online</string>
+    <string name="legal_privacy_web_fallback">Kebijakan privasi: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Info &amp; Permintaan Web Penghapusan Akun</string>
+    <string name="settings_delete_account_web_fallback">Penghapusan akun: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">Tidak dapat mengekspor file saat ini.</string>
+    <string name="settings_export_backup_error">Tidak dapat mengekspor cadangan lokal saat ini.</string>
+    <string name="meter_log_frame_error">Tidak dapat menyimpan frame saat ini.</string>
+    <string name="logbook_action_error">Tidak dapat memperbarui buku catatan saat ini.</string>
     <string name="legal_terms_title">Ketentuan Layanan SilverGrain</string>
     <string name="legal_terms_body">SilverGrain disediakan di bawah Lisensi Apache 2.0.\n\n• Panduan Optik &amp; Kamar Gelap: Pembacaan EV, estimasi resiprositas Schwarzschild, perhitungan hyperfocal, dan rekomendasi kamar gelap adalah alat bantu alur kerja analog Anda. Selalu lakukan bracketing untuk eksposur penting.\n\n• Langganan: Fitur Pro terbuka secara lokal atau melalui Google Play Billing saat aktif. Langganan dapat dikelola atau dibatalkan kapan saja di Google Play.</string>
     <string name="legal_licenses_title">Lisensi Sumber Terbuka</string>

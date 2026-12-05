@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">ऑफ़लाइन-प्रथम डार्करूम</string>
     <string name="auth_hero_signup_title">SilverGrain खाता बनाएं</string>
     <string name="auth_hero_signin_title">SilverGrain में साइन इन करें</string>
-    <string name="auth_hero_play_desc" formatted="false">आपके 35mm और 120 फिल्म रोल, फ्रेम, गियर लॉकर और मीटर कैलिब्रेशन के लिए वैकल्पिक एन्क्रिप्टेड क्लाउड सिंक।</string>
+    <string name="auth_hero_play_desc" formatted="false">आपके 35mm और 120 फिल्म रोल, फ्रेम, गियर लॉकर और मीटर कैलिब्रेशन के लिए वैकल्पिक क्लाउड सिंक।</string>
     <string name="auth_hero_foss_desc" formatted="false">आपका लाइट मीटर, रेसिप्रोसिटी टाइमर और लॉगबुक बिना क्लाउड खाते या ट्रैकर के 100% स्थानीय रूप से चलते हैं।</string>
     <string name="auth_foss_card_title">FOSS शुद्ध ऑफ़लाइन मोड</string>
     <string name="auth_foss_card_body">यह ओपन-सोर्स बिल्ड Google Play सेवाओं और Firebase SDK को बाहर रखता है। JSON बैकअप सहेजने के लिए सेटिंग्स में स्थानीय बैकअप निर्यात का उपयोग करें।</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain गोपनीयता नीति</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain को ऑफ़लाइन-प्रथम बनाया गया है। आपकी लाइट मीटर रीडिंग, फिल्म रोल, फ्रेम नोट्स और कैमरा गियर आपके डिवाइस पर स्थानीय रूप से सहेजे जाते हैं।\n\n• FOSS बिल्ड (F-Droid / GitHub): शून्य टेलीमेट्री, शून्य एनालिटिक्स, शून्य Google Play सेवाएं और कोई नेटवर्क खाता निर्भरता नहीं।\n\n• Google Play बिल्ड: खाता साइन-इन और क्लाउड बैकअप 100% वैकल्पिक हैं। साइन इन होने पर आपका एन्क्रिप्टेड बैकअप और प्राथमिकताएं केवल आपकी निजी यूज़र ID के अंतर्गत SilverGrain के पृथक डेटाबेस में संग्रहीत होती हैं।\n\n• खाता हटाना: आप सेटिंग्स -&gt; खाता -&gt; हटाएं से कभी भी अपना क्लाउड खाता और सिंक डेटा स्थायी रूप से हटा सकते हैं।</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain को ऑफ़लाइन-प्रथम बनाया गया है। आपकी लाइट मीटर रीडिंग, फिल्म रोल, फ्रेम नोट्स और कैमरा गियर आपके डिवाइस पर स्थानीय रूप से सहेजे जाते हैं।\n\n• FOSS बिल्ड (F-Droid / GitHub): शून्य टेलीमेट्री, शून्य एनालिटिक्स, शून्य Google Play सेवाएं और कोई नेटवर्क खाता निर्भरता नहीं।\n\n• Google Play बिल्ड: खाता साइन-इन और क्लाउड बैकअप 100% वैकल्पिक हैं। साइन इन होने पर आपका बैकअप स्नैपशॉट और प्राथमिकताएं TLS के माध्यम से भेजी जाती हैं और आपकी निजी यूज़र ID के अंतर्गत SilverGrain के पृथक डेटाबेस में Google Cloud एन्क्रिप्शन के साथ संग्रहीत होती हैं।\n\n• खाता हटाना: आप सेटिंग्स -&gt; खाता -&gt; हटाएं से कभी भी अपना क्लाउड खाता और सिंक डेटा स्थायी रूप से हटा सकते हैं।</string>
+    <string name="legal_privacy_web_link">ऑनलाइन गोपनीयता नीति देखें</string>
+    <string name="legal_privacy_web_fallback">गोपनीयता नीति: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">खाता हटाने की जानकारी और वेब अनुरोध</string>
+    <string name="settings_delete_account_web_fallback">खाता हटाने की जानकारी: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">अभी फ़ाइल निर्यात नहीं की जा सकती।</string>
+    <string name="settings_export_backup_error">अभी स्थानीय बैकअप निर्यात नहीं किया जा सकता।</string>
+    <string name="meter_log_frame_error">अभी फ़्रेम सहेजा नहीं जा सकता।</string>
+    <string name="logbook_action_error">अभी लॉगबुक अपडेट नहीं की जा सकती।</string>
     <string name="legal_terms_title">SilverGrain सेवा की शर्तें</string>
     <string name="legal_terms_body">SilverGrain Apache License 2.0 के अंतर्गत प्रदान किया जाता है।\n\n• ऑप्टिकल और डार्करूम मार्गदर्शन: EV रीडिंग, श्वार्ज़शिल्ड रेसिप्रोसिटी अनुमान, हाइपरफोकल गणना और डार्करूम सुझाव आपके एनालॉग वर्कफ़्लो की सहायता के लिए हैं। महत्वपूर्ण शॉट्स के लिए ब्रैकेटिंग करें।\n\n• सदस्यताएं: सक्रिय होने पर Pro सुविधाएं स्थानीय रूप से या Google Play Billing से अनलॉक होती हैं। सदस्यताएं Google Play में कभी भी प्रबंधित या रद्द की जा सकती हैं।</string>
     <string name="legal_licenses_title">ओपन-सोर्स लाइसेंस</string>

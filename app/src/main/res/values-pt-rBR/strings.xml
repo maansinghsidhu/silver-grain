@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title" formatted="false">Câmara escura 100% offline</string>
     <string name="auth_hero_signup_title">Criar conta SilverGrain</string>
     <string name="auth_hero_signin_title">Entrar no SilverGrain</string>
-    <string name="auth_hero_play_desc" formatted="false">Sincronização criptografada opcional na nuvem para seus filmes 35mm e 120, poses, equipamento e calibração.</string>
+    <string name="auth_hero_play_desc" formatted="false">Sincronização opcional na nuvem para seus filmes 35mm e 120, poses, equipamento e calibração.</string>
     <string name="auth_hero_foss_desc" formatted="false">Seu fotômetro, timer de reciprocidade e diário vivem 100% no dispositivo, sem contas na nuvem nem rastreadores.</string>
     <string name="auth_foss_card_title" formatted="false">Modo FOSS 100% offline</string>
     <string name="auth_foss_card_body">Esta versão de código aberto exclui o Google Play Services e SDKs do Firebase. Use Exportar backup local em Ajustes para salvar um arquivo JSON quando desejar.</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">Política de Privacidade do SilverGrain</string>
-    <string name="legal_privacy_body" formatted="false">O SilverGrain foi desenvolvido com foco offline-first. Suas medições, filmes, notas de poses e equipamentos ficam armazenados localmente no dispositivo.\n\n• Versões FOSS (F-Droid / GitHub): Zero telemetria, zero análises, zero Google Play Services e zero dependência de conta de rede.\n\n• Versões Google Play: O login e o backup na nuvem são 100% opcionais. Quando conectado, seu snapshot criptografado e preferências são salvos apenas no banco isolado do SilverGrain sob seu ID privado.\n\n• Exclusão de conta: Você pode excluir permanentemente sua conta e dados sincronizados a qualquer momento em Ajustes -&gt; Conta -&gt; Excluir.</string>
+    <string name="legal_privacy_body" formatted="false">O SilverGrain foi desenvolvido com foco offline-first. Suas medições, filmes, notas de poses e equipamentos ficam armazenados localmente no dispositivo.\n\n• Versões FOSS (F-Droid / GitHub): Zero telemetria, zero análises, zero Google Play Services e zero dependência de conta de rede.\n\n• Versões Google Play: O login e o backup na nuvem são 100% opcionais. Quando conectado, seu snapshot e preferências são transmitidos via TLS e salvos com criptografia em repouso do Google Cloud no banco isolado do SilverGrain sob seu ID privado.\n\n• Exclusão de conta: Você pode excluir permanentemente sua conta e dados sincronizados a qualquer momento em Ajustes -&gt; Conta -&gt; Excluir.</string>
+    <string name="legal_privacy_web_link">Ver política de privacidade online</string>
+    <string name="legal_privacy_web_fallback">Política de privacidade: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">Informações e pedido web de exclusão</string>
+    <string name="settings_delete_account_web_fallback">Exclusão de conta: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">Não foi possível exportar o arquivo agora.</string>
+    <string name="settings_export_backup_error">Não foi possível exportar o backup local agora.</string>
+    <string name="meter_log_frame_error">Não foi possível salvar a pose agora.</string>
+    <string name="logbook_action_error">Não foi possível atualizar o registro agora.</string>
     <string name="legal_terms_title">Termos de Serviço do SilverGrain</string>
     <string name="legal_terms_body">O SilverGrain é fornecido sob a licença Apache 2.0.\n\n• Orientação óptica e de laboratório: Leituras EV, estimativas de reciprocidade de Schwarzschild, cálculos hiperfocais e recomendações de laboratório auxiliam seu fluxo analógico. Faça bracketing em exposições críticas.\n\n• Assinaturas: Recursos Pro são desbloqueados localmente ou via Google Play Billing quando ativo. Assinaturas podem ser gerenciadas ou canceladas no Google Play.</string>
     <string name="legal_licenses_title">Licenças de código aberto</string>

@@ -1,6 +1,7 @@
 package io.appfactory.silvergrain
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import io.appfactory.silvergrain.data.AmbientLightMonitor
 import io.appfactory.silvergrain.data.ContactSheetExporter
 import io.appfactory.silvergrain.data.MeterPreferencesRepository
@@ -48,5 +49,13 @@ class AppContainer(
             instance ?: synchronized(this) {
                 instance ?: AppContainer(context).also { instance = it }
             }
+
+        @VisibleForTesting
+        internal fun resetForTests() {
+            synchronized(this) {
+                instance = null
+            }
+            SilverGrainDatabase.resetForTests()
+        }
     }
 }

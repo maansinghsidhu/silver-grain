@@ -14,7 +14,7 @@ SilverGrain **tidak mengandung SDK periklanan**, **analitik perilaku**, maupun *
 Build sumber terbuka `foss` (didistribusikan di F-Droid, IzzyOnDroid, dan GitHub Releases) memiliki **nol Google Play Services**, **nol Firebase SDK**, dan **nol ketergantungan akun cloud**. Semua data dan cadangan JSON tetap di perangkat Anda.
 
 ## 4. Sinkronisasi Cloud Opsional (Varian `play`)
-Masuk akun dan Cadangan Cloud bersifat **100% opsional**. Jika Anda masuk dengan Google atau Email di build Google Play, salinan terenkripsi buku catatan dan preferensi hanya disinkronkan ke basis data Firestore terisolasi milik SilverGrain (`silver-grain`). Anda dapat keluar atau menghapus permanen akun dan data cloud kapan saja melalui **Setelan → Akun → Hapus**.
+Masuk akun dan Cadangan Cloud bersifat **100% opsional**. Jika Anda masuk dengan Google atau Email di build Google Play, salinan buku catatan dan preferensi dikirim melalui TLS dan disimpan dengan enkripsi saat istirahat Google Cloud di basis data Firestore terisolasi milik SilverGrain (`silver-grain`). Anda dapat keluar atau menghapus permanen akun dan data cloud kapan saja melalui **Setelan → Akun → Hapus**.
 
 ## 5. Kontrol Data Lokal & Portabilitas
 Anda memegang kendali penuh atas data Anda:

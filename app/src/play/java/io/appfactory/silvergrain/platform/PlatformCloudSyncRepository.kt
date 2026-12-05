@@ -143,6 +143,8 @@ class PlatformCloudSyncRepository(
             failSync("Unable to read local film logbook for sync.", err)
         } catch (err: SerializationException) {
             failSync("Unable to format film logbook backup for cloud sync.", err)
+        } catch (err: IllegalStateException) {
+            failSync("Cloud sync is unavailable right now.", err)
         } catch (err: SecurityException) {
             failSync("Cloud sync is unavailable on this device right now.", err)
         }
@@ -177,6 +179,8 @@ class PlatformCloudSyncRepository(
                 throw err
             } catch (err: FirebaseException) {
                 Result.failure(IllegalStateException(PlayAuthErrorMapper.map(err), err))
+            } catch (err: IllegalStateException) {
+                Result.failure(IllegalStateException("Unable to reach cloud storage right now.", err))
             } catch (err: SecurityException) {
                 Result.failure(IllegalStateException("Unable to reach cloud storage on this device.", err))
             }

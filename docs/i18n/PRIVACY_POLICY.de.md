@@ -14,7 +14,7 @@ SilverGrain enthält **keine Werbe-SDKs**, **keine Nutzungsanalyse** und **keine
 Der Open-Source-Build `foss` (für F-Droid, IzzyOnDroid und GitHub Releases) enthält **keine Google Play Services**, **keine Firebase-SDKs** und **keine Cloud-Konto-Abhängigkeiten**. Alle Daten und JSON-Backups verbleiben auf deinem Gerät.
 
 ## 4. Optionaler Cloud-Sync (`play`-Variante)
-Anmeldung und Cloud-Backup sind zu **100 % optional**. Wenn du dich in der Google-Play-Version per Google oder E-Mail anmeldest, werden deine verschlüsselten Filmdaten und Einstellungen ausschließlich in SilverGrains isolierter Firestore-Datenbank (`silver-grain`) gespeichert. Konto und Cloud-Daten lassen sich jederzeit unter **Einstellungen → Konto → Löschen** entfernen.
+Anmeldung und Cloud-Backup sind zu **100 % optional**. Wenn du dich in der Google-Play-Version per Google oder E-Mail anmeldest, werden deine Filmdaten und Einstellungen per TLS übertragen und mit Google-Cloud-Verschlüsselung im Ruhezustand in SilverGrains isolierter Firestore-Datenbank (`silver-grain`) unter deiner privaten Nutzer-ID gespeichert. Konto und Cloud-Daten lassen sich jederzeit unter **Einstellungen → Konto → Löschen** entfernen.
 
 ## 5. Lokale Datenkontrolle & Portabilität
 Du behältst jederzeit die volle Kontrolle:

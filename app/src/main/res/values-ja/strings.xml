@@ -248,7 +248,7 @@
     <string name="auth_hero_foss_title">完全ローカル暗室</string>
     <string name="auth_hero_signup_title">SilverGrain アカウント作成</string>
     <string name="auth_hero_signin_title">SilverGrain にログイン</string>
-    <string name="auth_hero_play_desc" formatted="false">35mm・120フィルム、コマ記録、機材ロッカー、校正値を暗号化して端末間で任意同期できます。</string>
+    <string name="auth_hero_play_desc" formatted="false">35mm・120フィルム、コマ記録、機材ロッカー、校正値を端末間で任意同期できます。</string>
     <string name="auth_hero_foss_desc" formatted="false">露出計、相反則タイマー、フィルムログはすべて端末内に保存され、クラウドアカウントもトラッカーも不要です。</string>
     <string name="auth_foss_card_title">FOSS 完全オフラインモード</string>
     <string name="auth_foss_card_body">このオープンソース版にはGoogle Play開発者サービスやFirebase SDKが含まれません。JSONアーカイブが必要な場合は設定のローカルバックアップを使用してください。</string>
@@ -404,7 +404,15 @@
 
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain プライバシーポリシー</string>
-    <string name="legal_privacy_body" formatted="false">SilverGrain はオフラインファーストで設計されています。露出計の計測値、フィルムロール、コマメモ、機材データはお使いの端末内にローカル保存されます。\n\n• FOSS ビルド（F-Droid / GitHub）: テレメトリーなし、解析なし、Google Play開発者サービスなし、ネットワークアカウント依存もありません。\n\n• Google Play ビルド: ログインとクラウドバックアップは100%任意です。ログイン時、暗号化されたバックアップと設定はプライベートユーザーID下の専用SilverGrainデータベースにのみ保存されます。\n\n• アカウント削除: 設定 -&gt; アカウント -&gt; 削除 からいつでもクラウドアカウントと同期データを完全に削除できます。</string>
+    <string name="legal_privacy_body" formatted="false">SilverGrain はオフラインファーストで設計されています。露出計の計測値、フィルムロール、コマメモ、機材データはお使いの端末内にローカル保存されます。\n\n• FOSS ビルド（F-Droid / GitHub）: テレメトリーなし、解析なし、Google Play開発者サービスなし、ネットワークアカウント依存もありません。\n\n• Google Play ビルド: ログインとクラウドバックアップは100%任意です。ログイン時、バックアップと設定はTLSで送信され、プライベートユーザーID下の専用SilverGrainデータベースにGoogle Cloudの保存時暗号化を用いて保存されます。\n\n• アカウント削除: 設定 -&gt; アカウント -&gt; 削除 からいつでもクラウドアカウントと同期データを完全に削除できます。</string>
+    <string name="legal_privacy_web_link">オンラインのプライバシーポリシーを見る</string>
+    <string name="legal_privacy_web_fallback">プライバシーポリシー: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#silver-grain</string>
+    <string name="settings_delete_account_web_link">アカウント削除の案内とWeb申請</string>
+    <string name="settings_delete_account_web_fallback">アカウント削除案内: https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#silver-grain</string>
+    <string name="logbook_export_error">現在ファイルを書き出せません。</string>
+    <string name="settings_export_backup_error">現在ローカルバックアップを書き出せません。</string>
+    <string name="meter_log_frame_error">現在コマを保存できません。</string>
+    <string name="logbook_action_error">現在ログブックを更新できません。</string>
     <string name="legal_terms_title">SilverGrain 利用規約</string>
     <string name="legal_terms_body">SilverGrain は Apache License 2.0 の下で提供されます。\n\n• 光学・暗室ガイド: EV値、シュバルツシルト相反則推定、過焦点計算、現像アドバイスはフィルム撮影の補助ツールです。重要な撮影では段階露出を行ってください。\n\n• サブスクリプション: Pro機能はローカルまたは有効なGoogle Play Billingによって解除されます。定期購入はGoogle Playでいつでも管理・解約できます。</string>
     <string name="legal_licenses_title">オープンソースライセンス</string>
