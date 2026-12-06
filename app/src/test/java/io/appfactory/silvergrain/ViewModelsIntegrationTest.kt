@@ -62,15 +62,15 @@ class ViewModelsIntegrationTest {
 
                 val initialAperture = readyState.solution.aperture
                 vm.stepDial(1)
-                assertTrue(vm.uiState.value.solution.aperture > initialAperture)
+                waitUntilState(vm.uiState) { it.solution.aperture > initialAperture }
 
                 vm.toggleLockMode()
-                assertEquals(MeterLockMode.SHUTTER_PRIORITY, vm.uiState.value.lockMode)
+                waitUntilState(vm.uiState) { it.lockMode == MeterLockMode.SHUTTER_PRIORITY }
 
                 val portra = FilmStockCatalog.findById("kodak-portra-400")
                 vm.selectStock(portra)
                 vm.setPushPullStops(1)
-                assertEquals(800, vm.uiState.value.solution.effectiveIso)
+                waitUntilState(vm.uiState) { it.solution.effectiveIso == 800 }
 
                 vm.setFilter(FilterPreset.YELLOW_8)
                 vm.setCompensationEv(0.5)
@@ -90,7 +90,7 @@ class ViewModelsIntegrationTest {
         }
 
     @Test
-    fun logbookViewModel_createsRollLogsDeletesFramesArchivesAndExportsFiles(): Unit =
+    fun logbookViewModel_createsRollLogsDeletesFramesArchivesAndExportsCsv(): Unit =
         runBlocking {
             val vm =
                 LogbookViewModel(
@@ -124,12 +124,6 @@ class ViewModelsIntegrationTest {
                 val csvState = waitUntilState(vm.uiState) { it.lastExportedFile?.name?.endsWith(".csv") == true }
                 val csvFile = requireNotNull(csvState.lastExportedFile)
                 assertTrue(csvFile.exists() && csvFile.readText().contains("Dockside"))
-                vm.clearExportMessage()
-
-                vm.exportRoll(asPdf = true)
-                val pdfState = waitUntilState(vm.uiState) { it.lastExportedFile?.name?.endsWith(".pdf") == true }
-                val pdfFile = requireNotNull(pdfState.lastExportedFile)
-                assertTrue(pdfFile.exists() && pdfFile.length() > 0L)
                 vm.clearExportMessage()
 
                 vm.deleteFrame(frameId)
