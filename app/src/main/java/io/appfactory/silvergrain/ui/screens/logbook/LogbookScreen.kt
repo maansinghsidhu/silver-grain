@@ -400,7 +400,11 @@ private fun RollProActionRow(
             ) {
                 Icon(imageVector = Icons.Default.Description, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.logbook_btn_exif_csv), maxLines = 1)
+                Text(
+                    stringResource(R.string.logbook_btn_exif_csv),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             OutlinedButton(
                 onClick = onExportPdf,
@@ -408,7 +412,11 @@ private fun RollProActionRow(
             ) {
                 Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.logbook_btn_sheet_pdf), maxLines = 1)
+                Text(
+                    stringResource(R.string.logbook_btn_sheet_pdf),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     } else {
@@ -443,7 +451,10 @@ private fun EmptyLogbookCard(onNewRoll: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onNewRoll) {
+            Button(
+                onClick = onNewRoll,
+                modifier = Modifier.testTag("btn_empty_new_roll"),
+            ) {
                 Text(stringResource(R.string.logbook_empty_roll_btn))
             }
         }
@@ -492,7 +503,10 @@ private fun FrameLogRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onDelete) {
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.testTag("btn_delete_frame_${frame.frameNumber}"),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = stringResource(R.string.logbook_delete_frame_cd, frame.frameNumber),
@@ -542,7 +556,10 @@ private fun GearLockerSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = onEnableProPreview) {
+                OutlinedButton(
+                    onClick = onEnableProPreview,
+                    modifier = Modifier.testTag("btn_gear_explore_pro"),
+                ) {
                     Text(
                         stringResource(R.string.logbook_gear_explore_pro),
                         maxLines = 1,
@@ -572,7 +589,10 @@ private fun GearLockerSection(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        IconButton(onClick = { onDeleteBody(body.id) }) {
+                        IconButton(
+                            onClick = { onDeleteBody(body.id) },
+                            modifier = Modifier.testTag("btn_delete_gear_${body.id}"),
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = stringResource(R.string.logbook_gear_remove_cd, body.name),

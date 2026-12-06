@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">打开胶卷记录本</string>
     <string name="shortcut_timer_short">倒易律</string>
     <string name="shortcut_timer_long">打开倒易律计时器</string>
-
     <!-- Bottom Navigation -->
     <string name="nav_meter">测光表</string>
     <string name="nav_logbook">胶卷本</string>
     <string name="nav_darkroom">暗房</string>
     <string name="nav_settings">设置</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">取消</string>
     <string name="action_close">关闭</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">评分</string>
     <string name="action_feedback">反馈</string>
     <string name="action_reset">重置</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">暗房安全灯</string>
     <string name="theme_mode_light">钡地相纸</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">4x5 大画幅页片</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">无滤镜</string>
     <string name="filter_uv">UV / 保护镜</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">雪地 / 明亮沙滩</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">烛光 / 幽暗夜晚</string>
     <string name="sunny16_ev4_hint">三脚架 / B门</string>
     <string name="sunny16_ev4_desc">极弱环境光，需三脚架与倒易律补偿</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">宽容度极广，经典立方体颗粒，暗部宽容度极佳。</string>
     <string name="stock_note_ilford_fp4_plus">颗粒细腻，锐度出众，高光层次分明通透。</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">日光平衡电影乳剂，高光处带有柔和光晕。</string>
     <string name="stock_note_fomapan_100">经典捷克富银乳剂，倒易律曲线较陡峭。</string>
     <string name="stock_note_kentmere_pan_400">高性价比哈曼黑白卷，中间调干净，耐迫冲。</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">迫冲 %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">快门优先</string>
     <string name="meter_log_frame_format">记录 #%1$d</string>
     <string name="meter_load_roll_hint">请在胶卷本中装入胶卷以启用帧记录。</string>
-    <string name="meter_reciprocity_active_format">倒易律补偿：%1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">倒易律补偿：%1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">计时器</string>
     <string name="meter_scene_light_format">现场光 • %1$s</string>
     <string name="meter_ev_source_manual">手动</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">光圈环 (%1$s)</string>
     <string name="dial_shutter_ring_format">快门环 (%1$s)</string>
     <string name="dial_drag_hint">拖动拨盘或点击档位微调</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">胶卷目录 (%1$d)</string>
     <string name="stock_picker_search_hint">搜索 Ilford, Kodak, Fuji...</string>
@@ -163,7 +155,6 @@
     <string name="stock_picker_filter_bw">黑白</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">胶卷记录本</string>
     <string name="logbook_rolls_tracked_format">离线记录 %1$d 卷</string>
@@ -215,13 +206,12 @@
     <string name="logbook_default_camera_name">35mm 机身</string>
     <string name="logbook_default_lens_format">%1$dmm 镜头</string>
     <string name="logbook_default_mount">手动</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">暗房与 Pro 光学工具</string>
     <string name="darkroom_pro_suite_title">银粒 Pro 工具套件</string>
     <string name="darkroom_pro_suite_body">解锁施瓦茨希尔德倒易律倒计时、超焦距景深计算器、阳光 16 参考与 AI 暗房曝光顾问。</string>
     <string name="darkroom_pro_suite_btn">查看银粒 Pro 方案</string>
-    <string name="darkroom_reciprocity_readout_format">测光 %1$s -> 补偿 %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">测光 %1$s -&gt; 补偿 %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">暂停</string>
     <string name="darkroom_timer_start">开始 B 门</string>
     <string name="darkroom_timer_shutter_close">关闭快门</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">测光策略</string>
     <string name="darkroom_advisor_label_filter">滤镜补偿</string>
     <string name="darkroom_advisor_label_recipe">暗房配方</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">离线继续</string>
     <string name="auth_hero_foss_title">本地离线暗房</string>
@@ -275,7 +264,6 @@
     <string name="auth_signed_in_format">已登录为 %1$s</string>
     <string name="auth_signed_up_format">欢迎来到 SilverGrain Cloud，%1$s</string>
     <string name="auth_generic_error">身份验证未能完成。</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">银粒方案</string>
     <string name="sub_hero_pro_title">银粒 Pro 已激活</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">隐私政策</string>
     <string name="legal_terms_short">条款</string>
     <string name="legal_terms_full">服务条款</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">校准与设置</string>
     <string name="settings_calibration_title">光学测光表校准</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">验证并删除</string>
     <string name="settings_clear_cache_title">清理导出缓存？</string>
     <string name="settings_clear_cache_body">将清除应用缓存中的临时 CSV、PDF 与 JSON 导出文件。您记录的胶卷与器材数据不会受到影响。</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain 隐私政策</string>
     <string name="legal_privacy_body" formatted="false">SilverGrain 以离线优先为设计原则。您的测光读数、胶卷记录、单帧笔记和相机器材均保存在设备本地。\n\n• FOSS 版本（F-Droid / GitHub）：零遥测、零分析、无 Google Play 服务、无网络账号依赖。\n\n• Google Play 版本：账号登录与云备份完全可选。登录后，您的备份快照与测光偏好将通过 TLS 传输，并使用 Google Cloud 静态加密存储在您私有用户 ID 下的独立 SilverGrain 数据库中。\n\n• 删除账号：您可随时在 设置 -&gt; 账号 -&gt; 删除 中永久删除您的云端账号与同步数据。</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">SilverGrain 依据 Apache 2.0 许可证提供。\n\n• 光学与暗房指导：EV 读数、施瓦茨希尔德倒易律估算、超焦距计算及暗房建议仅作为胶片摄影的辅助工具。关键画面请务必包围曝光。\n\n• 订阅：Pro 功能可在本地或通过已启用的 Google Play 结算解锁。您可随时在 Google Play 中管理或取消订阅。</string>
     <string name="legal_licenses_title">开源许可</string>
     <string name="legal_licenses_body">SilverGrain 是开源软件（Apache 2.0）。\n\n包含的开源组件：\n• Kotlin &amp; Jetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room, DataStore &amp; Glance (Apache 2.0)\n• Syne, Instrument Sans &amp; JetBrains Mono 字体 (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">线性响应 (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">施瓦茨希尔德 t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II：120秒内 0 EV 补偿</string>
+    <string name="reciprocity_formula_acros_half">Acros II：+0.5 EV (120秒–1000秒)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II 扩展 (&gt; 1000秒)</string>
+    <string name="advisor_engine_foss">离线暗房启发式引擎 (FOSS)</string>
+    <string name="advisor_badge_foss">离线暗房引擎 (FOSS)</string>
+    <string name="advisor_engine_local_preview">Gemini 本地预览 (离线后备)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (实时)</string>
+    <string name="advisor_headline_low_light">%1$s 低光拍摄策略</string>
+    <string name="advisor_headline_daylight">%1$s 强日光高反差方案</string>
+    <string name="advisor_headline_balanced">%1$s 均衡曝光方案</string>
+    <string name="advisor_headline_gemini">Gemini 暗房方案 — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> 已纳入场景备注：“%1$s”。</string>
+    <string name="advisor_push_low_2">迫冲 +2 档至 EI %1$d 以保证手持快门高于 1/60s，反差与颗粒会更明显。</string>
+    <string name="advisor_push_low_1">迫冲 +1 档至 EI %1$d，或使用三脚架并开启倒易律失效补偿。</string>
+    <string name="advisor_pull_harsh">可考虑减冲 -1 档 (EI %1$d) 并缩短约 15%% 显影时间以压住强高光。</string>
+    <string name="advisor_push_rated">当前按 %1$s%2$d EV (EI %3$d) 测光。请在暗盒做好标记以便冲洗店调整 %4$s 工艺时间。</string>
+    <string name="advisor_push_box">按标称感光度 (EI %1$d) 拍摄。%2$s</string>
+    <string name="advisor_meter_slide">反转片 (%1$s) 宽容度仅约 +/-1.5 EV。请将有质感的高光放在 +1.5 EV，并做 +/-0.5 EV 包围曝光。</string>
+    <string name="advisor_meter_color_neg">彩色负片宽容度喜光。将有细节的阴影放在 -2 EV（或比标称过曝 +0.5 至 +1.0 EV），避免暗部颗粒浑浊。</string>
+    <string name="advisor_meter_bw">区域曝光法基准：将阴影细节置于 Zone III (-2 EV)。在 %1$s 下请注意手持稳定或使用三脚架。</string>
+    <string name="advisor_filter_active">已启用 %1$s (%2$s)。滤镜补偿已自动计入曝光转盘。</string>
+    <string name="advisor_filter_bw_day">可尝试黄镜 #8 (+1 EV) 或橙镜 #21 (+2 EV) 压暗蓝天并突出白云层次。</string>
+    <string name="advisor_filter_800t">800T 为灯光片 (3200K)。日光下拍摄请加装 85B 暖色校正镜 (+0.7 EV)。</string>
+    <string name="advisor_filter_none">%1$s 无需色温校正滤镜。仅在消除玻璃或树叶反光时加装 CPL (+1.5 EV)。</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">在 Microphen、XTOL 或 HC-110 B 液中按 EI 800–1600 迫冲表现极佳。</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">适合在 Rodinal 1+50 或 ID-11 1+1 中按标称或 EI 100 冲洗。</string>
+    <string name="stock_dev_tip_ilford_delta_100">测光宜精准；搭配 DD-X 或 Perceptol 适合展览级放大。</string>
+    <string name="stock_dev_tip_ilford_delta_400">配合 DD-X 1+4 可获完整暗部感光度与柔顺灰阶。</string>
+    <string name="stock_dev_tip_ilford_delta_3200">按 EI 1600 测光并在 DD-X 中按 3200 显影，暗部细节更丰厚。</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">高反差场景建议在 D-76 1+1 中减冲 -1 档，否则慎拍。</string>
+    <string name="stock_dev_tip_ilford_xp2_super">同一卷内可从 EI 100 到 EI 800 混拍并走标准 C-41 冲洗。</string>
+    <string name="stock_dev_tip_kodak_trix_400">在 Diafine、XTOL 或 D-76 1+1 中按 EI 1600 迫冲堪称经典。</string>
+    <string name="stock_dev_tip_kodak_tmax_100">非常适合建筑和黄昏长曝光；推荐使用 T-Max 显影液。</string>
+    <string name="stock_dev_tip_kodak_tmax_400">在 XTOL 中可干净迫冲至 EI 1600，颗粒控制极佳。</string>
+    <string name="stock_dev_tip_kodak_portra_160">按阴影测光 (+1 EV 过曝) 可得到通透的粉彩高光。</string>
+    <string name="stock_dev_tip_kodak_portra_400">按 EI 200 获得温暖粉彩色调，或迫冲 +1 档至 EI 800 增强反差。</string>
+    <string name="stock_dev_tip_kodak_portra_800">在 C-41 工艺中可顺滑迫冲至 EI 1600 应对黄昏与演出。</string>
+    <string name="stock_dev_tip_kodak_gold_200">明亮日光下表现最佳；避免阴影欠曝。</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">强光下过曝 +0.5 EV 可让暗部颗粒更细腻。</string>
+    <string name="stock_dev_tip_kodak_ektar_100">需像反转片一样谨慎测光；欠曝容易导致暗部偏青。</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">以高光为准测光；宽容度约为 +/- 1.5 档。</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">2 分钟以内无需倒易律补偿；2 至 16 分钟增加 +0.5 EV。</string>
+    <string name="stock_dev_tip_fuji_provia_100f">长达 2 分钟的长曝光依然极其稳定，几乎无需补偿。</string>
+    <string name="stock_dev_tip_fuji_velvia_50">大光比天空请配渐变灰镜，并做 +/- 0.5 EV 包围曝光。</string>
+    <string name="stock_dev_tip_cinestill_800t">灯光色温 (3200K)；日光下请使用 85B 暖色滤镜 (+2/3 EV)。</string>
+    <string name="stock_dev_tip_cinestill_400d">标准 C-41 工艺下可在 EI 200 至 EI 800 之间灵活定度。</string>
+    <string name="stock_dev_tip_fomapan_100">为保暗部细节可按 EI 80 测光；超过 1 秒需密切注意倒易律。</string>
+    <string name="stock_dev_tip_kentmere_pan_400">在 Microphen 或 HC-110 中可顺畅迫冲至 EI 1600，反差更硬朗。</string>
 </resources>

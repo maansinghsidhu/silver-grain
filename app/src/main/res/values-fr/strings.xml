@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">Ouvrir le carnet de pellicules</string>
     <string name="shortcut_timer_short">Réciprocité</string>
     <string name="shortcut_timer_long">Ouvrir le minuteur de réciprocité</string>
-
     <!-- Bottom Navigation -->
     <string name="nav_meter">Posemètre</string>
     <string name="nav_logbook">Carnet</string>
     <string name="nav_darkroom">Labo</string>
     <string name="nav_settings">Paramètres</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">Annuler</string>
     <string name="action_close">Fermer</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">Noter</string>
     <string name="action_feedback">Avis</string>
     <string name="action_reset">Réinitialiser</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">Chambre noire</string>
     <string name="theme_mode_light">Papier baryté</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">Plan-film 4x5</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">Sans filtre</string>
     <string name="filter_uv">UV / Neutre</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">Neige / Sable vif</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">Bougie / Nuit sombre</string>
     <string name="sunny16_ev4_hint">Trépied / Pose B</string>
     <string name="sunny16_ev4_desc">Faible lumière ambiante exigeant trépied et réciprocité</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">Grande latitude d\'exposition, grain cubique classique, ombres tolérantes.</string>
     <string name="stock_note_ilford_fp4_plus">Grain fin, forte acutance et séparation lumineuse des hautes lumières.</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">Émulsion cinéma lumière du jour au subtil halo dans les hautes lumières.</string>
     <string name="stock_note_fomapan_100">Émulsion tchèque riche en argent à courbe de réciprocité marquée.</string>
     <string name="stock_note_kentmere_pan_400">Émulsion Harman abordable aux demi-teintes propres et facile à pousser.</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">Pousser %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">Verrou Tv</string>
     <string name="meter_log_frame_format">Noter vue #%1$d</string>
     <string name="meter_load_roll_hint">Chargez une pellicule dans le Carnet pour activer la notation des vues.</string>
-    <string name="meter_reciprocity_active_format">Réciprocité active : %1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">Réciprocité active : %1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">Minuteur</string>
     <string name="meter_scene_light_format">Lumière de scène • %1$s</string>
     <string name="meter_ev_source_manual">Manuel</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">BAGUE DE DIAPHRAGME (%1$s)</string>
     <string name="dial_shutter_ring_format">BAGUE DE VITESSE (%1$s)</string>
     <string name="dial_drag_hint">Glissez le cadran ou touchez les crans</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">Catalogue de pellicules (%1$d)</string>
     <string name="stock_picker_search_hint">Chercher Ilford, Kodak, Fuji...</string>
@@ -163,7 +155,6 @@
     <string name="stock_picker_filter_bw">N&amp;B</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">Carnet de pellicules</string>
     <string name="logbook_rolls_tracked_format">%1$d pellicule(s) suivies hors ligne</string>
@@ -215,13 +206,12 @@
     <string name="logbook_default_camera_name">Boîtier 35mm</string>
     <string name="logbook_default_lens_format">Objectif %1$dmm</string>
     <string name="logbook_default_mount">Manuel</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">Labo &amp; optique Pro</string>
     <string name="darkroom_pro_suite_title">Suite SilverGrain Pro</string>
     <string name="darkroom_pro_suite_body">Débloquez le minuteur de réciprocité Schwarzschild, le calculateur d\'hyperfocale et PdC, le guide Sunny-16 et le Conseiller IA d\'exposition.</string>
     <string name="darkroom_pro_suite_btn">Découvrir les offres SilverGrain Pro</string>
-    <string name="darkroom_reciprocity_readout_format">Mesuré %1$s -> Corrigé %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">Mesuré %1$s -&gt; Corrigé %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">Pause</string>
     <string name="darkroom_timer_start">Lancer Pose B</string>
     <string name="darkroom_timer_shutter_close">FERMER L\'OBTURATEUR</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">Stratégie de mesure</string>
     <string name="darkroom_advisor_label_filter">Correction de filtre</string>
     <string name="darkroom_advisor_label_recipe">Recette de développement</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Continuer hors ligne</string>
     <string name="auth_hero_foss_title" formatted="false">Chambre noire 100% locale</string>
@@ -275,7 +264,6 @@
     <string name="auth_signed_in_format">Connecté en tant que %1$s</string>
     <string name="auth_signed_up_format">Bienvenue sur SilverGrain Cloud, %1$s</string>
     <string name="auth_generic_error">L\'authentification a échoué.</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">Offres SilverGrain</string>
     <string name="sub_hero_pro_title">SilverGrain Pro actif</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">Confidentialité</string>
     <string name="legal_terms_short">Conditions</string>
     <string name="legal_terms_full">Conditions d\'utilisation</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">Étalonnage &amp; paramètres</string>
     <string name="settings_calibration_title">Étalonnage optique du posemètre</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">Vérifier et supprimer</string>
     <string name="settings_clear_cache_title">Vider le cache d\'exportation ?</string>
     <string name="settings_clear_cache_body">Supprime les fichiers temporaires CSV, PDF et JSON du cache. Vos pellicules et votre matériel restent intacts.</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">Politique de confidentialité de SilverGrain</string>
     <string name="legal_privacy_body" formatted="false">SilverGrain est conçu hors ligne d\'abord. Vos mesures, pellicules, notes de vues et boîtiers restent stockés localement sur votre appareil.\n\n• Versions FOSS (F-Droid / GitHub) : Zéro télémétrie, zéro analytique, zéro Google Play Services et zéro dépendance de compte réseau.\n\n• Versions Google Play : La connexion et la sauvegarde cloud sont 100% facultatives. En cas de connexion, votre sauvegarde et vos réglages sont transmis via TLS et stockés avec le chiffrement au repos de Google Cloud dans la base isolée de SilverGrain sous votre identifiant privé.\n\n• Suppression de compte : Vous pouvez supprimer définitivement votre compte et vos données cloud à tout moment via Paramètres -&gt; Compte -&gt; Supprimer.</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">SilverGrain est distribué sous licence Apache 2.0.\n\n• Aide optique &amp; laboratoire : Les mesures EV, estimations de réciprocité Schwarzschild, calculs hyperfocaux et conseils de développement sont des outils d\'assistance. Faites du bracketing sur les vues critiques.\n\n• Abonnements : Les fonctions Pro sont débloquées localement ou via Google Play Billing lorsqu\'il est actif. Gérez ou annulez à tout moment dans Google Play.</string>
     <string name="legal_licenses_title">Licences open source</string>
     <string name="legal_licenses_body">SilverGrain est un logiciel open source (Apache 2.0).\n\nComposants open source inclus :\n• Kotlin &amp; Jetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room, DataStore &amp; Glance (Apache 2.0)\n• Polices Syne, Instrument Sans &amp; JetBrains Mono (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">Réponse linéaire (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">Schwarzschild t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II : 0 EV jusqu\'à 120s</string>
+    <string name="reciprocity_formula_acros_half">Acros II : +0.5 EV (120s–1000s)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II étendu (&gt; 1000s)</string>
+    <string name="advisor_engine_foss">Moteur Heuristique Chambre Noire (FOSS)</string>
+    <string name="advisor_badge_foss">Moteur Chambre Noire (FOSS)</string>
+    <string name="advisor_engine_local_preview">Aperçu local Gemini (Hors ligne)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (Direct)</string>
+    <string name="advisor_headline_low_light">Stratégie basse lumière pour %1$s</string>
+    <string name="advisor_headline_daylight">Plan plein soleil contrasté pour %1$s</string>
+    <string name="advisor_headline_balanced">Plan d\'exposition équilibré pour %1$s</string>
+    <string name="advisor_headline_gemini">Plan Gemini chambre noire — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> Note de scène intégrée : « %1$s ».</string>
+    <string name="advisor_push_low_2">Poussez de +2 IL à EI %1$d pour garder une vitesse à main levée &gt; 1/60s. Contraste et grain renforcés.</string>
+    <string name="advisor_push_low_1">Poussez de +1 IL à EI %1$d ou montez sur trépied avec compensation de réciprocité Schwarzschild.</string>
+    <string name="advisor_pull_harsh">Envisagez de retenir -1 IL (EI %1$d) et de réduire le développement de ~15%% pour adoucir les hautes lumières.</string>
+    <string name="advisor_push_rated">Exposé à %1$s%2$d EV (EI %3$d). Indiquez-le sur la cartouche pour ajuster le traitement %4$s au labo.</string>
+    <string name="advisor_push_box">Exposez à la sensibilité nominale (EI %1$d). %2$s</string>
+    <string name="advisor_meter_slide">La diapositive (%1$s) a une latitude étroite de +/-1.5 EV. Placez le haut-lumière texturé à +1.5 EV et bracketez +/-0.5 EV.</string>
+    <string name="advisor_meter_color_neg">Le négatif couleur aime la lumière. Placez les ombres texturées vers -2 EV (ou +0.5 à +1.0 EV) pour éviter le grain boueux.</string>
+    <string name="advisor_meter_bw">Système de Zones : placez les ombres en Zone III (-2 EV). À %1$s, vérifiez la stabilité à main levée ou sur trépied.</string>
+    <string name="advisor_filter_active">%1$s actif (%2$s). La correction est déjà intégrée au cadran d\'exposition.</string>
+    <string name="advisor_filter_bw_day">Essayez un filtre Jaune #8 (+1 EV) ou Orange #21 (+2 EV) pour assombrir le ciel bleu et détacher les nuages.</string>
+    <string name="advisor_filter_800t">La 800T est équilibrée tungstène (3200K). Montez un filtre réchauffant 85B (+0.7 EV) en plein jour.</string>
+    <string name="advisor_filter_none">Aucun filtre correcteur requis pour %1$s. Ajoutez un CPL (+1.5 EV) uniquement contre les reflets.</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">Excellente à EI 800–1600 dans Microphen, XTOL ou HC-110 Dilution B.</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">Idéale à sensibilité nominale ou EI 100 dans Rodinal 1+50 ou ID-11 1+1.</string>
+    <string name="stock_dev_tip_ilford_delta_100">Mesurez avec précision ; brille dans DD-X ou Perceptol pour tirages d\'exposition.</string>
+    <string name="stock_dev_tip_ilford_delta_400">À associer au DD-X 1+4 pour pleine sensibilité d\'ombres et modelé doux.</string>
+    <string name="stock_dev_tip_ilford_delta_3200">Exposez à EI 1600 et développez pour 3200 dans DD-X pour des ombres denses.</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">Évitez les scènes très contrastées sans retenir -1 IL dans D-76 1+1.</string>
+    <string name="stock_dev_tip_ilford_xp2_super">Peut être exposée de EI 100 à EI 800 sur le même film en C-41 standard.</string>
+    <string name="stock_dev_tip_kodak_trix_400">Légendaire à EI 1600 dans Diafine, XTOL ou D-76 1+1.</string>
+    <string name="stock_dev_tip_kodak_tmax_100">Excellente pour l\'architecture et les poses longues ; utilisez le révélateur T-Max.</string>
+    <string name="stock_dev_tip_kodak_tmax_400">Se pousse proprement à EI 1600 dans XTOL avec un grain très contenu.</string>
+    <string name="stock_dev_tip_kodak_portra_160">Mesurez pour les ombres (+1 EV) pour des hautes lumières pastel aériennes.</string>
+    <string name="stock_dev_tip_kodak_portra_400">Exposez à EI 200 pour un rendu pastel doux ou poussez +1 IL à EI 800.</string>
+    <string name="stock_dev_tip_kodak_portra_800">Se pousse aisément à EI 1600 en C-41 pour crépuscule et concerts.</string>
+    <string name="stock_dev_tip_kodak_gold_200">Optimale en plein jour ; évitez de sous-exposer les ombres.</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">Surexposez de +0.5 EV en plein soleil pour contenir le grain dans les ombres.</string>
+    <string name="stock_dev_tip_kodak_ektar_100">Mesurez avec rigueur comme une diapo ; évitez la sous-exposition (dominante cyan).</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">Mesurez pour les hautes lumières ; latitude d\'environ +/- 1.5 IL.</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">Aucune correction de réciprocité &lt;= 2 min ; +0.5 EV entre 2 et 16 min.</string>
+    <string name="stock_dev_tip_fuji_provia_100f">Stabilité exceptionnelle en pose longue jusqu\'à 2 minutes sans correction.</string>
+    <string name="stock_dev_tip_fuji_velvia_50">Utilisez des filtres ND dégradés sur ciels contrastés ; bracketez +/- 0.5 EV.</string>
+    <string name="stock_dev_tip_cinestill_800t">Équilibrée tungstène (3200K) ; utilisez un filtre 85B (+2/3 EV) en lumière du jour.</string>
+    <string name="stock_dev_tip_cinestill_400d">Exposez entre EI 200 et EI 800 avec développement C-41 standard.</string>
+    <string name="stock_dev_tip_fomapan_100">Exposez à EI 80 pour le détail des ombres ; surveillez la réciprocité après 1s.</string>
+    <string name="stock_dev_tip_kentmere_pan_400">Se pousse facilement à EI 1600 dans Microphen ou HC-110 avec plus de contraste.</string>
 </resources>

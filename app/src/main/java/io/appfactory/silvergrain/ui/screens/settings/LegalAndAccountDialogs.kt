@@ -28,10 +28,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -65,6 +68,7 @@ internal fun openStudioHubUrl(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LegalDocumentDialog(
     docType: LegalDocType,
@@ -74,6 +78,7 @@ fun LegalDocumentDialog(
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(
@@ -103,7 +108,7 @@ fun LegalDocumentDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_legal_close")) {
                 Text(stringResource(R.string.action_close))
             }
         },
@@ -346,6 +351,7 @@ private fun ReauthDialogActions(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ClearCacheConfirmDialog(
     onConfirm: () -> Unit,
@@ -353,6 +359,7 @@ fun ClearCacheConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.settings_clear_cache_title)) },
         text = {
             Text(
@@ -366,7 +373,9 @@ fun ClearCacheConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("btn_clear_cache_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

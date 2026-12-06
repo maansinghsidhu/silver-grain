@@ -50,6 +50,7 @@ import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.MeterLockMode
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
 import io.appfactory.silvergrain.ui.components.MechanicalExposureDial
+import io.appfactory.silvergrain.ui.components.localizedReciprocityFormula
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -165,7 +166,7 @@ private fun MeterActionAndAlertSection(
         ReciprocityAlertCard(
             metered = ExposureFormatters.formatShutterSpeed(solution.reciprocity.meteredSeconds),
             corrected = ExposureFormatters.formatShutterSpeed(solution.reciprocity.correctedSeconds),
-            summary = solution.reciprocity.formulaSummary,
+            summary = localizedReciprocityFormula(solution.reciprocity),
             onOpenTimer = onOpenReciprocity,
         )
     }
@@ -234,7 +235,10 @@ private fun CalibrationTipBanner(onDismiss: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onDismiss) {
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_dismiss_tip"),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.meter_tip_dismiss),
@@ -435,6 +439,7 @@ private fun ManualEvSliderSection(
                 selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
                 onClick = { onManualEvChange(ev) },
                 label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("ev_preset_${ev.roundToInt()}"),
             )
         }
     }

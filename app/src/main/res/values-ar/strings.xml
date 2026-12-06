@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">فتح سجل لفات الأفلام</string>
     <string name="shortcut_timer_short">التبادلية</string>
     <string name="shortcut_timer_long">فتح مؤقت التبادلية</string>
-
     <!-- Bottom Navigation -->
     <string name="nav_meter">المقياس</string>
     <string name="nav_logbook">السجل</string>
     <string name="nav_darkroom">الغرفة المظلمة</string>
     <string name="nav_settings">الإعدادات</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">إلغاء</string>
     <string name="action_close">إغلاق</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">تقييم</string>
     <string name="action_feedback">ملاحظات</string>
     <string name="action_reset">إعادة ضبط</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">الغرفة المظلمة</string>
     <string name="theme_mode_light">ورق باريتا</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">فيلم مسطح 4x5</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">بدون مرشح</string>
     <string name="filter_uv">UV / شفاف</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">ثلج / رمل ساطع</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">ضوء الشموع / ليل معتم</string>
     <string name="sunny16_ev4_hint">حامل ثلاثي / Bulb</string>
     <string name="sunny16_ev4_desc">إضاءة خافتة تتطلب حاملاً ثلاثياً وتعويض التبادلية</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">مدى تعريض واسع، تحبّب مكعب كلاسيكي، وظلال متسامحة.</string>
     <string name="stock_note_ilford_fp4_plus">تحبّب ناعم، حدة عالية، وفصل مشرق للإضاءات العالية.</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">مستحلب سينمائي نهاري بهالة لطيفة حول الإضاءات الساطعة.</string>
     <string name="stock_note_fomapan_100">مستحلب تشيكي كلاسيكي غني بالفضة ذو منحنى تبادلية حاد.</string>
     <string name="stock_note_kentmere_pan_400">مستحلب هارمان اقتصادي بدرجات وسطى نظيفة وقابلية دفع جيدة.</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">دفع %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">قفل Tv</string>
     <string name="meter_log_frame_format">تسجيل إطار #%1$d</string>
     <string name="meter_load_roll_hint">حمّل لفة فيلم في السجل لتفعيل تسجيل الإطارات.</string>
-    <string name="meter_reciprocity_active_format">التبادلية نشطة: %1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">التبادلية نشطة: %1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">المؤقت</string>
     <string name="meter_scene_light_format">إضاءة المشهد • %1$s</string>
     <string name="meter_ev_source_manual">يدوي</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">حلقة فتحة العدسة (%1$s)</string>
     <string name="dial_shutter_ring_format">حلقة سرعة الغالق (%1$s)</string>
     <string name="dial_drag_hint">اسحب القرص أو انقر الخطوات</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">دليل الأفلام (%1$d)</string>
     <string name="stock_picker_search_hint">ابحث عن Ilford, Kodak, Fuji...</string>
@@ -163,7 +155,6 @@
     <string name="stock_picker_filter_bw">أبيض وأسود</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">سجل لفات الأفلام</string>
     <string name="logbook_rolls_tracked_format">%1$d لفة مسجلة بدون إنترنت</string>
@@ -215,13 +206,12 @@
     <string name="logbook_default_camera_name">هيكل 35mm</string>
     <string name="logbook_default_lens_format">عدسة %1$dmm</string>
     <string name="logbook_default_mount">يدوي</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">الغرفة المظلمة وبصريات Pro</string>
     <string name="darkroom_pro_suite_title">حزمة SilverGrain Pro</string>
     <string name="darkroom_pro_suite_body">افتح مؤقت تبادلية شفارتزشيلد، حاسبة المسافة الفائقة وعمق الميدان، مرجع Sunny-16، ومستشار الغرفة المظلمة بالذكاء الاصطناعي.</string>
     <string name="darkroom_pro_suite_btn">استكشف خطط SilverGrain Pro</string>
-    <string name="darkroom_reciprocity_readout_format">المقاس %1$s -> المصحح %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">المقاس %1$s -&gt; المصحح %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">إيقاف مؤقت</string>
     <string name="darkroom_timer_start">بدء Bulb</string>
     <string name="darkroom_timer_shutter_close">أغلق الغالق</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">استراتيجية القياس</string>
     <string name="darkroom_advisor_label_filter">تعويض المرشح</string>
     <string name="darkroom_advisor_label_recipe">وصفة الغرفة المظلمة</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">المتابعة بدون اتصال</string>
     <string name="auth_hero_foss_title">غرفة مظلمة محلية بالكامل</string>
@@ -275,7 +264,6 @@
     <string name="auth_signed_in_format">تم تسجيل الدخول باسم %1$s</string>
     <string name="auth_signed_up_format">مرحباً بك في SilverGrain Cloud، %1$s</string>
     <string name="auth_generic_error">تعذر إكمال المصادقة.</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">خطط سيلفر غرين</string>
     <string name="sub_hero_pro_title">SilverGrain Pro مفعّل</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">سياسة الخصوصية</string>
     <string name="legal_terms_short">الشروط</string>
     <string name="legal_terms_full">شروط الخدمة</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">المعايرة والإعدادات</string>
     <string name="settings_calibration_title">معايرة المقياس البصري</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">تحقق واحذف</string>
     <string name="settings_clear_cache_title">مسح ذاكرة التصدير المؤقتة؟</string>
     <string name="settings_clear_cache_body">يزيل ملفات CSV وPDF وJSON المؤقتة من ذاكرة التطبيق. تبقى لفات الأفلام والمعدات سليمة.</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">سياسة خصوصية SilverGrain</string>
     <string name="legal_privacy_body" formatted="false">صُمم SilverGrain للعمل بدون اتصال أولاً. تبقى قراءات مقياس الإضاءة ولفات الأفلام وملاحظات الإطارات ومعدات الكاميرا مخزنة محلياً على جهازك.\n\n• إصدارات FOSS (F-Droid / GitHub): صفر قياس عن بُعد، صفر تحليلات، بدون خدمات Google Play وبدون اعتماد على حسابات الشبكة.\n\n• إصدارات Google Play: تسجيل الدخول والنسخ السحابي اختياريان بنسبة 100%. عند تسجيل الدخول، تُنقل نسختك وتفضيلاتك عبر TLS وتُحفظ بتشفير Google Cloud أثناء التخزين في قاعدة بيانات SilverGrain المعزولة تحت معرّفك الخاص.\n\n• حذف الحساب: يمكنك حذف حسابك السحابي وبياناتك المتزامنة نهائياً في أي وقت من الإعدادات -&gt; الحساب -&gt; حذف.</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">يتوفر SilverGrain بموجب رخصة Apache 2.0.\n\n• الإرشاد البصري والغرفة المظلمة: قراءات EV وتقديرات تبادلية شفارتزشيلد وحسابات المسافة الفائقة وتوصيات التحميض أدوات مساعدة لتصويرك التناظري. قم دائماً بالتعريض المتدرج للقطات الحرجة.\n\n• الاشتراكات: تُفتح ميزات Pro محلياً أو عبر فواتير Google Play عند التفعيل. يمكن إدارة الاشتراكات أو إلغاؤها في أي وقت عبر Google Play.</string>
     <string name="legal_licenses_title">تراخيص المصدر المفتوح</string>
     <string name="legal_licenses_body">SilverGrain برنامج مفتوح المصدر (Apache 2.0).\n\nالمكونات مفتوحة المصدر المضمنة:\n• Kotlin وJetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room وDataStore وGlance (Apache 2.0)\n• خطوط Syne وInstrument Sans وJetBrains Mono (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">استجابة خطية (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">شفارتزشيلد t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II: تصحيح 0 EV حتى 120 ث</string>
+    <string name="reciprocity_formula_acros_half">Acros II: +0.5 EV (120ث–1000ث)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II ممتد (&gt; 1000ث)</string>
+    <string name="advisor_engine_foss">محرك الغرفة المظلمة الاستدلالي (FOSS)</string>
+    <string name="advisor_badge_foss">محرك الغرفة المظلمة (FOSS)</string>
+    <string name="advisor_engine_local_preview">معاينة Gemini المحلية (بدون اتصال)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (مباشر)</string>
+    <string name="advisor_headline_low_light">استراتيجية الإضاءة المنخفضة لفيلم %1$s</string>
+    <string name="advisor_headline_daylight">خطة ضوء النهار عالي التباين لفيلم %1$s</string>
+    <string name="advisor_headline_balanced">خطة تعريض متوازنة لفيلم %1$s</string>
+    <string name="advisor_headline_gemini">خطة Gemini للغرفة المظلمة — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> تمت مراعاة ملاحظة المشهد: \"%1$s\".</string>
+    <string name="advisor_push_low_2">ادفع +2 وقفة إلى EI %1$d للحفاظ على سرعة غالق باليد فوق 1/60s. توقع تبايناً وتحبّباً أعلى.</string>
+    <string name="advisor_push_low_1">ادفع +1 وقفة إلى EI %1$d أو ثبّت الكاميرا على حامل ثلاثي مع تفعيل تعويض تبادلية شفارتزشيلد.</string>
+    <string name="advisor_pull_harsh">فكّر في السحب -1 وقفة (EI %1$d) وتقليل التحميض بنحو 15%% لتلطيف الإضاءات القاسية.</string>
+    <string name="advisor_push_rated">مضبوط حالياً على %1$s%2$d EV (EI %3$d). علّم علبة الفيلم بوضوح ليعدّل المختبر زمن معالجة %4$s.</string>
+    <string name="advisor_push_box">صوّر بالسرعة القياسية (EI %1$d). %2$s</string>
+    <string name="advisor_meter_slide">أفلام الشرائح (%1$s) ذات مدى ضيق +/-1.5 EV. قِس ألمع إضاءة ذات تفاصيل عند +1.5 EV وصوّر بتدرج +/-0.5 EV.</string>
+    <string name="advisor_meter_color_neg">النيجاتيف الملون يفضّل الإضاءة الوفيرة. قِس الظلال ذات التفاصيل عند -2 EV (أو أضف +0.5 إلى +1.0 EV) لتفادي تحبّب الظلال.</string>
+    <string name="advisor_meter_bw">أساس نظام المناطق: ضع تفاصيل الظلال في المنطقة III (-2 EV). عند %1$s تأكد من ثبات اليد أو استخدام الحامل.</string>
+    <string name="advisor_filter_active">المرشح %1$s نشط (%2$s). تم احتساب التعويض مسبقاً في قرص التعريض.</string>
+    <string name="advisor_filter_bw_day">جرّب مرشحاً أصفر #8 (+1 EV) أو برتقالياً #21 (+2 EV) لتغميق السماء الزرقاء وفصل السحب.</string>
+    <string name="advisor_filter_800t">فيلم 800T متوازن للتنغستن (3200K). ركّب مرشح تدفئة 85B (+0.7 EV) في ضوء النهار.</string>
+    <string name="advisor_filter_none">لا حاجة لمرشح تصحيح عند %1$s. أضف مستقطباً دائرياً (+1.5 EV) فقط لتقليل انعكاسات الزجاج أو الأوراق.</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">يتألق عند EI 800–1600 في Microphen أو XTOL أو HC-110 تخفيف B.</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">مثالي بالسرعة القياسية أو EI 100 في Rodinal 1+50 أو ID-11 1+1.</string>
+    <string name="stock_dev_tip_ilford_delta_100">قِس التعريض بدقة؛ يبرز في DD-X أو Perceptol لطبعات المعارض.</string>
+    <string name="stock_dev_tip_ilford_delta_400">استخدمه مع DD-X 1+4 لحساسية ظلال كاملة وتدرج ناعم.</string>
+    <string name="stock_dev_tip_ilford_delta_3200">صوّر عند EI 1600 وحمّض كـ 3200 في DD-X لظلال أغنى.</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">تجنب المشاهد عالية التباين دون سحب -1 وقفة في D-76 1+1.</string>
+    <string name="stock_dev_tip_ilford_xp2_super">يمكن قياسه من EI 100 إلى EI 800 على نفس اللفة بمعالجة C-41 القياسية.</string>
+    <string name="stock_dev_tip_kodak_trix_400">أسطوري عند EI 1600 في Diafine أو XTOL أو D-76 1+1.</string>
+    <string name="stock_dev_tip_kodak_tmax_100">ممتاز للعمارة والتعريض الطويل عند الشفق؛ استخدم مظهر T-Max.</string>
+    <string name="stock_dev_tip_kodak_tmax_400">يُدفع بنظافة إلى EI 1600 في XTOL بتحبّب منضبط للغاية.</string>
+    <string name="stock_dev_tip_kodak_portra_160">قِس للظلال (+1 EV تعريض زائد) للحصول على إضاءات باستيل مشرقة.</string>
+    <string name="stock_dev_tip_kodak_portra_400">اضبطه على EI 200 لتوهج باستيل دافئ أو ادفعه +1 وقفة إلى EI 800.</string>
+    <string name="stock_dev_tip_kodak_portra_800">يُدفع بسلاسة إلى EI 1600 في C-41 لمشاهد الغسق والحفلات.</string>
+    <string name="stock_dev_tip_kodak_gold_200">أفضل في ضوء النهار الساطع؛ تجنب نقص تعريض الظلال.</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">زد التعريض +0.5 EV في الشمس القوية للحفاظ على نعومة تحبّب الظلال.</string>
+    <string name="stock_dev_tip_kodak_ektar_100">قِس بعناية مثل الشرائح؛ تجنب نقص التعريض لمنع اخضرار الظلال.</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">قِس للإضاءات العالية؛ مدى الشرائح يقارب +/- 1.5 وقفة.</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">لا حاجة لتصحيح التبادلية &lt;= دقيقتين؛ أضف +0.5 EV من 2 إلى 16 دقيقة.</string>
+    <string name="stock_dev_tip_fuji_provia_100f">ثبات استثنائي للتعريض الطويل حتى دقيقتين قبل الحاجة للتصحيح.</string>
+    <string name="stock_dev_tip_fuji_velvia_50">استخدم مرشحات ND متدرجة في السماء عالية التباين؛ صوّر بتدرج +/- 0.5 EV.</string>
+    <string name="stock_dev_tip_cinestill_800t">متوازن للتنغستن (3200K)؛ استخدم مرشح 85B (+2/3 EV) نهاراً.</string>
+    <string name="stock_dev_tip_cinestill_400d">اضبطه بين EI 200 وEI 800 مع تحميض C-41 القياسي.</string>
+    <string name="stock_dev_tip_fomapan_100">اضبطه على EI 80 لتفاصيل الظلال؛ راقب التبادلية بعد ثانية واحدة.</string>
+    <string name="stock_dev_tip_kentmere_pan_400">يُدفع بسلاسة إلى EI 1600 في Microphen أو HC-110 بتباين أعلى.</string>
 </resources>

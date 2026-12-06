@@ -63,6 +63,7 @@ fun FilmStockPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 text = stringResource(R.string.stock_picker_title_format, FilmStockCatalog.stocks.size),
@@ -86,7 +87,10 @@ fun FilmStockPickerDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("btn_stock_picker_close"),
+            ) {
                 Text(stringResource(R.string.action_close), maxLines = 1)
             }
         },
@@ -124,6 +128,7 @@ private fun FilmStockPickerBody(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                modifier = Modifier.testTag("stock_filter_all"),
             )
             FilterChip(
                 selected = filterType == FilmType.BW_NEGATIVE,
@@ -135,6 +140,7 @@ private fun FilmStockPickerBody(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                modifier = Modifier.testTag("stock_filter_bw"),
             )
             FilterChip(
                 selected = filterType == FilmType.COLOR_NEGATIVE,
@@ -146,6 +152,7 @@ private fun FilmStockPickerBody(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                modifier = Modifier.testTag("stock_filter_c41"),
             )
         }
         Spacer(modifier = Modifier.height(8.dp))

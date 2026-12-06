@@ -1,0 +1,82 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab_darkroom"
+- assertVisible:
+    id: "btn_unlock_pro_preview"
+- takeScreenshot: "maestro-artifacts/buttons/18_darkroom_free_locked"
+- tapOn:
+    id: "btn_unlock_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "btn_subscribe_pro"
+    direction: DOWN
+- tapOn:
+    id: "btn_subscribe_pro"
+- scrollUntilVisible:
+    element:
+      id: "btn_subscription_back"
+    direction: UP
+- tapOn:
+    id: "btn_subscription_back"
+- assertVisible:
+    id: "timer_readout"
+- tapOn:
+    id: "btn_darkroom_reciprocity_stock"
+- tapOn:
+    id: "stock_filter_bw"
+- tapOn:
+    id: "stock_search_input"
+- inputText: "Fomapan"
+- hideKeyboard
+- tapOn:
+    text: "Foma Fomapan 100 Classic"
+- assertVisible:
+    text: ".*Fomapan.*"
+- takeScreenshot: "maestro-artifacts/buttons/19_darkroom_reciprocity_fomapan"
+- tapOn:
+    id: "btn_timer_start"
+- assertVisible:
+    text: "Pause"
+- takeScreenshot: "maestro-artifacts/buttons/20_darkroom_timer_running"
+- tapOn:
+    id: "btn_timer_reset"
+- assertVisible:
+    text: "Start Bulb"
+- tapOn:
+    id: "darkroom_tab_OPTICS"
+- assertVisible:
+    id: "dof_readout"
+- tapOn:
+    id: "dof_format_FORMAT_120_6X6"
+- scrollUntilVisible:
+    element:
+      id: "dof_aperture_4_0"
+    direction: DOWN
+- tapOn:
+    id: "dof_aperture_4_0"
+- takeScreenshot: "maestro-artifacts/buttons/21_darkroom_dof_6x6"
+- scrollUntilVisible:
+    element:
+      id: "btn_sunny16_ev_15"
+    direction: DOWN
+- tapOn:
+    id: "btn_sunny16_ev_15"
+- assertVisible:
+    text: ".*EV 15.0.*"
+- takeScreenshot: "maestro-artifacts/buttons/22_darkroom_sunny16_applied"
+- tapOn:
+    id: "tab_darkroom"
+- tapOn:
+    id: "darkroom_tab_ADVISOR"
+- tapOn:
+    id: "ai_scene_notes"
+- inputText: "Rainy dusk alley"
+- hideKeyboard
+- tapOn:
+    id: "btn_ai_advise"
+- assertVisible:
+    id: "ai_advisor_result"
+- takeScreenshot: "maestro-artifacts/buttons/23_darkroom_ai_advisor"

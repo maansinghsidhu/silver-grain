@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">필름 로그북 열기</string>
     <string name="shortcut_timer_short">상반칙 타이머</string>
     <string name="shortcut_timer_long">상반칙 타이머 열기</string>
-
     <!-- Bottom Navigation -->
     <string name="nav_meter">노출계</string>
     <string name="nav_logbook">로그북</string>
     <string name="nav_darkroom">암실</string>
     <string name="nav_settings">설정</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">취소</string>
     <string name="action_close">닫기</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">평가</string>
     <string name="action_feedback">피드백</string>
     <string name="action_reset">초기화</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">암실</string>
     <string name="theme_mode_light">바라이타 인화지</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">4x5 시트</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">필터 없음</string>
     <string name="filter_uv">UV / 투명</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">설원 / 밝은 모래</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">촛불 / 어두운 밤</string>
     <string name="sunny16_ev4_hint">삼각대 / 벌브</string>
     <string name="sunny16_ev4_desc">삼각대와 상반칙 보정이 필요한 저조도 환경</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">넓은 노출 관용도, 클래식한 입방 입자, 관대한 암부 묘사.</string>
     <string name="stock_note_ilford_fp4_plus">고운 입자와 높은 선예도, 밝고 뚜렷한 하이라이트 분리.</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">은은한 하이라이트 빛번짐이 있는 주광용 시네마 유제.</string>
     <string name="stock_note_fomapan_100">은 함량이 높은 클래식 체코 유제, 가파른 상반칙 곡선 주의.</string>
     <string name="stock_note_kentmere_pan_400">깔끔한 중간 톤과 뛰어난 증감 특성을 지닌 가성비 하먼 유제.</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">증감 %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">셔터 고정</string>
     <string name="meter_log_frame_format">#%1$d 컷 기록</string>
     <string name="meter_load_roll_hint">컷을 기록하려면 로그북에서 필름 롤을 먼저 장착하세요.</string>
-    <string name="meter_reciprocity_active_format">상반칙 보정: %1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">상반칙 보정: %1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">타이머</string>
     <string name="meter_scene_light_format">장면 광량 • %1$s</string>
     <string name="meter_ev_source_manual">수동</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">조리개 링 (%1$s)</string>
     <string name="dial_shutter_ring_format">셔터 속도 링 (%1$s)</string>
     <string name="dial_drag_hint">다이얼을 드래그하거나 클릭으로 조절</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">필름 카탈로그 (%1$d)</string>
     <string name="stock_picker_search_hint">Ilford, Kodak, Fuji 검색...</string>
@@ -163,7 +155,6 @@
     <string name="stock_picker_filter_bw">흑백</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">필름 롤 로그북</string>
     <string name="logbook_rolls_tracked_format">%1$d개 롤 오프라인 기록 중</string>
@@ -215,13 +206,12 @@
     <string name="logbook_default_camera_name">35mm 바디</string>
     <string name="logbook_default_lens_format">%1$dmm 렌즈</string>
     <string name="logbook_default_mount">수동</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">암실 &amp; Pro 광학 도구</string>
     <string name="darkroom_pro_suite_title">SilverGrain Pro 스위트</string>
     <string name="darkroom_pro_suite_body">슈바르츠실트 상반칙 카운트다운 타이머, 과초점 심도 계산기, 서니 16 가이드, AI 암실·노출 조언을 잠금 해제하세요.</string>
     <string name="darkroom_pro_suite_btn">SilverGrain Pro 플랜 보기</string>
-    <string name="darkroom_reciprocity_readout_format">측광 %1$s -> 보정 %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">측광 %1$s -&gt; 보정 %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">일시정지</string>
     <string name="darkroom_timer_start">벌브 시작</string>
     <string name="darkroom_timer_shutter_close">셔터 닫기</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">측광 전략</string>
     <string name="darkroom_advisor_label_filter">필터 보정</string>
     <string name="darkroom_advisor_label_recipe">암실 현상 레시피</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">오프라인으로 계속</string>
     <string name="auth_hero_foss_title">오프라인 전용 암실</string>
@@ -275,7 +264,6 @@
     <string name="auth_signed_in_format">%1$s님으로 로그인됨</string>
     <string name="auth_signed_up_format">SilverGrain Cloud에 오신 것을 환영합니다, %1$s님</string>
     <string name="auth_generic_error">인증을 완료하지 못했습니다.</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">SilverGrain 플랜</string>
     <string name="sub_hero_pro_title">SilverGrain Pro 활성</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">개인정보 처리방침</string>
     <string name="legal_terms_short">약관</string>
     <string name="legal_terms_full">이용약관</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">교정 및 설정</string>
     <string name="settings_calibration_title">광학 노출계 교정</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">확인 및 삭제</string>
     <string name="settings_clear_cache_title">내보내기 캐시를 지울까요?</string>
     <string name="settings_clear_cache_body">앱 캐시에서 임시 CSV, PDF, JSON 내보내기 파일을 제거합니다. 기록된 필름 롤과 장비는 유지됩니다.</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain 개인정보 처리방침</string>
     <string name="legal_privacy_body" formatted="false">SilverGrain은 오프라인 우선으로 설계되었습니다. 노출계 측정값, 필름 롤, 컷 메모, 카메라 장비는 기기에 로컬 저장됩니다.\n\n• FOSS 빌드(F-Droid / GitHub): 텔레메트리 없음, 분석 없음, Google Play 서비스 없음, 네트워크 계정 의존성 없음.\n\n• Google Play 빌드: 로그인과 클라우드 백업은 100% 선택 사항입니다. 로그인 시 백업 스냅샷과 설정은 TLS로 전송되어 개인 사용자 ID 아래 격리된 SilverGrain 데이터베이스에 Google Cloud 저장 시 암호화로 저장됩니다.\n\n• 계정 삭제: 설정 -&gt; 계정 -&gt; 삭제에서 언제든지 클라우드 계정과 동기화된 데이터를 영구 삭제할 수 있습니다.</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">SilverGrain은 Apache 2.0 라이선스로 제공됩니다.\n\n• 광학 및 암실 안내: EV 측정, 슈바르츠실트 상반칙 추정, 과초점 계산 및 암실 권장 사항은 아날로그 사진 작업을 돕는 도구입니다. 중요한 촬영은 브라케팅하세요.\n\n• 구독: Pro 기능은 로컬 또는 활성화된 Google Play 결제를 통해 잠금 해제됩니다. Google Play에서 언제든 구독을 관리하거나 해지할 수 있습니다.</string>
     <string name="legal_licenses_title">오픈소스 라이선스</string>
     <string name="legal_licenses_body">SilverGrain은 오픈소스 소프트웨어(Apache 2.0)입니다.\n\n포함된 오픈소스 구성 요소:\n• Kotlin &amp; Jetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room, DataStore &amp; Glance (Apache 2.0)\n• Syne, Instrument Sans &amp; JetBrains Mono 글꼴 (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">선형 응답 (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">슈바르츠실트 t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II: 120초까지 0 EV 보정</string>
+    <string name="reciprocity_formula_acros_half">Acros II: +0.5 EV (120초–1000초)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II 확장 (&gt; 1000초)</string>
+    <string name="advisor_engine_foss">오프라인 암실 휴리스틱 엔진 (FOSS)</string>
+    <string name="advisor_badge_foss">오프라인 암실 엔진 (FOSS)</string>
+    <string name="advisor_engine_local_preview">Gemini 로컬 미리보기 (오프라인)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (실시간)</string>
+    <string name="advisor_headline_low_light">%1$s 저조도 촬영 전략</string>
+    <string name="advisor_headline_daylight">%1$s 고대비 주간 노출 플랜</string>
+    <string name="advisor_headline_balanced">%1$s 균형 노출 플랜</string>
+    <string name="advisor_headline_gemini">Gemini 암실 플랜 — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> 장면 메모 반영: \"%1$s\".</string>
+    <string name="advisor_push_low_2">핸드헬드 1/60초 이상 확보를 위해 EI %1$d (+2스톱 증감) 권장. 대비와 입자가 강조됩니다.</string>
+    <string name="advisor_push_low_1">EI %1$d (+1스톱 증감)로 촬영하거나 삼각대에 고정해 상반칙 불궤 보정을 적용하세요.</string>
+    <string name="advisor_pull_harsh">강한 하이라이트를 완화하려면 -1스톱 감감 (EI %1$d) 및 현상 시간 약 15%% 단축을 고려하세요.</string>
+    <string name="advisor_push_rated">현재 %1$s%2$d EV (EI %3$d)로 설정됨. 현상소가 %4$s 현상 시간을 조정하도록 매거진에 표시하세요.</string>
+    <string name="advisor_push_box">표준 감도 (EI %1$d)로 촬영하세요. %2$s</string>
+    <string name="advisor_meter_slide">슬라이드 필름 (%1$s)은 관용도가 +/-1.5 EV로 좁습니다. 질감 있는 하이라이트를 +1.5 EV에 두고 +/-0.5 EV 브라케팅하세요.</string>
+    <string name="advisor_meter_color_neg">컬러 네거티브는 충분한 빛이 좋습니다. 질감 있는 암부를 -2 EV에 맞추거나 표준보다 +0.5~+1.0 EV 오버 노출하세요.</string>
+    <string name="advisor_meter_bw">존 시스템 기준: 암부 디테일을 존 III (-2 EV)에 맞추세요. %1$s 환경에서 손떨림이나 삼각대를 점검하세요.</string>
+    <string name="advisor_filter_active">%1$s 적용 중 (%2$s). 보정값이 이미 노출 다이얼에 반영되어 있습니다.</string>
+    <string name="advisor_filter_bw_day">파란 하늘을 어둡게 하고 구름을 살리려면 옐로우 #8 (+1 EV) 또는 오렌지 #21 (+2 EV) 필터를 시도하세요.</string>
+    <string name="advisor_filter_800t">800T는 텅스텐(3200K) 밸런스입니다. 주간 촬영 시 85B 웜 필터 (+0.7 EV)를 장착하세요.</string>
+    <string name="advisor_filter_none">%1$s 조건에서는 색보정 필터가 필요 없습니다. 유리·나뭇잎 반사 제거 시에만 CPL (+1.5 EV)을 사용하세요.</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">Microphen, XTOL 또는 HC-110 희석액 B에서 EI 800–1600 성능이 뛰어납니다.</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">표준 감도 또는 EI 100에서 Rodinal 1+50, ID-11 1+1 현상이 이상적입니다.</string>
+    <string name="stock_dev_tip_ilford_delta_100">정확한 측광이 중요하며, 전시용 프린트에는 DD-X 또는 Perceptol이 좋습니다.</string>
+    <string name="stock_dev_tip_ilford_delta_400">DD-X 1+4와 조합하면 암부 감도와 부드러운 계조를 모두 얻을 수 있습니다.</string>
+    <string name="stock_dev_tip_ilford_delta_3200">EI 1600으로 측광하고 DD-X에서 3200 기준으로 현상하면 암부가 풍부해집니다.</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">대비가 강한 장면에서는 D-76 1+1에서 -1스톱 감감하지 않는 한 피하세요.</string>
+    <string name="stock_dev_tip_ilford_xp2_super">동일 롤에서 표준 C-41 현상으로 EI 100부터 EI 800까지 폭넓게 측광 가능합니다.</string>
+    <string name="stock_dev_tip_kodak_trix_400">Diafine, XTOL 또는 D-76 1+1에서 EI 1600 증감으로 유명합니다.</string>
+    <string name="stock_dev_tip_kodak_tmax_100">건축 및 황혼 장노출에 탁월하며 T-Max 현상액을 권장합니다.</string>
+    <string name="stock_dev_tip_kodak_tmax_400">XTOL에서 억제된 입자로 EI 1600까지 깔끔하게 증감됩니다.</string>
+    <string name="stock_dev_tip_kodak_portra_160">암부 기준 (+1 EV 오버)으로 측광하면 화사한 파스텔 하이라이트를 얻습니다.</string>
+    <string name="stock_dev_tip_kodak_portra_400">따뜻한 파스텔 톤은 EI 200, 강한 펀치감은 +1스톱 EI 800으로 설정하세요.</string>
+    <string name="stock_dev_tip_kodak_portra_800">황혼과 공연장에서 C-41로 EI 1600까지 자연스럽게 증감됩니다.</string>
+    <string name="stock_dev_tip_kodak_gold_200">밝은 주간에 가장 좋으며 암부 노출 부족을 피하세요.</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">강한 햇빛 아래서는 +0.5 EV 오버하면 암부 입자가 매끄러워집니다.</string>
+    <string name="stock_dev_tip_kodak_ektar_100">슬라이드처럼 신중히 측광하세요. 노출 부족 시 암부에 시안 색조가 낍니다.</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">하이라이트 기준으로 측광하세요. 관용도는 약 +/- 1.5스톱입니다.</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">2분 이하에서는 상반칙 보정 불필요; 2~16분 구간에서는 +0.5 EV 추가하세요.</string>
+    <string name="stock_dev_tip_fuji_provia_100f">보정 없이 최대 2분까지 뛰어난 장노출 안정성을 보입니다.</string>
+    <string name="stock_dev_tip_fuji_velvia_50">대비가 큰 하늘에는 그라데이션 ND 필터를 쓰고 +/- 0.5 EV 브라케팅하세요.</string>
+    <string name="stock_dev_tip_cinestill_800t">텅스텐(3200K) 필름이므로 주간에는 85B 필터 (+2/3 EV)를 사용하세요.</string>
+    <string name="stock_dev_tip_cinestill_400d">표준 C-41 현상으로 EI 200~800 사이에서 유연하게 사용하세요.</string>
+    <string name="stock_dev_tip_fomapan_100">암부 디테일을 위해 EI 80으로 두고 1초 이후 상반칙 불궤를 주의하세요.</string>
+    <string name="stock_dev_tip_kentmere_pan_400">Microphen 또는 HC-110에서 대비감을 살려 EI 1600까지 무난히 증감됩니다.</string>
 </resources>

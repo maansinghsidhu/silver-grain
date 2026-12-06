@@ -58,6 +58,7 @@ import io.appfactory.silvergrain.domain.FilmStock
 import io.appfactory.silvergrain.domain.OpticalExposureEngine
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
+import io.appfactory.silvergrain.ui.components.localizedReciprocityFormula
 import io.appfactory.silvergrain.ui.theme.MonoTabularStyle
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -217,7 +218,10 @@ private fun ReciprocitySection(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FilledTonalButton(onClick = onPickStock, modifier = Modifier.fillMaxWidth()) {
+            FilledTonalButton(
+                onClick = onPickStock,
+                modifier = Modifier.fillMaxWidth().testTag("btn_darkroom_reciprocity_stock"),
+            ) {
                 Icon(imageVector = Icons.Default.CameraRoll, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(uiState.selectedStock.fullName, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -243,7 +247,7 @@ private fun ReciprocitySection(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = rec.formulaSummary,
+                text = localizedReciprocityFormula(rec),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -397,6 +401,7 @@ private fun DofCalculatorCard(
                         selected = uiState.dofFormat == fmt,
                         onClick = { onFormatChange(fmt) },
                         label = { Text(stringResource(fmt.labelRes), maxLines = 1) },
+                        modifier = Modifier.testTag("dof_format_${fmt.name}"),
                     )
                 }
             }
@@ -426,6 +431,7 @@ private fun DofCalculatorCard(
                 value = uiState.dofFocalLengthMm.toFloat(),
                 onValueChange = { onFocalChange(it.roundToInt().toDouble()) },
                 valueRange = 24f..200f,
+                modifier = Modifier.testTag("slider_dof_focal"),
             )
             Text(
                 text = stringResource(R.string.darkroom_dof_focus_format, uiState.dofFocusMeters),
@@ -435,6 +441,7 @@ private fun DofCalculatorCard(
                 value = uiState.dofFocusMeters.toFloat(),
                 onValueChange = { onFocusChange((it * 2f).roundToInt() / 2.0) },
                 valueRange = 0.5f..25f,
+                modifier = Modifier.testTag("slider_dof_focus"),
             )
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -445,6 +452,7 @@ private fun DofCalculatorCard(
                         selected = uiState.dofAperture == fStop,
                         onClick = { onApertureChange(fStop) },
                         label = { Text(ExposureFormatters.formatAperture(fStop), maxLines = 1) },
+                        modifier = Modifier.testTag("dof_aperture_${fStop.toString().replace('.', '_')}"),
                     )
                 }
             }
@@ -482,7 +490,10 @@ private fun Sunny16ReferenceCard(onApplySunny16Ev: (Double) -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    FilledTonalButton(onClick = { onApplySunny16Ev(cond.ev100) }) {
+                    FilledTonalButton(
+                        onClick = { onApplySunny16Ev(cond.ev100) },
+                        modifier = Modifier.testTag("btn_sunny16_ev_${cond.ev100.roundToInt()}"),
+                    ) {
                         Text(
                             stringResource(R.string.darkroom_sunny16_ev_btn_format, cond.ev100.roundToInt()),
                             maxLines = 1,
@@ -521,7 +532,10 @@ private fun AiAdvisorSection(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            FilledTonalButton(onClick = onPickStock, modifier = Modifier.fillMaxWidth()) {
+            FilledTonalButton(
+                onClick = onPickStock,
+                modifier = Modifier.fillMaxWidth().testTag("btn_darkroom_advisor_stock"),
+            ) {
                 Text(
                     stringResource(R.string.darkroom_advisor_stock_format, uiState.selectedStock.fullName),
                     maxLines = 1,

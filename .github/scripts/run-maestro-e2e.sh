@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mkdir -p maestro-artifacts
+APP_ID="io.appfactory.silvergrain"
+mkdir -p maestro-artifacts/buttons maestro-artifacts/i18n
 
 echo "Installing Maestro CLI..."
 curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -26,7 +27,7 @@ if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -
     --output maestro-artifacts/maestro-report.xml \
     --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
 else
-  echo "::error::No .maestro/*.yaml flows found! PR #2 requires 3 Maestro E2E flows."
+  echo "::error::No .maestro/*.yaml flows found!"
   MAESTRO_EXIT=1
 fi
 
@@ -36,17 +37,96 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-# Copy named Maestro screenshots into maestro-artifacts/ if created in repo root
-find . -maxdepth 1 -name '*.png' -exec mv {} maestro-artifacts/ \; || true
+# Normalize any stray screenshots in repo root
+find . -maxdepth 1 -name '*.png' -exec mv {} maestro-artifacts/buttons/ \; || true
 
-# Capture full logcat and assert zero fatal crashes for our app package
+# 13-Language Real Emulator Screenshot Sweep
+LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
+echo "=== Starting 13-Language Emulator Screenshot Sweep ==="
+for LOCALE in "${LOCALES[@]}"; do
+  echo "Testing locale: $LOCALE"
+  adb logcat -c
+  adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
+
+  # 1. Home / Meter screen
+  adb shell am force-stop "$APP_ID"
+  adb shell am start -W -n "${APP_ID}/.MainActivity"
+  sleep 3
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
+
+  # 2. Settings screen
+  adb shell am force-stop "$APP_ID"
+  adb shell am start -W -n "${APP_ID}/.MainActivity" --es extra_start_route settings
+  sleep 3
+  adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png"
+
+  # Check zero fatal crashes for this locale
+  LOCALE_CRASH=$(adb logcat -d | grep -E "FATAL EXCEPTION|ANR in ${APP_ID}" || true)
+  if [ -n "$LOCALE_CRASH" ]; then
+    echo "::error::Crash detected during locale '$LOCALE' sweep!"
+    echo "$LOCALE_CRASH" | head -n 40
+    exit 1
+  fi
+done
+
+# Reset app locale back to system default
+adb shell cmd locale set-app-locales "$APP_ID" --locales "" || true
+
+# Generate Contact Sheets using Python Pillow
+python3 - <<'PYEOF'
+import glob
+import math
+import os
+import subprocess
+import sys
+
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pillow"])
+    from PIL import Image, ImageDraw
+
+def make_contact_sheet(pattern, out_path, cols=5, thumb_w=270):
+    files = sorted(glob.glob(pattern))
+    if not files:
+        print(f"No files matched {pattern}, skipping {out_path}")
+        return
+    sample = Image.open(files[0])
+    aspect = sample.height / sample.width
+    thumb_h = int(thumb_w * aspect)
+    pad = 16
+    label_h = 28
+    rows = math.ceil(len(files) / cols)
+    sheet_w = cols * thumb_w + (cols + 1) * pad
+    sheet_h = rows * (thumb_h + label_h) + (rows + 1) * pad
+    sheet = Image.new("RGB", (sheet_w, sheet_h), (24, 24, 24))
+    draw = ImageDraw.Draw(sheet)
+
+    for idx, path in enumerate(files):
+        r = idx // cols
+        c = idx % cols
+        x = pad + c * (thumb_w + pad)
+        y = pad + r * (thumb_h + label_h + pad)
+        img = Image.open(path).convert("RGB").resize((thumb_w, thumb_h), Image.Resampling.LANCZOS)
+        sheet.paste(img, (x, y))
+        name = os.path.basename(path)
+        draw.text((x + 4, y + thumb_h + 6), name[:34], fill=(235, 230, 220))
+
+    sheet.save(out_path)
+    print(f"Saved contact sheet {out_path} ({len(files)} images)")
+
+make_contact_sheet("maestro-artifacts/buttons/*.png", "maestro-artifacts/buttons_contact_sheet.png", cols=5)
+make_contact_sheet("maestro-artifacts/i18n/*.png", "maestro-artifacts/i18n_contact_sheet.png", cols=6)
+PYEOF
+
+# Capture final logcat and assert zero fatal crashes for our app package
 adb logcat -d > maestro-artifacts/logcat.txt || true
-CRASH_HITS=$(grep -E "FATAL EXCEPTION|Process: io.appfactory.silvergrain|ANR in io.appfactory.silvergrain" maestro-artifacts/logcat.txt || true)
-if echo "$CRASH_HITS" | grep -q "io.appfactory.silvergrain"; then
-  echo "::error::Logcat 0-crash assertion FAILED for io.appfactory.silvergrain!"
-  grep -A 25 -E "FATAL EXCEPTION|ANR in io.appfactory.silvergrain" maestro-artifacts/logcat.txt | head -n 80
+CRASH_HITS=$(grep -E "FATAL EXCEPTION|Process: ${APP_ID}|ANR in ${APP_ID}" maestro-artifacts/logcat.txt || true)
+if echo "$CRASH_HITS" | grep -q "${APP_ID}"; then
+  echo "::error::Logcat 0-crash assertion FAILED for ${APP_ID}!"
+  grep -A 25 -E "FATAL EXCEPTION|ANR in ${APP_ID}" maestro-artifacts/logcat.txt | head -n 80
   exit 1
 fi
-echo "PASS: Logcat 0-crash assertion verified for io.appfactory.silvergrain."
+echo "PASS: Logcat 0-crash assertion verified for ${APP_ID}."
 
 exit $MAESTRO_EXIT

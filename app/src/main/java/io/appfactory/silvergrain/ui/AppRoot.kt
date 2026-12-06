@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -461,6 +462,10 @@ private fun DarkroomRoute(
     tier: AppTier,
     onOpenSubscription: () -> Unit,
 ) {
+    val configuration = LocalConfiguration.current
+    LaunchedEffect(configuration) {
+        darkroomViewModel.refreshEngineLabel()
+    }
     DarkroomScreen(
         uiState = darkroomState,
         tier = tier,

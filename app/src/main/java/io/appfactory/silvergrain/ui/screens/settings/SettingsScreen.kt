@@ -54,11 +54,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.silvergrain.BuildConfig
@@ -332,7 +335,7 @@ private fun CalibrationCard(
                 value = calibrationC.toFloat(),
                 onValueChange = { onCalibrationCChange((it / 10f).roundToInt() * 10.0) },
                 valueRange = 200f..350f,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("slider_calibration_c"),
             )
             Text(
                 text = stringResource(R.string.settings_ev_offset_format, evOffset),
@@ -344,7 +347,7 @@ private fun CalibrationCard(
                 onValueChange = { onEvOffsetChange((it * 2f).roundToInt() / 2.0) },
                 valueRange = -3f..3f,
                 steps = 11,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("slider_ev_offset"),
             )
         }
     }
@@ -441,6 +444,7 @@ private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -451,6 +455,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.settings_language_dialog_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -461,6 +466,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
+                                .testTag("language_option_${tag.ifEmpty { "system" }}")
                                 .selectable(
                                     selected = selected,
                                     role = Role.RadioButton,
@@ -481,7 +487,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_language_cancel"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

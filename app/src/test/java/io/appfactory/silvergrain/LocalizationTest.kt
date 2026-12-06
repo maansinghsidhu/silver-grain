@@ -3,6 +3,10 @@ package io.appfactory.silvergrain
 import android.content.Context
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
+import io.appfactory.silvergrain.domain.AdvisorRequest
+import io.appfactory.silvergrain.domain.FilmStockCatalog
+import io.appfactory.silvergrain.domain.FilterPreset
+import io.appfactory.silvergrain.domain.OfflineDarkroomHeuristicEngine
 import io.appfactory.silvergrain.platform.AppLocaleManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,6 +66,29 @@ class LocalizationTest {
             assertFalse("Blank nav_settings for ${locale.languageTag}", settingsTitle.isBlank())
             assertFalse("Blank settings_language_title for ${locale.languageTag}", langTitle.isBlank())
             assertNotEquals("Untranslated nav_settings for ${locale.languageTag}", enSettings, settingsTitle)
+
+            val advice =
+                OfflineDarkroomHeuristicEngine.adviseLocalized(
+                    context = localized,
+                    request =
+                        AdvisorRequest(
+                            stock = FilmStockCatalog.findById("ilford-hp5-plus"),
+                            sceneEv100 = 5.0,
+                            ratedIso = 400,
+                            pushPullStops = 0,
+                            filter = FilterPreset.YELLOW_8,
+                            sceneNotes = "Test",
+                        ),
+                )
+            assertFalse("Blank advisor headline for ${locale.languageTag}", advice.headline.isBlank())
+            assertFalse(
+                "English advisor headline leaked for ${locale.languageTag}",
+                advice.headline.startsWith("Low-Light Strategy"),
+            )
+            assertFalse(
+                "English metering strategy leaked for ${locale.languageTag}",
+                advice.meteringStrategy.startsWith("Zone System baseline:"),
+            )
         }
     }
 }

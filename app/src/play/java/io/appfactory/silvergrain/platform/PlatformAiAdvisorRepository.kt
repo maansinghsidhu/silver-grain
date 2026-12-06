@@ -5,6 +5,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
+import io.appfactory.silvergrain.R
 import io.appfactory.silvergrain.data.MeterPreferencesRepository
 import io.appfactory.silvergrain.data.SilverGrainRepository
 import io.appfactory.silvergrain.domain.AdvisorRecommendation
@@ -21,16 +22,17 @@ class PlatformAiAdvisorRepository(
     override val engineLabel: String
         get() =
             if (isCloudGeminiAvailable) {
-                "Gemini 2.5 Flash (Firebase AI Logic)"
+                context.getString(R.string.advisor_engine_gemini)
             } else {
-                "Gemini Local Preview (Offline Fallback)"
+                context.getString(R.string.advisor_engine_local_preview)
             }
 
     override suspend fun advise(request: AdvisorRequest): Result<AdvisorRecommendation> {
         val fallback =
-            OfflineDarkroomHeuristicEngine.advise(
+            OfflineDarkroomHeuristicEngine.adviseLocalized(
+                context = context,
                 request = request,
-                engineBadge = "Gemini Local Preview (Offline Fallback)",
+                engineBadge = context.getString(R.string.advisor_engine_local_preview),
             )
         if (!isCloudGeminiAvailable) {
             return Result.success(fallback)
@@ -61,12 +63,12 @@ class PlatformAiAdvisorRepository(
             } else {
                 val lines = text.lines().map { it.trim() }
                 AdvisorRecommendation(
-                    headline = "Gemini Darkroom Plan — ${request.stock.fullName}",
+                    headline = context.getString(R.string.advisor_headline_gemini, request.stock.fullName),
                     pushPullAdvice = extractPrefixed(lines, "PUSH_PULL:", fallback.pushPullAdvice),
                     meteringStrategy = extractPrefixed(lines, "METERING:", fallback.meteringStrategy),
                     filterGuidance = extractPrefixed(lines, "FILTER:", fallback.filterGuidance),
                     darkroomRecipe = extractPrefixed(lines, "DARKROOM:", fallback.darkroomRecipe),
-                    engineBadge = "Gemini 2.5 Flash (Live)",
+                    engineBadge = context.getString(R.string.advisor_badge_gemini),
                     isLiveGemini = true,
                 )
             }

@@ -90,6 +90,10 @@ class DarkroomViewModel(
         return base.copy(remainingSeconds = secs, totalTimerSeconds = secs)
     }
 
+    fun refreshEngineLabel() {
+        _uiState.update { it.copy(advisorEngineLabel = aiAdvisorRepository.engineLabel) }
+    }
+
     fun selectTab(tab: DarkroomTab) {
         _uiState.update { it.copy(selectedTab = tab) }
     }

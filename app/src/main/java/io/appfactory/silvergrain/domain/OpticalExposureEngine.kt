@@ -82,12 +82,22 @@ data class Sunny16Condition(
     }
 }
 
+enum class ReciprocityFormulaKind {
+    LINEAR,
+    POWER_LAW,
+    ACROS_FLAT,
+    ACROS_HALF_STOP,
+    ACROS_EXTENDED,
+}
+
 data class ReciprocityResult(
     val meteredSeconds: Double,
     val correctedSeconds: Double,
     val addedStops: Double,
     val requiresCorrection: Boolean,
     val formulaSummary: String,
+    val formulaKind: ReciprocityFormulaKind = ReciprocityFormulaKind.POWER_LAW,
+    val formulaArg: String = "",
 )
 
 data class DepthOfFieldResult(
@@ -333,6 +343,8 @@ object OpticalExposureEngine {
                         addedStops = 0.0,
                         requiresCorrection = false,
                         formulaSummary = "Linear response (< $thresholdLabel)",
+                        formulaKind = ReciprocityFormulaKind.LINEAR,
+                        formulaArg = thresholdLabel,
                     )
                 } else {
                     val rawCorrected = safeMetered.pow(model.pFactor)
@@ -353,6 +365,8 @@ object OpticalExposureEngine {
                         addedStops = addedStops,
                         requiresCorrection = true,
                         formulaSummary = "Schwarzschild t' = t^$pLabel",
+                        formulaKind = ReciprocityFormulaKind.POWER_LAW,
+                        formulaArg = pLabel,
                     )
                 }
             }
@@ -366,6 +380,7 @@ object OpticalExposureEngine {
                             addedStops = 0.0,
                             requiresCorrection = false,
                             formulaSummary = "Acros II: 0 EV correction up to 120s",
+                            formulaKind = ReciprocityFormulaKind.ACROS_FLAT,
                         )
 
                     safeMetered <= model.halfStopUpToSeconds -> {
@@ -376,6 +391,7 @@ object OpticalExposureEngine {
                             addedStops = 0.5,
                             requiresCorrection = true,
                             formulaSummary = "Acros II: +0.5 EV (120s–1000s)",
+                            formulaKind = ReciprocityFormulaKind.ACROS_HALF_STOP,
                         )
                     }
 
@@ -391,6 +407,7 @@ object OpticalExposureEngine {
                             addedStops = addedStops,
                             requiresCorrection = true,
                             formulaSummary = "Acros II extended (> 1000s)",
+                            formulaKind = ReciprocityFormulaKind.ACROS_EXTENDED,
                         )
                     }
                 }

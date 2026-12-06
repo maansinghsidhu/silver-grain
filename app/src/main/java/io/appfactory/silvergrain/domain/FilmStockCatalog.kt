@@ -88,6 +88,9 @@ data class FilmStock(
 
     @get:StringRes
     val characterNotesRes: Int get() = FilmStockCatalog.characterNotesRes(id)
+
+    @get:StringRes
+    val developerTipRes: Int get() = FilmStockCatalog.developerTipRes(id)
 }
 
 object FilmStockCatalog {
@@ -440,8 +443,39 @@ object FilmStockCatalog {
             "kentmere-pan-400" to R.string.stock_note_kentmere_pan_400,
         )
 
+    private val developerTipResById: Map<String, Int> =
+        mapOf(
+            "ilford-hp5-plus" to R.string.stock_dev_tip_ilford_hp5_plus,
+            "ilford-fp4-plus" to R.string.stock_dev_tip_ilford_fp4_plus,
+            "ilford-delta-100" to R.string.stock_dev_tip_ilford_delta_100,
+            "ilford-delta-400" to R.string.stock_dev_tip_ilford_delta_400,
+            "ilford-delta-3200" to R.string.stock_dev_tip_ilford_delta_3200,
+            "ilford-pan-f-50" to R.string.stock_dev_tip_ilford_pan_f_50,
+            "ilford-xp2-super" to R.string.stock_dev_tip_ilford_xp2_super,
+            "kodak-trix-400" to R.string.stock_dev_tip_kodak_trix_400,
+            "kodak-tmax-100" to R.string.stock_dev_tip_kodak_tmax_100,
+            "kodak-tmax-400" to R.string.stock_dev_tip_kodak_tmax_400,
+            "kodak-portra-160" to R.string.stock_dev_tip_kodak_portra_160,
+            "kodak-portra-400" to R.string.stock_dev_tip_kodak_portra_400,
+            "kodak-portra-800" to R.string.stock_dev_tip_kodak_portra_800,
+            "kodak-gold-200" to R.string.stock_dev_tip_kodak_gold_200,
+            "kodak-ultramax-400" to R.string.stock_dev_tip_kodak_ultramax_400,
+            "kodak-ektar-100" to R.string.stock_dev_tip_kodak_ektar_100,
+            "kodak-ektachrome-e100" to R.string.stock_dev_tip_kodak_ektachrome_e100,
+            "fuji-acros-100-ii" to R.string.stock_dev_tip_fuji_acros_100_ii,
+            "fuji-provia-100f" to R.string.stock_dev_tip_fuji_provia_100f,
+            "fuji-velvia-50" to R.string.stock_dev_tip_fuji_velvia_50,
+            "cinestill-800t" to R.string.stock_dev_tip_cinestill_800t,
+            "cinestill-400d" to R.string.stock_dev_tip_cinestill_400d,
+            "fomapan-100" to R.string.stock_dev_tip_fomapan_100,
+            "kentmere-pan-400" to R.string.stock_dev_tip_kentmere_pan_400,
+        )
+
     @StringRes
     fun characterNotesRes(id: String): Int = characterNotesResById[id] ?: R.string.stock_note_ilford_hp5_plus
+
+    @StringRes
+    fun developerTipRes(id: String): Int = developerTipResById[id] ?: R.string.stock_dev_tip_ilford_hp5_plus
 
     fun findById(id: String): FilmStock = stocks.firstOrNull { it.id == id } ?: stocks.first()
 }

@@ -1,0 +1,182 @@
+package io.appfactory.silvergrain
+
+import io.appfactory.silvergrain.domain.FilmFormat
+import io.appfactory.silvergrain.domain.FilmStockCatalog
+import io.appfactory.silvergrain.domain.FilterPreset
+import io.appfactory.silvergrain.domain.MeterLockMode
+import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomTab
+import io.appfactory.silvergrain.ui.screens.darkroom.DarkroomViewModel
+import io.appfactory.silvergrain.ui.screens.logbook.LogbookViewModel
+import io.appfactory.silvergrain.ui.screens.logbook.NewRollRequest
+import io.appfactory.silvergrain.ui.screens.meter.MeterViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class ViewModelsIntegrationTest {
+    private lateinit var container: AppContainer
+
+    @Before
+    fun setUp() {
+        AppContainer.resetForTests()
+        container = AppContainer(RuntimeEnvironment.getApplication())
+        runBlocking { container.repository.ensureSeeded() }
+    }
+
+    @After
+    fun tearDown() {
+        container.exporter.clearExportCache()
+        AppContainer.resetForTests()
+    }
+
+    @Test
+    fun meterViewModel_stepsDialLogsFrameAndPersistsOnboarding() =
+        runBlocking {
+            val vm =
+                MeterViewModel(
+                    appContext = RuntimeEnvironment.getApplication(),
+                    repository = container.repository,
+                    preferencesRepository = container.preferencesRepository,
+                    ambientLightMonitor = container.ambientLightMonitor,
+                )
+            waitUntil { vm.uiState.value.activeRoll != null }
+
+            val initialAperture = vm.uiState.value.solution.aperture
+            vm.stepDial(1)
+            assertTrue(vm.uiState.value.solution.aperture > initialAperture)
+
+            vm.toggleLockMode()
+            assertEquals(MeterLockMode.SHUTTER_PRIORITY, vm.uiState.value.lockMode)
+
+            val portra = FilmStockCatalog.findById("kodak-portra-400")
+            vm.selectStock(portra)
+            vm.setPushPullStops(1)
+            assertEquals(800, vm.uiState.value.solution.effectiveIso)
+
+            vm.setFilter(FilterPreset.YELLOW_8)
+            vm.setCompensationEv(0.5)
+            vm.dismissOnboarding()
+            waitUntil { container.preferencesRepository.preferences.first().onboardingDismissed }
+
+            val activeRollId = vm.uiState.value.activeRoll!!.id
+            val framesBefore = container.repository.frameLogDao.getFramesForRollOnce(activeRollId).size
+            vm.logCurrentFrame("Street portrait")
+            waitUntil {
+                container.repository.frameLogDao
+                    .getFramesForRollOnce(activeRollId)
+                    .size == framesBefore + 1
+            }
+            val latestFrame =
+                container.repository.frameLogDao
+                    .getFramesForRollOnce(activeRollId)
+                    .last()
+            assertEquals("Street portrait", latestFrame.notes)
+            assertEquals("y8", latestFrame.filterId)
+        }
+
+    @Test
+    fun logbookViewModel_createsRollLogsDeletesFramesArchivesAndExportsFiles() =
+        runBlocking {
+            val vm =
+                LogbookViewModel(
+                    appContext = RuntimeEnvironment.getApplication(),
+                    repository = container.repository,
+                    exporter = container.exporter,
+                )
+            waitUntil { vm.uiState.value.rolls.isNotEmpty() }
+
+            vm.createRoll(
+                NewRollRequest(
+                    title = "Harbor Walk",
+                    stockId = "kodak-portra-400",
+                    format = FilmFormat.FORMAT_120_6X6,
+                    pushPullStops = 1,
+                    cameraName = "Hasselblad 500C/M",
+                    lensName = "Planar 80mm f/2.8",
+                    focalLengthMm = 80,
+                ),
+            )
+            waitUntil { vm.uiState.value.selectedRoll?.title == "Harbor Walk" }
+            val createdRollId = vm.uiState.value.selectedRoll!!.id
+
+            vm.logQuickFrame(8.0, 1.0 / 250.0, 13.0, "Dockside")
+            waitUntil { vm.uiState.value.frames.size == 1 }
+            val frameId = vm.uiState.value.frames.single().id
+
+            vm.exportRoll(asPdf = false)
+            waitUntil { vm.uiState.value.lastExportedFile?.name?.endsWith(".csv") == true }
+            val csvFile = vm.uiState.value.lastExportedFile!!
+            assertTrue(csvFile.exists() && csvFile.readText().contains("Dockside"))
+            vm.clearExportMessage()
+
+            vm.exportRoll(asPdf = true)
+            waitUntil { vm.uiState.value.lastExportedFile?.name?.endsWith(".pdf") == true }
+            val pdfFile = vm.uiState.value.lastExportedFile!!
+            assertTrue(pdfFile.exists() && pdfFile.length() > 0L)
+            vm.clearExportMessage()
+
+            vm.deleteFrame(frameId)
+            waitUntil { vm.uiState.value.frames.isEmpty() }
+
+            vm.archiveRoll(createdRollId, "C-41", "Pull 0.5 stop")
+            waitUntil { vm.uiState.value.rolls.any { it.id == createdRollId && it.isArchived } }
+
+            vm.addGearBody("Nikon FM2n", FilmFormat.FORMAT_35MM, "50mm f/1.4", 50, "Nikon F")
+            waitUntil { vm.uiState.value.gearBodies.any { it.name == "Nikon FM2n" } }
+            val addedGearId = vm.uiState.value.gearBodies.first { it.name == "Nikon FM2n" }.id
+            vm.deleteGearBody(addedGearId)
+            waitUntil { vm.uiState.value.gearBodies.none { it.id == addedGearId } }
+        }
+
+    @Test
+    fun darkroomViewModel_updatesReciprocityDofAndRunsAdvisor() =
+        runBlocking {
+            val vm = DarkroomViewModel(container.aiAdvisorRepository)
+            vm.selectTab(DarkroomTab.RECIPROCITY)
+            vm.setMeteredSeconds(16.0)
+            assertTrue(vm.uiState.value.reciprocity.requiresCorrection)
+
+            vm.toggleTimer()
+            assertTrue(vm.uiState.value.timerRunning)
+            vm.resetTimer()
+            assertFalse(vm.uiState.value.timerRunning)
+
+            vm.selectTab(DarkroomTab.OPTICS)
+            vm.updateDof(format = FilmFormat.FORMAT_120_6X6, focalLengthMm = 80.0, aperture = 11.0, focusMeters = 5.0)
+            assertEquals(FilmFormat.FORMAT_120_6X6, vm.uiState.value.dofFormat)
+            assertTrue(vm.uiState.value.dofResult.hyperfocalMeters > 0.0)
+
+            vm.selectTab(DarkroomTab.ADVISOR)
+            vm.setAdvisorNotes("Neon rain reflections")
+            vm.requestAdvice(sceneEv100 = 6.0, pushPullStops = 1, filter = FilterPreset.NONE)
+            waitUntil { vm.uiState.value.advisorResult != null }
+            val advice = vm.uiState.value.advisorResult
+            assertNotNull(advice)
+            assertTrue(advice!!.darkroomRecipe.contains("Neon rain reflections"))
+        }
+
+    private suspend fun waitUntil(
+        timeoutMs: Long = 5_000L,
+        predicate: suspend () -> Boolean,
+    ) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (predicate()) return
+            delay(25L)
+        }
+        assertTrue("Condition timed out after ${timeoutMs}ms", predicate())
+    }
+}
