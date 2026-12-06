@@ -95,8 +95,10 @@ class LogbookViewModel(
     }
 
     fun selectRoll(rollId: Long) {
-        selectedRollIdFlow.value = rollId
-        _uiState.update { it.copy(selectedRollId = rollId) }
+        if (selectedRollIdFlow.value != rollId) {
+            selectedRollIdFlow.value = rollId
+            _uiState.update { it.copy(selectedRollId = rollId, frames = emptyList()) }
+        }
     }
 
     fun createRoll(request: NewRollRequest) {
@@ -137,6 +139,7 @@ class LogbookViewModel(
                 _uiState.update {
                     it.copy(
                         selectedRollId = rollId,
+                        frames = emptyList(),
                         exportMessage = appContext.getString(R.string.logbook_loaded_stock_format, stock.fullName),
                     )
                 }

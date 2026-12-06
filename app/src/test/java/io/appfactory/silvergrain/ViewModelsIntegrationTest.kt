@@ -117,8 +117,12 @@ class ViewModelsIntegrationTest {
                 val createdRollId = requireNotNull(createdState.selectedRoll).id
 
                 vm.logQuickFrame(8.0, 1.0 / 250.0, 13.0, "Dockside")
-                val loggedState = waitUntilState(vm.uiState) { it.frames.size == 1 }
-                val frameId = loggedState.frames.single().id
+                val loggedState =
+                    waitUntilState(vm.uiState) { state ->
+                        state.frames.any { it.rollId == createdRollId && it.notes == "Dockside" }
+                    }
+                val loggedFrames = loggedState.frames
+                val frameId = loggedFrames.first { it.rollId == createdRollId }.id
 
                 vm.exportRoll(asPdf = false)
                 val csvState = waitUntilState(vm.uiState) { it.lastExportedFile?.name?.endsWith(".csv") == true }
