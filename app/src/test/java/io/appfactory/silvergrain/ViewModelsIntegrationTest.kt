@@ -10,6 +10,7 @@ import io.appfactory.silvergrain.ui.screens.logbook.LogbookViewModel
 import io.appfactory.silvergrain.ui.screens.logbook.NewRollRequest
 import io.appfactory.silvergrain.ui.screens.meter.MeterViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -54,9 +55,9 @@ class ViewModelsIntegrationTest {
                     preferencesRepository = prefsRepo,
                     ambientLightMonitor = container.ambientLightMonitor,
                 )
-            waitUntil { vm.uiState.value.activeRoll != null }
+            val readyState = waitUntilState(vm.uiState) { it.activeRoll != null }
 
-            val initialAperture = vm.uiState.value.solution.aperture
+            val initialAperture = readyState.solution.aperture
             vm.stepDial(1)
             assertTrue(vm.uiState.value.solution.aperture > initialAperture)
 
@@ -73,7 +74,7 @@ class ViewModelsIntegrationTest {
             vm.dismissOnboarding()
             waitUntil { prefsRepo.preferences.first().onboardingDismissed }
 
-            val activeRoll = requireNotNull(vm.uiState.value.activeRoll)
+            val activeRoll = requireNotNull(readyState.activeRoll)
             val framesBefore = frameDao.getFramesForRollOnce(activeRoll.id).size
             vm.logCurrentFrame("Street portrait")
             waitUntil { frameDao.getFramesForRollOnce(activeRoll.id).size == framesBefore + 1 }
@@ -91,7 +92,7 @@ class ViewModelsIntegrationTest {
                     repository = container.repository,
                     exporter = container.exporter,
                 )
-            waitUntil { vm.uiState.value.rolls.isNotEmpty() }
+            waitUntilState(vm.uiState) { it.rolls.isNotEmpty() }
 
             vm.createRoll(
                 NewRollRequest(
@@ -104,47 +105,37 @@ class ViewModelsIntegrationTest {
                     focalLengthMm = 80,
                 ),
             )
-            waitUntil { vm.uiState.value.selectedRoll?.title == "Harbor Walk" }
-            val createdRollId = requireNotNull(vm.uiState.value.selectedRoll).id
+            val createdState = waitUntilState(vm.uiState) { it.selectedRoll?.title == "Harbor Walk" }
+            val createdRollId = requireNotNull(createdState.selectedRoll).id
 
             vm.logQuickFrame(8.0, 1.0 / 250.0, 13.0, "Dockside")
-            waitUntil { vm.uiState.value.frames.size == 1 }
-            val frameId = vm.uiState.value.frames.single().id
+            val loggedState = waitUntilState(vm.uiState) { it.frames.size == 1 }
+            val frameId = loggedState.frames.single().id
 
             vm.exportRoll(asPdf = false)
-            waitUntil {
-                vm.uiState.value.lastExportedFile
-                    ?.name
-                    ?.endsWith(".csv") == true
-            }
-            val csvFile = requireNotNull(vm.uiState.value.lastExportedFile)
+            val csvState = waitUntilState(vm.uiState) { it.lastExportedFile?.name?.endsWith(".csv") == true }
+            val csvFile = requireNotNull(csvState.lastExportedFile)
             assertTrue(csvFile.exists() && csvFile.readText().contains("Dockside"))
             vm.clearExportMessage()
 
             vm.exportRoll(asPdf = true)
-            waitUntil {
-                vm.uiState.value.lastExportedFile
-                    ?.name
-                    ?.endsWith(".pdf") == true
-            }
-            val pdfFile = requireNotNull(vm.uiState.value.lastExportedFile)
+            val pdfState = waitUntilState(vm.uiState) { it.lastExportedFile?.name?.endsWith(".pdf") == true }
+            val pdfFile = requireNotNull(pdfState.lastExportedFile)
             assertTrue(pdfFile.exists() && pdfFile.length() > 0L)
             vm.clearExportMessage()
 
             vm.deleteFrame(frameId)
-            waitUntil { vm.uiState.value.frames.isEmpty() }
+            waitUntilState(vm.uiState) { it.frames.isEmpty() }
 
             vm.archiveRoll(createdRollId, "C-41", "Pull 0.5 stop")
-            waitUntil { vm.uiState.value.rolls.any { it.id == createdRollId && it.isArchived } }
+            waitUntilState(vm.uiState) { state -> state.rolls.any { it.id == createdRollId && it.isArchived } }
 
             vm.addGearBody("Nikon FM2n", FilmFormat.FORMAT_35MM, "50mm f/1.4", 50, "Nikon F")
-            waitUntil { vm.uiState.value.gearBodies.any { it.name == "Nikon FM2n" } }
-            val addedGearId =
-                vm.uiState.value.gearBodies
-                    .first { it.name == "Nikon FM2n" }
-                    .id
+            val gearAddedState =
+                waitUntilState(vm.uiState) { state -> state.gearBodies.any { it.name == "Nikon FM2n" } }
+            val addedGearId = gearAddedState.gearBodies.first { it.name == "Nikon FM2n" }.id
             vm.deleteGearBody(addedGearId)
-            waitUntil { vm.uiState.value.gearBodies.none { it.id == addedGearId } }
+            waitUntilState(vm.uiState) { state -> state.gearBodies.none { it.id == addedGearId } }
         }
 
     @Test
@@ -173,11 +164,27 @@ class ViewModelsIntegrationTest {
             vm.selectTab(DarkroomTab.ADVISOR)
             vm.setAdvisorNotes("Neon rain reflections")
             vm.requestAdvice(sceneEv100 = 6.0, pushPullStops = 1, filter = FilterPreset.NONE)
-            waitUntil { vm.uiState.value.advisorResult != null }
-            val advice = vm.uiState.value.advisorResult
+            val advisedState = waitUntilState(vm.uiState) { it.advisorResult != null }
+            val advice = advisedState.advisorResult
             assertNotNull(advice)
             assertTrue(requireNotNull(advice).darkroomRecipe.contains("Neon rain reflections"))
         }
+
+    private suspend fun <T> waitUntilState(
+        flow: StateFlow<T>,
+        timeoutMs: Long = 5_000L,
+        predicate: (T) -> Boolean,
+    ): T {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val current = flow.value
+            if (predicate(current)) return current
+            delay(25L)
+        }
+        val finalState = flow.value
+        assertTrue("Condition timed out after ${timeoutMs}ms", predicate(finalState))
+        return finalState
+    }
 
     private suspend fun waitUntil(
         timeoutMs: Long = 5_000L,
