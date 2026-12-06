@@ -6,12 +6,12 @@ appId: io.appfactory.silvergrain
     id: "exposure_dial"
 - assertVisible:
     text: "f/5.6"
-- takeScreenshot: "maestro-artifacts/buttons/01_meter_launch"
+- takeScreenshot: "btn_01_meter_launch"
 - tapOn:
     id: "btn_dismiss_tip"
 - assertNotVisible:
     id: "btn_dismiss_tip"
-- takeScreenshot: "maestro-artifacts/buttons/02_meter_tip_dismissed"
+- takeScreenshot: "btn_02_meter_tip_dismissed"
 - tapOn:
     id: "dial_step_plus"
 - assertVisible:
@@ -20,12 +20,12 @@ appId: io.appfactory.silvergrain
     id: "dial_step_minus"
 - assertVisible:
     text: "f/5.6"
-- takeScreenshot: "maestro-artifacts/buttons/03_meter_dial_stepped"
+- takeScreenshot: "btn_03_meter_dial_stepped"
 - tapOn:
     id: "lock_mode_toggle"
 - assertVisible:
     text: "Tv Lock"
-- takeScreenshot: "maestro-artifacts/buttons/04_meter_tv_lock"
+- takeScreenshot: "btn_04_meter_tv_lock"
 - tapOn:
     id: "lock_mode_toggle"
 - assertVisible:
@@ -36,7 +36,7 @@ appId: io.appfactory.silvergrain
     text: ".*Push \\+1.*"
 - assertVisible:
     text: ".*EI 800.*"
-- takeScreenshot: "maestro-artifacts/buttons/05_meter_push_plus1"
+- takeScreenshot: "btn_05_meter_push_plus1"
 - tapOn:
     id: "btn_stock_picker"
 - assertVisible:
@@ -51,12 +51,12 @@ appId: io.appfactory.silvergrain
     text: "Kodak Portra 400"
 - assertVisible:
     text: ".*Portra 400.*"
-- takeScreenshot: "maestro-artifacts/buttons/06_meter_stock_portra400"
+- takeScreenshot: "btn_06_meter_stock_portra400"
 - tapOn:
     id: "btn_log_frame"
 - assertVisible:
     text: ".*Log Frame #3.*"
-- takeScreenshot: "maestro-artifacts/buttons/07_meter_frame_logged"
+- takeScreenshot: "btn_07_meter_frame_logged"
 - scrollUntilVisible:
     element:
       id: "ev_preset_5"
@@ -79,8 +79,12 @@ appId: io.appfactory.silvergrain
     id: "filter_chip_r25"
 - scrollUntilVisible:
     element:
-      id: "btn_open_reciprocity"
+      id: "dial_step_plus"
     direction: UP
+- tapOn:
+    id: "dial_step_plus"
+- tapOn:
+    id: "dial_step_plus"
 - assertVisible:
     id: "btn_open_reciprocity"
-- takeScreenshot: "maestro-artifacts/buttons/08_meter_ev5_r25_reciprocity"
+- takeScreenshot: "btn_08_meter_ev5_r25_reciprocity"

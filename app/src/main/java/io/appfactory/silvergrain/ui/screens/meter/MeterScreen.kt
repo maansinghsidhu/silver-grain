@@ -412,6 +412,7 @@ private fun EvSourceCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ManualEvSliderSection(
     manualEv100: Double,
@@ -430,9 +431,10 @@ private fun ManualEvSliderSection(
             R.string.meter_preset_shade to 12.0,
             R.string.meter_preset_sun to 15.0,
         )
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         quickPresets.forEach { (labelRes, ev) ->
             FilterChip(

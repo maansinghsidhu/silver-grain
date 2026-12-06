@@ -37,8 +37,16 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-# Normalize any stray screenshots in repo root
-find . -maxdepth 1 -name '*.png' -exec mv {} maestro-artifacts/buttons/ \; || true
+# Collect button-flow screenshots from Maestro output locations
+find . -maxdepth 4 -name 'btn_*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
+find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
+if [ -z "$(ls -A maestro-artifacts/buttons 2>/dev/null || true)" ]; then
+  echo "::error::No button screenshots captured in maestro-artifacts/buttons!"
+  MAESTRO_EXIT=1
+fi
+
+# Reset app data before 13-language sweep so the seeded active roll and default state are restored cleanly
+adb shell pm clear "$APP_ID" || true
 
 # 13-Language Real Emulator Screenshot Sweep
 LOCALES=(en es pt-BR fr de it ja ko zh-CN hi id tr ar)
@@ -73,18 +81,12 @@ done
 adb shell cmd locale set-app-locales "$APP_ID" --locales "" || true
 
 # Generate Contact Sheets using Python Pillow
+python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow || true
 python3 - <<'PYEOF'
 import glob
 import math
 import os
-import subprocess
-import sys
-
-try:
-    from PIL import Image, ImageDraw
-except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pillow"])
-    from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw
 
 def make_contact_sheet(pattern, out_path, cols=5, thumb_w=270):
     files = sorted(glob.glob(pattern))

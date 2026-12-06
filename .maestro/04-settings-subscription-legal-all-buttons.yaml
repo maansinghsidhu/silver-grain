@@ -6,14 +6,14 @@ appId: io.appfactory.silvergrain
     id: "tab_settings"
 - assertVisible:
     text: "Calibration & Settings"
-- takeScreenshot: "maestro-artifacts/buttons/24_settings_top"
+- takeScreenshot: "btn_24_settings_top"
 - scrollUntilVisible:
     element:
       id: "theme_mode_LIGHT"
     direction: DOWN
 - tapOn:
     id: "theme_mode_LIGHT"
-- takeScreenshot: "maestro-artifacts/buttons/25_settings_light_theme"
+- takeScreenshot: "btn_25_settings_light_theme"
 - tapOn:
     id: "theme_mode_DARK"
 - scrollUntilVisible:
@@ -36,7 +36,7 @@ appId: io.appfactory.silvergrain
     id: "btn_language_picker"
 - assertVisible:
     text: "Choose App Language"
-- takeScreenshot: "maestro-artifacts/buttons/26_settings_language_dialog"
+- takeScreenshot: "btn_26_settings_language_dialog"
 - tapOn:
     id: "btn_language_cancel"
 - scrollUntilVisible:
@@ -47,7 +47,7 @@ appId: io.appfactory.silvergrain
     id: "btn_privacy_policy"
 - assertVisible:
     text: "SilverGrain Privacy Policy"
-- takeScreenshot: "maestro-artifacts/buttons/27_settings_privacy_dialog"
+- takeScreenshot: "btn_27_settings_privacy_dialog"
 - tapOn:
     id: "btn_legal_close"
 - tapOn:
@@ -78,7 +78,7 @@ appId: io.appfactory.silvergrain
     visible:
       text: ".*Cleared.*"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/28_settings_cache_cleared"
+- takeScreenshot: "btn_28_settings_cache_cleared"
 - scrollUntilVisible:
     element:
       id: "dev_preview_toggle"
@@ -97,7 +97,7 @@ appId: io.appfactory.silvergrain
     direction: UP
 - assertVisible:
     text: ".*PRO.*"
-- takeScreenshot: "maestro-artifacts/buttons/29_settings_pro_preview"
+- takeScreenshot: "btn_29_settings_pro_preview"
 - scrollUntilVisible:
     element:
       id: "btn_open_subscription"
@@ -124,4 +124,4 @@ appId: io.appfactory.silvergrain
     id: "btn_switch_free"
 - assertVisible:
     id: "btn_subscribe_pro"
-- takeScreenshot: "maestro-artifacts/buttons/30_subscription_free_restored"
+- takeScreenshot: "btn_30_subscription_free_restored"

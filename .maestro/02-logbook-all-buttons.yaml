@@ -8,7 +8,7 @@ appId: io.appfactory.silvergrain
     text: "Film Roll Logbook"
 - assertVisible:
     id: "btn_pro_preview_banner"
-- takeScreenshot: "maestro-artifacts/buttons/09_logbook_free"
+- takeScreenshot: "btn_09_logbook_free"
 - tapOn:
     id: "btn_pro_preview_banner"
 - assertVisible:
@@ -21,7 +21,7 @@ appId: io.appfactory.silvergrain
     id: "btn_subscribe_pro"
 - assertVisible:
     id: "btn_switch_free"
-- takeScreenshot: "maestro-artifacts/buttons/10_subscription_pro_unlocked"
+- takeScreenshot: "btn_10_subscription_pro_unlocked"
 - scrollUntilVisible:
     element:
       id: "btn_subscription_back"
@@ -46,17 +46,17 @@ appId: io.appfactory.silvergrain
     visible:
       text: ".*Kyoto Dusk.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/11_logbook_new_roll_kyoto"
+- takeScreenshot: "btn_11_logbook_new_roll_kyoto"
 - tapOn:
     id: "btn_quick_log_frame"
 - assertVisible:
     id: "frame_row_1"
-- takeScreenshot: "maestro-artifacts/buttons/12_logbook_frame_logged"
+- takeScreenshot: "btn_12_logbook_frame_logged"
 - tapOn:
     id: "btn_delete_frame_1"
 - assertNotVisible:
     id: "frame_row_1"
-- takeScreenshot: "maestro-artifacts/buttons/13_logbook_frame_deleted"
+- takeScreenshot: "btn_13_logbook_frame_deleted"
 - tapOn:
     id: "btn_quick_log_frame"
 - assertVisible:
@@ -77,7 +77,7 @@ appId: io.appfactory.silvergrain
     visible:
       text: ".*Nikon FM2n.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/14_logbook_gear_added"
+- takeScreenshot: "btn_14_logbook_gear_added"
 - scrollUntilVisible:
     element:
       id: "btn_archive_roll"
@@ -92,14 +92,14 @@ appId: io.appfactory.silvergrain
     visible:
       text: ".*C-41.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/15_logbook_roll_archived"
+- takeScreenshot: "btn_15_logbook_roll_archived"
 - tapOn:
     id: "btn_export_csv"
 - extendedWaitUntil:
     visible:
       text: ".*Exported.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/16_logbook_export_csv"
+- takeScreenshot: "btn_16_logbook_export_csv"
 - extendedWaitUntil:
     notVisible:
       text: ".*Exported.*"
@@ -113,7 +113,7 @@ appId: io.appfactory.silvergrain
     visible:
       text: ".*Exported.*"
     timeout: 10000
-- takeScreenshot: "maestro-artifacts/buttons/17_logbook_export_pdf"
+- takeScreenshot: "btn_17_logbook_export_pdf"
 - extendedWaitUntil:
     notVisible:
       text: ".*Exported.*"
