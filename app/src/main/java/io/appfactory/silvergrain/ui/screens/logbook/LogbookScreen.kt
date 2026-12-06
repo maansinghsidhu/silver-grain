@@ -574,33 +574,41 @@ private fun GearLockerSection(
                 )
             } else {
                 gearBodies.forEach { body ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(body.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                            Text(
-                                text = "${body.defaultLensName} • ${body.mount}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        IconButton(
-                            onClick = { onDeleteBody(body.id) },
-                            modifier = Modifier.testTag("btn_delete_gear_${body.id}"),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(R.string.logbook_gear_remove_cd, body.name),
-                            )
-                        }
-                    }
+                    GearBodyRow(body = body, onDelete = { onDeleteBody(body.id) })
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun GearBodyRow(
+    body: GearBodyEntity,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(body.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(
+                text = "${body.defaultLensName} • ${body.mount}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        IconButton(
+            onClick = onDelete,
+            modifier = Modifier.testTag("btn_delete_gear_${body.id}"),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = stringResource(R.string.logbook_gear_remove_cd, body.name),
+            )
         }
     }
 }

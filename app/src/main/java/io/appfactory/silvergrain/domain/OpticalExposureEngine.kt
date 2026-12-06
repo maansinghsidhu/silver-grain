@@ -334,86 +334,89 @@ object OpticalExposureEngine {
                 1.0
             }
         return when (val model = stock.reciprocityModel) {
-            is ReciprocityModel.PowerLaw -> {
-                if (safeMetered < model.thresholdSeconds) {
-                    val thresholdLabel = ExposureFormatters.formatDuration(model.thresholdSeconds)
-                    ReciprocityResult(
-                        meteredSeconds = safeMetered,
-                        correctedSeconds = safeMetered,
-                        addedStops = 0.0,
-                        requiresCorrection = false,
-                        formulaSummary = "Linear response (< $thresholdLabel)",
-                        formulaKind = ReciprocityFormulaKind.LINEAR,
-                        formulaArg = thresholdLabel,
-                    )
-                } else {
-                    val rawCorrected = safeMetered.pow(model.pFactor)
-                    val corrected =
-                        if (rawCorrected.isFinite()) {
-                            rawCorrected.coerceAtLeast(
-                                safeMetered,
-                            )
-                        } else {
-                            safeMetered
-                        }
-                    val rawAdded = log2(corrected / safeMetered)
-                    val addedStops = if (rawAdded.isFinite()) rawAdded.coerceAtLeast(0.0) else 0.0
-                    val pLabel = String.format(Locale.US, "%.2f", model.pFactor)
-                    ReciprocityResult(
-                        meteredSeconds = safeMetered,
-                        correctedSeconds = corrected,
-                        addedStops = addedStops,
-                        requiresCorrection = true,
-                        formulaSummary = "Schwarzschild t' = t^$pLabel",
-                        formulaKind = ReciprocityFormulaKind.POWER_LAW,
-                        formulaArg = pLabel,
-                    )
-                }
-            }
-
-            is ReciprocityModel.AcrosStep -> {
-                when {
-                    safeMetered <= model.flatUpToSeconds ->
-                        ReciprocityResult(
-                            meteredSeconds = safeMetered,
-                            correctedSeconds = safeMetered,
-                            addedStops = 0.0,
-                            requiresCorrection = false,
-                            formulaSummary = "Acros II: 0 EV correction up to 120s",
-                            formulaKind = ReciprocityFormulaKind.ACROS_FLAT,
-                        )
-
-                    safeMetered <= model.halfStopUpToSeconds -> {
-                        val corrected = safeMetered * sqrt(2.0)
-                        ReciprocityResult(
-                            meteredSeconds = safeMetered,
-                            correctedSeconds = corrected,
-                            addedStops = 0.5,
-                            requiresCorrection = true,
-                            formulaSummary = "Acros II: +0.5 EV (120s–1000s)",
-                            formulaKind = ReciprocityFormulaKind.ACROS_HALF_STOP,
-                        )
-                    }
-
-                    else -> {
-                        val rawCorrected = safeMetered.pow(model.pFactorBeyond)
-                        val corrected =
-                            if (rawCorrected.isFinite()) rawCorrected.coerceAtLeast(safeMetered) else safeMetered
-                        val rawAdded = log2(corrected / safeMetered)
-                        val addedStops = if (rawAdded.isFinite()) rawAdded.coerceAtLeast(0.0) else 0.0
-                        ReciprocityResult(
-                            meteredSeconds = safeMetered,
-                            correctedSeconds = corrected,
-                            addedStops = addedStops,
-                            requiresCorrection = true,
-                            formulaSummary = "Acros II extended (> 1000s)",
-                            formulaKind = ReciprocityFormulaKind.ACROS_EXTENDED,
-                        )
-                    }
-                }
-            }
+            is ReciprocityModel.PowerLaw -> calculatePowerLawReciprocity(safeMetered, model)
+            is ReciprocityModel.AcrosStep -> calculateAcrosReciprocity(safeMetered, model)
         }
     }
+
+    private fun calculatePowerLawReciprocity(
+        safeMetered: Double,
+        model: ReciprocityModel.PowerLaw,
+    ): ReciprocityResult {
+        if (safeMetered < model.thresholdSeconds) {
+            val thresholdLabel = ExposureFormatters.formatDuration(model.thresholdSeconds)
+            return ReciprocityResult(
+                meteredSeconds = safeMetered,
+                correctedSeconds = safeMetered,
+                addedStops = 0.0,
+                requiresCorrection = false,
+                formulaSummary = "Linear response (< $thresholdLabel)",
+                formulaKind = ReciprocityFormulaKind.LINEAR,
+                formulaArg = thresholdLabel,
+            )
+        }
+        val rawCorrected = safeMetered.pow(model.pFactor)
+        val corrected =
+            if (rawCorrected.isFinite()) {
+                rawCorrected.coerceAtLeast(safeMetered)
+            } else {
+                safeMetered
+            }
+        val rawAdded = log2(corrected / safeMetered)
+        val addedStops = if (rawAdded.isFinite()) rawAdded.coerceAtLeast(0.0) else 0.0
+        val pLabel = String.format(Locale.US, "%.2f", model.pFactor)
+        return ReciprocityResult(
+            meteredSeconds = safeMetered,
+            correctedSeconds = corrected,
+            addedStops = addedStops,
+            requiresCorrection = true,
+            formulaSummary = "Schwarzschild t' = t^$pLabel",
+            formulaKind = ReciprocityFormulaKind.POWER_LAW,
+            formulaArg = pLabel,
+        )
+    }
+
+    private fun calculateAcrosReciprocity(
+        safeMetered: Double,
+        model: ReciprocityModel.AcrosStep,
+    ): ReciprocityResult =
+        when {
+            safeMetered <= model.flatUpToSeconds ->
+                ReciprocityResult(
+                    meteredSeconds = safeMetered,
+                    correctedSeconds = safeMetered,
+                    addedStops = 0.0,
+                    requiresCorrection = false,
+                    formulaSummary = "Acros II: 0 EV correction up to 120s",
+                    formulaKind = ReciprocityFormulaKind.ACROS_FLAT,
+                )
+
+            safeMetered <= model.halfStopUpToSeconds ->
+                ReciprocityResult(
+                    meteredSeconds = safeMetered,
+                    correctedSeconds = safeMetered * sqrt(2.0),
+                    addedStops = 0.5,
+                    requiresCorrection = true,
+                    formulaSummary = "Acros II: +0.5 EV (120s–1000s)",
+                    formulaKind = ReciprocityFormulaKind.ACROS_HALF_STOP,
+                )
+
+            else -> {
+                val rawCorrected = safeMetered.pow(model.pFactorBeyond)
+                val corrected =
+                    if (rawCorrected.isFinite()) rawCorrected.coerceAtLeast(safeMetered) else safeMetered
+                val rawAdded = log2(corrected / safeMetered)
+                val addedStops = if (rawAdded.isFinite()) rawAdded.coerceAtLeast(0.0) else 0.0
+                ReciprocityResult(
+                    meteredSeconds = safeMetered,
+                    correctedSeconds = corrected,
+                    addedStops = addedStops,
+                    requiresCorrection = true,
+                    formulaSummary = "Acros II extended (> 1000s)",
+                    formulaKind = ReciprocityFormulaKind.ACROS_EXTENDED,
+                )
+            }
+        }
 
     fun calculateDepthOfField(
         focalLengthMm: Double,

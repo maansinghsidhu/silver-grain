@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -354,7 +353,15 @@ private fun SilverGrainNavHost(
             LogbookRoute(logbookViewModel, logbookState, meterState, tier, openSub)
         }
         composable(MainActivity.ROUTE_DARKROOM) {
-            DarkroomRoute(navController, meterViewModel, darkroomViewModel, meterState, darkroomState, tier, openSub)
+            DarkroomRoute(
+        navController,
+        meterViewModel,
+        darkroomViewModel,
+        meterState,
+        darkroomState.copy(advisorEngineLabel = container.aiAdvisorRepository.engineLabel),
+        tier,
+        openSub,
+    )
         }
         composable(MainActivity.ROUTE_SETTINGS) {
             SettingsRoute(
@@ -462,10 +469,6 @@ private fun DarkroomRoute(
     tier: AppTier,
     onOpenSubscription: () -> Unit,
 ) {
-    val configuration = LocalConfiguration.current
-    LaunchedEffect(configuration) {
-        darkroomViewModel.refreshEngineLabel()
-    }
     DarkroomScreen(
         uiState = darkroomState,
         tier = tier,

@@ -90,10 +90,6 @@ class DarkroomViewModel(
         return base.copy(remainingSeconds = secs, totalTimerSeconds = secs)
     }
 
-    fun refreshEngineLabel() {
-        _uiState.update { it.copy(advisorEngineLabel = aiAdvisorRepository.engineLabel) }
-    }
-
     fun selectTab(tab: DarkroomTab) {
         _uiState.update { it.copy(selectedTab = tab) }
     }
@@ -200,7 +196,12 @@ class DarkroomViewModel(
                 filter = filter,
                 sceneNotes = current.advisorSceneNotes,
             )
-        _uiState.update { it.copy(advisorLoading = true) }
+        _uiState.update {
+            it.copy(
+                advisorLoading = true,
+                advisorEngineLabel = aiAdvisorRepository.engineLabel,
+            )
+        }
         viewModelScope.launch {
             val result = aiAdvisorRepository.advise(request)
             _uiState.update { state ->
