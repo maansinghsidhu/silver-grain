@@ -216,7 +216,7 @@ private fun DialCenterReadout(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = "$evLabel • $isoLabel",
+            text = "\u2066$evLabel • $isoLabel\u2069",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
             maxLines = 1,

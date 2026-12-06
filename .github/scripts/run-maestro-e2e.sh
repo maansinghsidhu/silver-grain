@@ -38,9 +38,12 @@ sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
 # Collect button-flow screenshots from Maestro output locations
-find . -maxdepth 4 -name 'btn_*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
-find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; || true
+find . "$HOME/.maestro" /tmp -type f -name '*btn_*.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+find "$HOME" -maxdepth 2 -type f -name '*btn_*.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
+find . -maxdepth 1 -name '*.png' -exec mv -f {} maestro-artifacts/buttons/ \; 2>/dev/null || true
 if [ -z "$(ls -A maestro-artifacts/buttons 2>/dev/null || true)" ]; then
+  echo "::warning::btn_*.png not in default dirs, dumping Maestro PNG locations:"
+  find . "$HOME/.maestro" /tmp -type f -name '*.png' 2>/dev/null | head -n 40 || true
   echo "::error::No button screenshots captured in maestro-artifacts/buttons!"
   MAESTRO_EXIT=1
 fi
