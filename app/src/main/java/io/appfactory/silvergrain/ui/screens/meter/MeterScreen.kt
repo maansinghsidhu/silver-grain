@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,7 @@ import io.appfactory.silvergrain.domain.FilterPreset
 import io.appfactory.silvergrain.domain.MeterLockMode
 import io.appfactory.silvergrain.ui.components.FilmStockPickerDialog
 import io.appfactory.silvergrain.ui.components.MechanicalExposureDial
+import io.appfactory.silvergrain.ui.components.localizedReciprocityFormula
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -165,7 +167,7 @@ private fun MeterActionAndAlertSection(
         ReciprocityAlertCard(
             metered = ExposureFormatters.formatShutterSpeed(solution.reciprocity.meteredSeconds),
             corrected = ExposureFormatters.formatShutterSpeed(solution.reciprocity.correctedSeconds),
-            summary = solution.reciprocity.formulaSummary,
+            summary = localizedReciprocityFormula(solution.reciprocity),
             onOpenTimer = onOpenReciprocity,
         )
     }
@@ -191,10 +193,11 @@ private fun MeterTopBar(
         ) {
             FilledTonalButton(
                 onClick = onOpenStockPicker,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("btn_stock_picker"),
             ) {
                 Icon(imageVector = Icons.Default.CameraRoll, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.meter_stock_ei_format, stockName, effectiveIso),
                     maxLines = 1,
@@ -234,7 +237,10 @@ private fun CalibrationTipBanner(onDismiss: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onDismiss) {
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_dismiss_tip"),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.meter_tip_dismiss),
@@ -408,6 +414,7 @@ private fun EvSourceCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ManualEvSliderSection(
     manualEv100: Double,
@@ -426,15 +433,17 @@ private fun ManualEvSliderSection(
             R.string.meter_preset_shade to 12.0,
             R.string.meter_preset_sun to 15.0,
         )
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         quickPresets.forEach { (labelRes, ev) ->
             FilterChip(
                 selected = kotlin.math.abs(manualEv100 - ev) < 0.25,
                 onClick = { onManualEvChange(ev) },
                 label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("ev_preset_${ev.roundToInt()}"),
             )
         }
     }

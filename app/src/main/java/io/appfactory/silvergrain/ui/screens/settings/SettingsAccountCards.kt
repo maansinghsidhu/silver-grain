@@ -82,9 +82,9 @@ fun AccountAndSyncCard(
                             },
                         ),
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 Surface(
                     shape = MaterialTheme.shapes.small,

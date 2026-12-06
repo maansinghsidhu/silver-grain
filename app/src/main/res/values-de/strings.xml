@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">Filmtagebuch öffnen</string>
     <string name="shortcut_timer_short">Reziprozität</string>
     <string name="shortcut_timer_long">Schwarzschild-Timer öffnen</string>
-
     <!-- Bottom Navigation -->
     <string name="nav_meter">Messer</string>
     <string name="nav_logbook">Filmbuch</string>
     <string name="nav_darkroom">Dunkelkammer</string>
     <string name="nav_settings">Einstellungen</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">Abbrechen</string>
     <string name="action_close">Schließen</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">Bewerten</string>
     <string name="action_feedback">Feedback</string>
     <string name="action_reset">Zurücksetzen</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">Dunkelkammer</string>
     <string name="theme_mode_light">Barytpapier</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">4x5 Planfilm</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">Kein Filter</string>
     <string name="filter_uv">UV / Klarglas</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">Schnee / Heller Sand</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">Kerzenlicht / Dunkle Nacht</string>
     <string name="sunny16_ev4_hint">Stativ / Bulb</string>
     <string name="sunny16_ev4_desc">Sehr wenig Licht; erfordert Stativ &amp; Schwarzschild</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">Großer Belichtungsspielraum, klassisches Kubikkorn, gutmütige Schatten.</string>
     <string name="stock_note_ilford_fp4_plus">Feines Korn, hohe Kantenschärfe, brillante Lichtertrennung.</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">Tageslicht-Kinofilm mit dezentem Glühen in den Spitzlichtern.</string>
     <string name="stock_note_fomapan_100">Klassische silberreiche tschechische Emulsion mit steiler Schwarzschildkurve.</string>
     <string name="stock_note_kentmere_pan_400">Preiswerte Harman-Emulsion mit klaren Mitteltönen, gut pushbar.</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">Push %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">Tv-Sperre</string>
     <string name="meter_log_frame_format">Bild #%1$d loggen</string>
     <string name="meter_load_roll_hint">Lege im Filmbuch einen Film ein, um Bilder zu protokollieren.</string>
-    <string name="meter_reciprocity_active_format">Schwarzschild aktiv: %1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">Schwarzschild aktiv: %1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">Timer</string>
     <string name="meter_scene_light_format">Szenenlicht • %1$s</string>
     <string name="meter_ev_source_manual">Manuell</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">BLENDENRING (%1$s)</string>
     <string name="dial_shutter_ring_format">ZEITENRING (%1$s)</string>
     <string name="dial_drag_hint">Rad ziehen oder Rasten tippen</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">Filmkatalog (%1$d)</string>
     <string name="stock_picker_search_hint">Ilford, Kodak, Fuji suchen...</string>
@@ -163,7 +155,6 @@
     <string name="stock_picker_filter_bw">SW</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">Filmtagebuch</string>
     <string name="logbook_rolls_tracked_format">%1$d Film(e) offline erfasst</string>
@@ -215,13 +206,12 @@
     <string name="logbook_default_camera_name">35mm-Gehäuse</string>
     <string name="logbook_default_lens_format">%1$dmm Objektiv</string>
     <string name="logbook_default_mount">Manuell</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">Dunkelkammer &amp; Pro-Optik</string>
-    <string name="darkroom_pro_suite_title">SilverGrain Pro Suite</string>
+    <string name="darkroom_pro_suite_title">SilverGrain Pro-Paket</string>
     <string name="darkroom_pro_suite_body">Schalte Schwarzschild-Langzeittimer, Hyperfokal- &amp; Schärfentieferechner, Sunny-16-Referenz und den KI-Dunkelkammer-Berater frei.</string>
     <string name="darkroom_pro_suite_btn">SilverGrain Pro-Tarife ansehen</string>
-    <string name="darkroom_reciprocity_readout_format">Gemessen %1$s -> Korrigiert %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">Gemessen %1$s -&gt; Korrigiert %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">Pause</string>
     <string name="darkroom_timer_start">Bulb starten</string>
     <string name="darkroom_timer_shutter_close">VERSCHLUSS SCHLIESSEN</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">Messstrategie</string>
     <string name="darkroom_advisor_label_filter">Filterkorrektur</string>
     <string name="darkroom_advisor_label_recipe">Dunkelkammer-Rezept</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Offline fortfahren</string>
     <string name="auth_hero_foss_title">Offline-First-Dunkelkammer</string>
@@ -275,14 +264,13 @@
     <string name="auth_signed_in_format">Angemeldet als %1$s</string>
     <string name="auth_signed_up_format">Willkommen bei SilverGrain Cloud, %1$s</string>
     <string name="auth_generic_error">Anmeldung konnte nicht abgeschlossen werden.</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">SilverGrain-Tarife</string>
     <string name="sub_hero_pro_title">SilverGrain Pro aktiv</string>
     <string name="sub_hero_free_title">SilverGrain Free</string>
     <string name="sub_hero_pro_desc">Schwarzschild-Bulb-Timer, Hyperfokal-DoF, PDF-Kontaktbögen und KI-Berater freigeschaltet.</string>
     <string name="sub_hero_free_desc">EV-Belichtungsmesser und unbegrenztes Filmbuch bleiben dauerhaft kostenlos und werbefrei.</string>
-    <string name="sub_compare_title">Free vs Pro</string>
+    <string name="sub_compare_title">Free vs. Pro</string>
     <string name="sub_compare_free">Free</string>
     <string name="sub_compare_pro">Pro</string>
     <string name="sub_included">Enthalten</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">Datenschutz</string>
     <string name="legal_terms_short">Bedingungen</string>
     <string name="legal_terms_full">Nutzungsbedingungen</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">Kalibrierung &amp; Einstellungen</string>
     <string name="settings_calibration_title">Optische Messkalibrierung</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">Bestätigen &amp; löschen</string>
     <string name="settings_clear_cache_title">Export-Cache leeren?</string>
     <string name="settings_clear_cache_body">Entfernt temporäre CSV-, PDF- und JSON-Dateien aus dem App-Cache. Deine erfassten Filme und Kameras bleiben erhalten.</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain-Datenschutzerklärung</string>
     <string name="legal_privacy_body" formatted="false">SilverGrain ist offline-first konzipiert. Deine Messwerte, Filme, Bildnotizen und Kameradaten werden lokal auf deinem Gerät gespeichert.\n\n• FOSS-Builds (F-Droid / GitHub): Keine Telemetrie, keine Analysen, keine Google Play Services und keine Netzwerkkonto-Abhängigkeiten.\n\n• Google-Play-Builds: Anmeldung und Cloud-Backup sind zu 100% optional. Bei Anmeldung werden dein Backup und deine Einstellungen per TLS übertragen und mit Google-Cloud-Verschlüsselung im Ruhezustand in der isolierten SilverGrain-Datenbank unter deiner privaten Nutzer-ID gespeichert.\n\n• Kontolöschung: Du kannst dein Cloud-Konto und synchronisierte Cloud-Daten jederzeit unter Einstellungen -&gt; Konto -&gt; Löschen entfernen.</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">SilverGrain steht unter der Apache-Lizenz 2.0.\n\n• Optische &amp; Labor-Hinweise: EV-Werte, Schwarzschild-Schätzungen, Hyperfokal-Berechnungen und Dunkelkammer-Tipps unterstützen deinen analogen Workflow. Belichte kritische Motive stets als Reihe.\n\n• Abonnements: Pro-Funktionen werden lokal oder über Google Play Billing freigeschaltet, sofern aktiv. Abos lassen sich jederzeit in Google Play verwalten oder kündigen.</string>
     <string name="legal_licenses_title">Open-Source-Lizenzen</string>
     <string name="legal_licenses_body">SilverGrain ist Open-Source-Software (Apache 2.0).\n\nEnthaltene Open-Source-Komponenten:\n• Kotlin &amp; Jetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room, DataStore &amp; Glance (Apache 2.0)\n• Schriftarten Syne, Instrument Sans &amp; JetBrains Mono (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">Lineare Antwort (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">Schwarzschild t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II: 0 EV Korrektur bis 120s</string>
+    <string name="reciprocity_formula_acros_half">Acros II: +0.5 EV (120s–1000s)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II erweitert (&gt; 1000s)</string>
+    <string name="advisor_engine_foss">Offline-Dunkelkammer-Heuristik (FOSS)</string>
+    <string name="advisor_badge_foss">Offline-Dunkelkammer-Engine (FOSS)</string>
+    <string name="advisor_engine_local_preview">Gemini Lokale Vorschau (Offline)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (Live)</string>
+    <string name="advisor_headline_low_light">Schwachlicht-Strategie für %1$s</string>
+    <string name="advisor_headline_daylight">Kontrastreicher Tageslicht-Plan für %1$s</string>
+    <string name="advisor_headline_balanced">Ausgewogener Belichtungsplan für %1$s</string>
+    <string name="advisor_headline_gemini">Gemini-Dunkelkammerplan — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> Szenennotiz berücksichtigt: „%1$s“.</string>
+    <string name="advisor_push_low_2">Auf EI %1$d (+2 Blenden) pushen, um aus der Hand über 1/60s zu bleiben. Mehr Kontrast und Korn.</string>
+    <string name="advisor_push_low_1">Auf EI %1$d (+1 Blende) pushen oder Stativ mit Schwarzschild-Kompensation nutzen.</string>
+    <string name="advisor_pull_harsh">Pull um -1 Blende (EI %1$d) und ~15%% kürzere Entwicklung erwägen, um harte Lichter zu zähmen.</string>
+    <string name="advisor_push_rated">Aktuell auf %1$s%2$d EV (EI %3$d) eingestuft. Patrone klar für %4$s-Entwicklung markieren.</string>
+    <string name="advisor_push_box">Auf Nennempfindlichkeit (EI %1$d) belichten. %2$s</string>
+    <string name="advisor_meter_slide">Diafilm (%1$s) hat engen +/-1.5 EV Spielraum. Auf hellstes Detail +1.5 EV messen und +/-0.5 EV belichten.</string>
+    <string name="advisor_meter_color_neg">Farbnegativ liebt Licht. Schatten mit Zeichnung auf -2 EV messen (oder +0.5 bis +1.0 EV über Nenn-ISO).</string>
+    <string name="advisor_meter_bw">Zonensystem: Schattenzeichnung auf Zone III (-2 EV) legen. Bei %1$s Handhaltung oder Stativ prüfen.</string>
+    <string name="advisor_filter_active">%1$s aktiv (%2$s). Korrektur ist bereits im Belichtungsrad eingerechnet.</string>
+    <string name="advisor_filter_bw_day">Gelb #8 (+1 EV) oder Orange #21 (+2 EV) testen, um blauen Himmel abzudunkeln.</string>
+    <string name="advisor_filter_800t">800T ist für Kunstlicht (3200K) abgestimmt. Bei Tageslicht 85B-Konversionsfilter (+0.7 EV) nutzen.</string>
+    <string name="advisor_filter_none">Kein Korrekturfilter für %1$s nötig. Polfilter (+1.5 EV) nur gegen Reflexionen aufsetzen.</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">Glänzt bei EI 800–1600 in Microphen, XTOL oder HC-110 Verdünnung B.</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">Ideal bei Nenn-ISO oder EI 100 in Rodinal 1+50 oder ID-11 1+1.</string>
+    <string name="stock_dev_tip_ilford_delta_100">Präzise belichten; brillant in DD-X oder Perceptol für Ausstellungsabzüge.</string>
+    <string name="stock_dev_tip_ilford_delta_400">Mit DD-X 1+4 kombinieren für volle Schattenzeichnung und weichen Verlauf.</string>
+    <string name="stock_dev_tip_ilford_delta_3200">Auf EI 1600 belichten und wie 3200 in DD-X entwickeln für satte Schatten.</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">Kontrastreiche Szenen ohne Pull (-1 Blende in D-76 1+1) meiden.</string>
+    <string name="stock_dev_tip_ilford_xp2_super">Kann auf derselben Rolle von EI 100 bis EI 800 bei Standard-C-41 belichtet werden.</string>
+    <string name="stock_dev_tip_kodak_trix_400">Legendär bei EI 1600 in Diafine, XTOL oder D-76 1+1.</string>
+    <string name="stock_dev_tip_kodak_tmax_100">Top für Architektur und Langzeitbelichtung; T-Max-Entwickler nutzen.</string>
+    <string name="stock_dev_tip_kodak_tmax_400">Lässt sich sauber auf EI 1600 in XTOL mit feinem Korn pushen.</string>
+    <string name="stock_dev_tip_kodak_portra_160">Auf Schatten belichten (+1 EV Überbelichtung) für luftige Pastelllichter.</string>
+    <string name="stock_dev_tip_kodak_portra_400">Auf EI 200 für Pastellwärme oder +1 Blende auf EI 800 für mehr Druck.</string>
+    <string name="stock_dev_tip_kodak_portra_800">Lässt sich in C-41 mühelos auf EI 1600 für Dämmerung und Konzerte pushen.</string>
+    <string name="stock_dev_tip_kodak_gold_200">Am besten bei hellem Tageslicht; Unterbelichtung der Schatten vermeiden.</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">Bei greller Sonne +0.5 EV überbelichten für feineres Schattenkorn.</string>
+    <string name="stock_dev_tip_kodak_ektar_100">Sorgfältig wie Diafilm messen; Unterbelichtung vermeiden (Cyanstich).</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">Auf Lichter messen; Belichtungsspielraum ca. +/- 1.5 Blenden.</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">Keine Schwarzschildkorrektur &lt;= 2 Min.; +0.5 EV zwischen 2 und 16 Min.</string>
+    <string name="stock_dev_tip_fuji_provia_100f">Außergewöhnliche Langzeitstabilität bis 2 Minuten ohne Korrektur.</string>
+    <string name="stock_dev_tip_fuji_velvia_50">Verlaufs-ND bei kontrastreichem Himmel nutzen; +/- 0.5 EV belichten.</string>
+    <string name="stock_dev_tip_cinestill_800t">Auf Kunstlicht (3200K) abgestimmt; bei Tageslicht 85B-Filter (+2/3 EV) nutzen.</string>
+    <string name="stock_dev_tip_cinestill_400d">Zwischen EI 200 und EI 800 mit Standard-C-41-Entwicklung belichten.</string>
+    <string name="stock_dev_tip_fomapan_100">Für Schattenzeichnung auf EI 80 setzen; Schwarzschild ab 1s beachten.</string>
+    <string name="stock_dev_tip_kentmere_pan_400">Lässt sich in Microphen oder HC-110 sauber auf EI 1600 pushen.</string>
 </resources>

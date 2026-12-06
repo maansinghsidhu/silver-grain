@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">フィルムログを開く</string>
     <string name="shortcut_timer_short">相反則タイマー</string>
     <string name="shortcut_timer_long">相反則不軌タイマーを開く</string>
-
     <!-- Bottom Navigation -->
     <string name="nav_meter">露出計</string>
     <string name="nav_logbook">ログ帳</string>
     <string name="nav_darkroom">暗室</string>
     <string name="nav_settings">設定</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">キャンセル</string>
     <string name="action_close">閉じる</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">評価</string>
     <string name="action_feedback">要望・報告</string>
     <string name="action_reset">リセット</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">暗室セーフライト</string>
     <string name="theme_mode_light">バライタ印画紙</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">4x5シート</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">フィルターなし</string>
     <string name="filter_uv">UV / クリア</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">雪原 / 明るい砂浜</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">ロウソク / 暗い夜景</string>
     <string name="sunny16_ev4_hint">三脚 / バルブ</string>
     <string name="sunny16_ev4_desc">三脚と相反則補正が必要な低照度シーン</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">広いラティチュード、伝統的な立方体粒子、粘りのあるシャドウ。</string>
     <string name="stock_note_ilford_fp4_plus">微粒子で高い鮮鋭度、ハイライトの階調分離に優れます。</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">ハイライトにほのかな滲みを持つ昼光バランスシネマフィルム。</string>
     <string name="stock_note_fomapan_100">銀量豊かなチェコ製クラシック乳剤。急峻な相反則カーブに注意。</string>
     <string name="stock_note_kentmere_pan_400">素直な中間調と増感耐性を備えた高コスパのハーマン製乳剤。</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">増感 %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">Tv 固定</string>
     <string name="meter_log_frame_format">記録 #%1$d</string>
     <string name="meter_load_roll_hint">コマを記録するにはログ帳でフィルムを装填してください。</string>
-    <string name="meter_reciprocity_active_format">相反則補正中: %1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">相反則補正中: %1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">タイマー</string>
     <string name="meter_scene_light_format">測光値 • %1$s</string>
     <string name="meter_ev_source_manual">手動</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">絞りリング (%1$s)</string>
     <string name="dial_shutter_ring_format">シャッター速度リング (%1$s)</string>
     <string name="dial_drag_hint">ダイヤルをドラッグまたはボタンで調整</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">フィルムカタログ (%1$d)</string>
     <string name="stock_picker_search_hint">Ilford, Kodak, Fuji を検索...</string>
@@ -163,7 +155,6 @@
     <string name="stock_picker_filter_bw">モノクロ</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">フィルムログ帳</string>
     <string name="logbook_rolls_tracked_format">%1$d 本のロールをオフライン管理中</string>
@@ -215,13 +206,12 @@
     <string name="logbook_default_camera_name">35mm ボディ</string>
     <string name="logbook_default_lens_format">%1$dmm レンズ</string>
     <string name="logbook_default_mount">マニュアル</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">暗室＆Pro光学ツール</string>
     <string name="darkroom_pro_suite_title">SilverGrain Pro スイート</string>
     <string name="darkroom_pro_suite_body">シュバルツシルト相反則タイマー、過焦点・被写界深度計算、サニー16リファレンス、AI暗室アドバイザーをすべて利用できます。</string>
     <string name="darkroom_pro_suite_btn">SilverGrain Pro プランを見る</string>
-    <string name="darkroom_reciprocity_readout_format">測光 %1$s -> 補正 %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">測光 %1$s -&gt; 補正 %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">一時停止</string>
     <string name="darkroom_timer_start">バルブ開始</string>
     <string name="darkroom_timer_shutter_close">シャッター閉じる</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">測光アプローチ</string>
     <string name="darkroom_advisor_label_filter">フィルター補正</string>
     <string name="darkroom_advisor_label_recipe">暗室現像レシピ</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">オフラインで続ける</string>
     <string name="auth_hero_foss_title">完全ローカル暗室</string>
@@ -275,7 +264,6 @@
     <string name="auth_signed_in_format">%1$s としてログインしました</string>
     <string name="auth_signed_up_format">SilverGrain Cloud へようこそ、%1$s</string>
     <string name="auth_generic_error">認証を完了できませんでした。</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">SilverGrain プラン</string>
     <string name="sub_hero_pro_title">SilverGrain Pro 有効</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">プライバシーポリシー</string>
     <string name="legal_terms_short">利用規約</string>
     <string name="legal_terms_full">利用規約</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">校正と設定</string>
     <string name="settings_calibration_title">露出計の光学校正</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">確認して削除</string>
     <string name="settings_clear_cache_title">書き出しキャッシュを削除しますか？</string>
     <string name="settings_clear_cache_body">アプリキャッシュ内の一時的なCSV・PDF・JSONファイルを削除します。記録済みのフィルムや機材データは消えません。</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">SilverGrain プライバシーポリシー</string>
     <string name="legal_privacy_body" formatted="false">SilverGrain はオフラインファーストで設計されています。露出計の計測値、フィルムロール、コマメモ、機材データはお使いの端末内にローカル保存されます。\n\n• FOSS ビルド（F-Droid / GitHub）: テレメトリーなし、解析なし、Google Play開発者サービスなし、ネットワークアカウント依存もありません。\n\n• Google Play ビルド: ログインとクラウドバックアップは100%任意です。ログイン時、バックアップと設定はTLSで送信され、プライベートユーザーID下の専用SilverGrainデータベースにGoogle Cloudの保存時暗号化を用いて保存されます。\n\n• アカウント削除: 設定 -&gt; アカウント -&gt; 削除 からいつでもクラウドアカウントと同期データを完全に削除できます。</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">SilverGrain は Apache License 2.0 の下で提供されます。\n\n• 光学・暗室ガイド: EV値、シュバルツシルト相反則推定、過焦点計算、現像アドバイスはフィルム撮影の補助ツールです。重要な撮影では段階露出を行ってください。\n\n• サブスクリプション: Pro機能はローカルまたは有効なGoogle Play Billingによって解除されます。定期購入はGoogle Playでいつでも管理・解約できます。</string>
     <string name="legal_licenses_title">オープンソースライセンス</string>
     <string name="legal_licenses_body">SilverGrain はオープンソースソフトウェア（Apache 2.0）です。\n\n含まれるオープンソースコンポーネント：\n• Kotlin &amp; Jetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room, DataStore &amp; Glance (Apache 2.0)\n• Syne, Instrument Sans &amp; JetBrains Mono フォント (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">線形応答 (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">シュバルツシルト則 t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II: 120秒まで 0 EV 補正</string>
+    <string name="reciprocity_formula_acros_half">Acros II: +0.5 EV (120秒〜1000秒)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II 拡張 (&gt; 1000秒)</string>
+    <string name="advisor_engine_foss">オフライン暗室ヒューリスティックエンジン (FOSS)</string>
+    <string name="advisor_badge_foss">オフライン暗室エンジン (FOSS)</string>
+    <string name="advisor_engine_local_preview">Gemini ローカルプレビュー (オフライン)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (ライブ)</string>
+    <string name="advisor_headline_low_light">%1$s の低照度戦略</string>
+    <string name="advisor_headline_daylight">%1$s の高コントラスト日中プラン</string>
+    <string name="advisor_headline_balanced">%1$s の標準露出プラン</string>
+    <string name="advisor_headline_gemini">Gemini 暗室プラン — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> シーンメモ反映: 「%1$s」。</string>
+    <string name="advisor_push_low_2">手持ちで1/60秒以上を保つため EI %1$d (+2段増感) 推奨。コントラストと粒子が強調されます。</string>
+    <string name="advisor_push_low_1">EI %1$d (+1段増感) にするか、三脚を使用して相反則不軌補正を行ってください。</string>
+    <string name="advisor_pull_harsh">強いハイライトを抑えるため -1段減感 (EI %1$d) と現像時間約15%%短縮を検討してください。</string>
+    <string name="advisor_push_rated">現在 %1$s%2$d EV (EI %3$d) に設定。ラボが %4$s 現像時間を調整できるようパトローネに明記してください。</string>
+    <string name="advisor_push_box">基準感度 (EI %1$d) で撮影してください。%2$s</string>
+    <string name="advisor_meter_slide">リバーサル (%1$s) はラチチュードが +/-1.5 EV と狭いです。質感のあるハイライトを +1.5 EV に置き、+/-0.5 EV でブラケット撮影を。</string>
+    <string name="advisor_meter_color_neg">カラーネガは十分な光量が必要です。質感あるシャドウを -2 EV に置く（または +0.5〜+1.0 EV 露出オーバー）と粒状性が整います。</string>
+    <string name="advisor_meter_bw">ゾーンシステム基準: シャドウのディテールをゾーン III (-2 EV) に設定。%1$s では手ブレ限界または三脚を確認してください。</string>
+    <string name="advisor_filter_active">%1$s 適用中 (%2$s)。補正値はすでに露出ダイヤルに反映されています。</string>
+    <string name="advisor_filter_bw_day">青空を濃くし雲を際立たせるにはイエロー #8 (+1 EV) またはオレンジ #21 (+2 EV) フィルターが有効です。</string>
+    <string name="advisor_filter_800t">800T はタングステン光 (3200K) 向けです。日中撮影時は 85B アンバーフィルター (+0.7 EV) を装着してください。</string>
+    <string name="advisor_filter_none">%1$s に色補正フィルターは不要です。ガラスや葉の反射を抑える場合のみ CPL (+1.5 EV) を使用してください。</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">Microphen、XTOL、または HC-110 希釈 B で EI 800–1600 に優れた性能を発揮。</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">基準感度または EI 100 で Rodinal 1+50 や ID-11 1+1 に最適。</string>
+    <string name="stock_dev_tip_ilford_delta_100">正確な測光が鍵。ギャラリープリントには DD-X や Perceptol が好適。</string>
+    <string name="stock_dev_tip_ilford_delta_400">DD-X 1+4 との組み合わせで豊かなシャドウと滑らかな階調を実現。</string>
+    <string name="stock_dev_tip_ilford_delta_3200">EI 1600 で撮影し DD-X の 3200 指定で現像するとシャドウが豊かになります。</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">高コントラストな場面では D-76 1+1 で -1段減感現像を推奨。</string>
+    <string name="stock_dev_tip_ilford_xp2_super">同一ロール内で EI 100〜800 まで標準 C-41 現像に対応します。</string>
+    <string name="stock_dev_tip_kodak_trix_400">Diafine、XTOL、D-76 1+1 による EI 1600 増感が定番です。</string>
+    <string name="stock_dev_tip_kodak_tmax_100">建築写真や薄暮の長時間露光に最適。T-Max 現像液を使用してください。</string>
+    <string name="stock_dev_tip_kodak_tmax_400">XTOL 使用で粒状感を抑えたまま EI 1600 までクリーンに増感できます。</string>
+    <string name="stock_dev_tip_kodak_portra_160">シャドウ基準 (+1 EV オーバー) で測光すると柔らかなパステル調のハイライトに。</string>
+    <string name="stock_dev_tip_kodak_portra_400">EI 200 で温かなパステル調、+1段増感の EI 800 で力強い描写になります。</string>
+    <string name="stock_dev_tip_kodak_portra_800">夕暮れやライブ撮影では C-41 で EI 1600 まで自然に対応します。</string>
+    <string name="stock_dev_tip_kodak_gold_200">明るい日中に最適。シャドウの露出アンダーは避けてください。</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">強い日差しでは +0.5 EV オーバー気味にすると暗部の粒子が整います。</string>
+    <string name="stock_dev_tip_kodak_ektar_100">リバーサル並みに厳密な測光が必要。露出不足はシャドウのシアン被りの原因になります。</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">ハイライト基準で測光してください。ラチチュードは約 +/- 1.5段です。</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">2分以下は相反則不軌補正不要。2〜16分は +0.5 EV を加算してください。</string>
+    <string name="stock_dev_tip_fuji_provia_100f">2分までの長時間露光で極めて安定した色再現を維持します。</string>
+    <string name="stock_dev_tip_fuji_velvia_50">明暗差のある空にはハーフ ND を使用し +/- 0.5 EV でブラケットを。</string>
+    <string name="stock_dev_tip_cinestill_800t">タングステン (3200K) 仕様。日中は 85B フィルター (+2/3 EV) を使用してください。</string>
+    <string name="stock_dev_tip_cinestill_400d">標準 C-41 現像で EI 200〜800 の範囲で柔軟に使用できます。</string>
+    <string name="stock_dev_tip_fomapan_100">シャドウ重視なら EI 80 に設定。1秒超の相反則不軌に注意してください。</string>
+    <string name="stock_dev_tip_kentmere_pan_400">Microphen または HC-110 で EI 1600 まで無理なく増感でき、コントラストが増します。</string>
 </resources>

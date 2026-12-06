@@ -310,14 +310,14 @@ private fun FeatureComparisonCard() {
                 Text(
                     text = stringResource(R.string.sub_compare_title),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1.6f),
+                    modifier = Modifier.weight(1.45f),
                     maxLines = 1,
                 )
                 Text(
                     text = stringResource(R.string.sub_compare_free),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(0.7f),
+                    modifier = Modifier.weight(0.85f),
                     maxLines = 1,
                 )
                 Text(
@@ -337,7 +337,7 @@ private fun FeatureComparisonCard() {
                     Text(
                         text = stringResource(row.nameRes),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1.6f).padding(end = 6.dp),
+                        modifier = Modifier.weight(1.45f).padding(end = 6.dp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -345,7 +345,7 @@ private fun FeatureComparisonCard() {
                         text = row.freeRes?.let { stringResource(it) } ?: "—",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(0.7f),
+                        modifier = Modifier.weight(0.85f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -519,10 +519,16 @@ private fun LegalLinksRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
     ) {
-        TextButton(onClick = onOpenPrivacyPolicy) {
+        TextButton(
+            onClick = onOpenPrivacyPolicy,
+            modifier = Modifier.testTag("btn_sub_privacy"),
+        ) {
             Text(stringResource(R.string.legal_privacy_short), maxLines = 1)
         }
-        TextButton(onClick = onOpenTermsOfService) {
+        TextButton(
+            onClick = onOpenTermsOfService,
+            modifier = Modifier.testTag("btn_sub_terms"),
+        ) {
             Text(stringResource(R.string.legal_terms_full), maxLines = 1)
         }
     }

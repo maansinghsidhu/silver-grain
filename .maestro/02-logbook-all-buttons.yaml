@@ -1,0 +1,121 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab_logbook"
+- assertVisible:
+    text: "Film Roll Logbook"
+- assertVisible:
+    id: "btn_pro_preview_banner"
+- takeScreenshot: "btn_09_logbook_free"
+- tapOn:
+    id: "btn_pro_preview_banner"
+- assertVisible:
+    text: "SilverGrain Plans"
+- scrollUntilVisible:
+    element:
+      id: "btn_subscribe_pro"
+    direction: DOWN
+- tapOn:
+    id: "btn_subscribe_pro"
+- assertVisible:
+    id: "btn_switch_free"
+- takeScreenshot: "btn_10_subscription_pro_unlocked"
+- scrollUntilVisible:
+    element:
+      id: "btn_subscription_back"
+    direction: UP
+- tapOn:
+    id: "btn_subscription_back"
+- assertVisible:
+    id: "btn_archive_roll"
+- tapOn:
+    id: "btn_new_roll"
+- tapOn:
+    id: "dialog_roll_title"
+- inputText: "Kyoto Dusk"
+- hideKeyboard
+- tapOn:
+    id: "roll_format_FORMAT_120_6X6"
+- tapOn:
+    id: "roll_push_1"
+- tapOn:
+    id: "dialog_save_roll"
+- extendedWaitUntil:
+    visible:
+      text: ".*Kyoto Dusk.*"
+    timeout: 10000
+- takeScreenshot: "btn_11_logbook_new_roll_kyoto"
+- tapOn:
+    id: "btn_quick_log_frame"
+- assertVisible:
+    id: "frame_row_1"
+- takeScreenshot: "btn_12_logbook_frame_logged"
+- tapOn:
+    id: "btn_delete_frame_1"
+- assertNotVisible:
+    id: "frame_row_1"
+- takeScreenshot: "btn_13_logbook_frame_deleted"
+- tapOn:
+    id: "btn_quick_log_frame"
+- assertVisible:
+    id: "frame_row_1"
+- scrollUntilVisible:
+    element:
+      id: "btn_add_gear"
+    direction: DOWN
+- tapOn:
+    id: "btn_add_gear"
+- tapOn:
+    id: "dialog_gear_name"
+- inputText: "Nikon FM2n"
+- hideKeyboard
+- tapOn:
+    id: "dialog_save_gear"
+- extendedWaitUntil:
+    visible:
+      text: ".*Nikon FM2n.*"
+    timeout: 10000
+- takeScreenshot: "btn_14_logbook_gear_added"
+- scrollUntilVisible:
+    element:
+      id: "btn_archive_roll"
+    direction: UP
+- tapOn:
+    id: "btn_archive_roll"
+- tapOn:
+    id: "archive_process_C-41"
+- tapOn:
+    id: "dialog_archive_confirm"
+- extendedWaitUntil:
+    visible:
+      text: ".*C-41.*"
+    timeout: 10000
+- takeScreenshot: "btn_15_logbook_roll_archived"
+- tapOn:
+    id: "btn_export_csv"
+- extendedWaitUntil:
+    visible:
+      text: ".*Exported.*"
+    timeout: 10000
+- takeScreenshot: "btn_16_logbook_export_csv"
+- extendedWaitUntil:
+    notVisible:
+      text: ".*Exported.*"
+    timeout: 10000
+- pressKey: Back
+- assertVisible:
+    id: "btn_export_pdf"
+- tapOn:
+    id: "btn_export_pdf"
+- extendedWaitUntil:
+    visible:
+      text: ".*Exported.*"
+    timeout: 10000
+- takeScreenshot: "btn_17_logbook_export_pdf"
+- extendedWaitUntil:
+    notVisible:
+      text: ".*Exported.*"
+    timeout: 10000
+- pressKey: Back

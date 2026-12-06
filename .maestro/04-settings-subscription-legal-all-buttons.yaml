@@ -1,0 +1,127 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tab_settings"
+- assertVisible:
+    text: "Calibration & Settings"
+- takeScreenshot: "btn_24_settings_top"
+- scrollUntilVisible:
+    element:
+      id: "theme_mode_LIGHT"
+    direction: DOWN
+- tapOn:
+    id: "theme_mode_LIGHT"
+- takeScreenshot: "btn_25_settings_light_theme"
+- tapOn:
+    id: "theme_mode_DARK"
+- scrollUntilVisible:
+    element:
+      id: "switch_dynamic_color"
+    direction: DOWN
+- tapOn:
+    id: "switch_dynamic_color"
+- scrollUntilVisible:
+    element:
+      id: "switch_haptics"
+    direction: DOWN
+- tapOn:
+    id: "switch_haptics"
+- scrollUntilVisible:
+    element:
+      id: "btn_language_picker"
+    direction: DOWN
+- tapOn:
+    id: "btn_language_picker"
+- assertVisible:
+    text: "Choose App Language"
+- takeScreenshot: "btn_26_settings_language_dialog"
+- tapOn:
+    id: "btn_language_cancel"
+- scrollUntilVisible:
+    element:
+      id: "btn_privacy_policy"
+    direction: DOWN
+- tapOn:
+    id: "btn_privacy_policy"
+- assertVisible:
+    text: "SilverGrain Privacy Policy"
+- takeScreenshot: "btn_27_settings_privacy_dialog"
+- tapOn:
+    id: "btn_legal_close"
+- tapOn:
+    id: "btn_terms_of_service"
+- assertVisible:
+    text: "SilverGrain Terms of Service"
+- tapOn:
+    id: "btn_legal_close"
+- scrollUntilVisible:
+    element:
+      id: "btn_open_licenses"
+    direction: DOWN
+- tapOn:
+    id: "btn_open_licenses"
+- assertVisible:
+    text: "Open-Source Licenses"
+- tapOn:
+    id: "btn_legal_close"
+- scrollUntilVisible:
+    element:
+      id: "btn_clear_cache"
+    direction: UP
+- tapOn:
+    id: "btn_clear_cache"
+- tapOn:
+    id: "btn_confirm_clear_cache"
+- extendedWaitUntil:
+    visible:
+      text: ".*Cleared.*"
+    timeout: 5000
+- takeScreenshot: "btn_28_settings_cache_cleared"
+- scrollUntilVisible:
+    element:
+      id: "dev_preview_toggle"
+    direction: DOWN
+- tapOn:
+    id: "dev_preview_toggle"
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
+- tapOn:
+    id: "switch_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "tier_status_badge"
+    direction: UP
+- assertVisible:
+    text: ".*PRO.*"
+- takeScreenshot: "btn_29_settings_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "btn_open_subscription"
+    direction: DOWN
+- tapOn:
+    id: "btn_open_subscription"
+- scrollUntilVisible:
+    element:
+      id: "plan_card_monthly"
+    direction: DOWN
+- tapOn:
+    id: "plan_card_monthly"
+- tapOn:
+    id: "plan_card_lifetime"
+- tapOn:
+    id: "plan_card_yearly"
+- scrollUntilVisible:
+    element:
+      id: "btn_restore_purchases"
+    direction: DOWN
+- tapOn:
+    id: "btn_restore_purchases"
+- tapOn:
+    id: "btn_switch_free"
+- assertVisible:
+    id: "btn_subscribe_pro"
+- takeScreenshot: "btn_30_subscription_free_restored"

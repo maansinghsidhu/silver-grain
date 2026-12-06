@@ -1,5 +1,7 @@
 package io.appfactory.silvergrain.domain
 
+import android.content.Context
+import io.appfactory.silvergrain.R
 import java.util.Locale
 
 data class AdvisorRequest(
@@ -50,6 +52,132 @@ object OfflineDarkroomHeuristicEngine {
             engineBadge = engineBadge,
             isLiveGemini = false,
         )
+    }
+
+    fun adviseLocalized(
+        context: Context,
+        request: AdvisorRequest,
+        engineBadge: String = context.getString(R.string.advisor_badge_foss),
+    ): AdvisorRecommendation {
+        val stock = request.stock
+        val ev = request.sceneEv100
+        val headline =
+            when {
+                ev <= 7.0 -> context.getString(R.string.advisor_headline_low_light, stock.fullName)
+                ev >= 14.5 -> context.getString(R.string.advisor_headline_daylight, stock.fullName)
+                else -> context.getString(R.string.advisor_headline_balanced, stock.fullName)
+            }
+        val darkroomRecipe =
+            buildString {
+                append(context.getString(stock.developerTipRes))
+                if (request.sceneNotes.isNotBlank()) {
+                    append(
+                        context.getString(
+                            R.string.advisor_recipe_note_suffix,
+                            request.sceneNotes.trim().take(80),
+                        ),
+                    )
+                }
+            }
+        return AdvisorRecommendation(
+            headline = headline,
+            pushPullAdvice = buildLocalizedPushPullAdvice(context, request),
+            meteringStrategy = buildLocalizedMeteringStrategy(context, stock, ev),
+            filterGuidance = buildLocalizedFilterGuidance(context, request),
+            darkroomRecipe = darkroomRecipe,
+            engineBadge = engineBadge,
+            isLiveGemini = false,
+        )
+    }
+
+    private fun buildLocalizedPushPullAdvice(
+        context: Context,
+        request: AdvisorRequest,
+    ): String {
+        val stock = request.stock
+        val lowLight = request.sceneEv100 <= 7.0
+        val harshSun = request.sceneEv100 >= 14.5
+        return when {
+            lowLight && stock.maxPushStops >= 2 ->
+                context.getString(
+                    R.string.advisor_push_low_2,
+                    OpticalExposureEngine.effectiveIso(stock.boxIso, 2),
+                )
+
+            lowLight && stock.maxPushStops >= 1 ->
+                context.getString(
+                    R.string.advisor_push_low_1,
+                    OpticalExposureEngine.effectiveIso(stock.boxIso, 1),
+                )
+
+            harshSun && stock.type == FilmType.BW_NEGATIVE && stock.maxPullStops >= 1 ->
+                context.getString(
+                    R.string.advisor_pull_harsh,
+                    OpticalExposureEngine.effectiveIso(stock.boxIso, -1),
+                )
+
+            request.pushPullStops != 0 -> {
+                val sign = if (request.pushPullStops > 0) "+" else ""
+                context.getString(
+                    R.string.advisor_push_rated,
+                    sign,
+                    request.pushPullStops,
+                    request.ratedIso,
+                    stock.process,
+                )
+            }
+
+            else ->
+                context.getString(
+                    R.string.advisor_push_box,
+                    stock.boxIso,
+                    context.getString(stock.characterNotesRes),
+                )
+        }
+    }
+
+    private fun buildLocalizedMeteringStrategy(
+        context: Context,
+        stock: FilmStock,
+        ev: Double,
+    ): String =
+        when (stock.type) {
+            FilmType.COLOR_SLIDE ->
+                context.getString(R.string.advisor_meter_slide, stock.process)
+
+            FilmType.COLOR_NEGATIVE, FilmType.CINE_NEGATIVE ->
+                context.getString(R.string.advisor_meter_color_neg)
+
+            FilmType.BW_NEGATIVE ->
+                context.getString(R.string.advisor_meter_bw, ExposureFormatters.formatEv(ev))
+        }
+
+    private fun buildLocalizedFilterGuidance(
+        context: Context,
+        request: AdvisorRequest,
+    ): String {
+        val stock = request.stock
+        val ev = request.sceneEv100
+        return when {
+            request.filter != FilterPreset.NONE && request.filter != FilterPreset.UV ->
+                context.getString(
+                    R.string.advisor_filter_active,
+                    context.getString(request.filter.labelRes),
+                    request.filter.shortCode,
+                )
+
+            stock.type == FilmType.BW_NEGATIVE && ev >= 14.5 ->
+                context.getString(R.string.advisor_filter_bw_day)
+
+            stock.id == "cinestill-800t" && ev >= 11.0 ->
+                context.getString(R.string.advisor_filter_800t)
+
+            else ->
+                context.getString(
+                    R.string.advisor_filter_none,
+                    String.format(Locale.US, "EV %.1f", ev),
+                )
+        }
     }
 
     private fun buildPushPullAdvice(request: AdvisorRequest): String {

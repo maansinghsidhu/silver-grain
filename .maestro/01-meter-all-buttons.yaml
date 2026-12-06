@@ -1,0 +1,90 @@
+appId: io.appfactory.silvergrain
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "exposure_dial"
+- assertVisible:
+    text: "f/5.6"
+- takeScreenshot: "btn_01_meter_launch"
+- tapOn:
+    id: "btn_dismiss_tip"
+- assertNotVisible:
+    id: "btn_dismiss_tip"
+- takeScreenshot: "btn_02_meter_tip_dismissed"
+- tapOn:
+    id: "dial_step_plus"
+- assertVisible:
+    text: "f/6.7"
+- tapOn:
+    id: "dial_step_minus"
+- assertVisible:
+    text: "f/5.6"
+- takeScreenshot: "btn_03_meter_dial_stepped"
+- tapOn:
+    id: "lock_mode_toggle"
+- assertVisible:
+    text: "Tv Lock"
+- takeScreenshot: "btn_04_meter_tv_lock"
+- tapOn:
+    id: "lock_mode_toggle"
+- assertVisible:
+    text: "Av Lock"
+- tapOn:
+    id: "chip_push_pull"
+- assertVisible:
+    text: ".*Push \\+1.*"
+- assertVisible:
+    text: ".*EI 800.*"
+- takeScreenshot: "btn_05_meter_push_plus1"
+- tapOn:
+    id: "btn_stock_picker"
+- assertVisible:
+    id: "stock_search_input"
+- tapOn:
+    id: "stock_filter_c41"
+- tapOn:
+    id: "stock_search_input"
+- inputText: "Portra 400"
+- hideKeyboard
+- tapOn:
+    text: "Kodak Portra 400"
+- assertVisible:
+    text: ".*Portra 400.*"
+- takeScreenshot: "btn_06_meter_stock_portra400"
+- tapOn:
+    id: "btn_log_frame"
+- assertVisible:
+    text: ".*Log Frame #3.*"
+- takeScreenshot: "btn_07_meter_frame_logged"
+- scrollUntilVisible:
+    element:
+      id: "ev_preset_5"
+    direction: DOWN
+- tapOn:
+    id: "ev_preset_5"
+- assertVisible:
+    text: ".*EV 5.0.*"
+- scrollUntilVisible:
+    element:
+      id: "filter_chip_y8"
+    direction: DOWN
+- tapOn:
+    id: "filter_chip_y8"
+- swipe:
+    from:
+      id: "filter_chip_y8"
+    direction: LEFT
+- tapOn:
+    id: "filter_chip_r25"
+- scrollUntilVisible:
+    element:
+      id: "dial_step_plus"
+    direction: UP
+- tapOn:
+    id: "dial_step_plus"
+- tapOn:
+    id: "dial_step_plus"
+- assertVisible:
+    id: "btn_open_reciprocity"
+- takeScreenshot: "btn_08_meter_ev5_r25_reciprocity"

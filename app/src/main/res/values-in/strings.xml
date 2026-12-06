@@ -9,7 +9,7 @@
     <string name="widget_brand_header">SILVERGRAIN</string>
     <string name="widget_no_roll_loaded">Belum Ada Rol</string>
     <string name="widget_tap_to_load">Ketuk untuk pasang rol</string>
-    <string name="widget_frame_format">Frame %1$d / %2$d</string>
+    <string name="widget_frame_format">Bingkai %1$d / %2$d</string>
     <string name="widget_ei_format">EI %1$d</string>
     <string name="widget_default_iso">ISO 400</string>
     <string name="shortcut_meter_short">Ukur Adegan</string>
@@ -18,13 +18,11 @@
     <string name="shortcut_log_long">Buka Catatan Rol Film</string>
     <string name="shortcut_timer_short">Resiprositas</string>
     <string name="shortcut_timer_long">Buka Timer Resiprositas</string>
-
     <!-- Bottom Navigation -->
-    <string name="nav_meter">Meter</string>
+    <string name="nav_meter">Pengukur</string>
     <string name="nav_logbook">Catatan</string>
     <string name="nav_darkroom">Kamar Gelap</string>
     <string name="nav_settings">Setelan</string>
-
     <!-- Common Actions -->
     <string name="action_cancel">Batal</string>
     <string name="action_close">Tutup</string>
@@ -34,7 +32,6 @@
     <string name="action_rate">Beri Nilai</string>
     <string name="action_feedback">Masukan</string>
     <string name="action_reset">Atur Ulang</string>
-
     <!-- Theme Modes, Auth Providers, Tabs & Film Enums -->
     <string name="theme_mode_dark">Kamar Gelap</string>
     <string name="theme_mode_light">Kertas Baryta</string>
@@ -55,7 +52,6 @@
     <string name="film_format_120_6x6">120 (6x6)</string>
     <string name="film_format_120_6x7">120 (6x7)</string>
     <string name="film_format_4x5">Lembar 4x5</string>
-
     <!-- Filter Presets -->
     <string name="filter_none">Tanpa Filter</string>
     <string name="filter_uv">UV / Bening</string>
@@ -68,7 +64,6 @@
     <string name="filter_nd8">ND8 (0.9)</string>
     <string name="filter_nd64">ND64 (1.8)</string>
     <string name="filter_nd1000">ND1000 (3.0)</string>
-
     <!-- Sunny-16 Reference Conditions -->
     <string name="sunny16_ev16_title">Salju / Pasir Terang</string>
     <string name="sunny16_ev16_hint">f/22</string>
@@ -97,7 +92,6 @@
     <string name="sunny16_ev4_title">Cahaya Lilin / Malam Gelap</string>
     <string name="sunny16_ev4_hint">Tripod / Bulb</string>
     <string name="sunny16_ev4_desc">Cahaya minim yang butuh tripod &amp; kompensasi resiprositas</string>
-
     <!-- Film Stock Character Notes -->
     <string name="stock_note_ilford_hp5_plus">Latitud eksposur luas, butiran kubik klasik, detail bayangan ramah.</string>
     <string name="stock_note_ilford_fp4_plus">Butiran halus, ketajaman tinggi, separasi highlight cerah.</string>
@@ -123,7 +117,6 @@
     <string name="stock_note_cinestill_400d">Emulsi sinema siang hari dengan halasi lembut di area terang.</string>
     <string name="stock_note_fomapan_100">Emulsi klasik Ceko kaya perak dengan kurva resiprositas curam.</string>
     <string name="stock_note_kentmere_pan_400">Emulsi Harman ekonomis dengan midtone bersih dan mudah di-push.</string>
-
     <!-- Meter Screen & Exposure Dial -->
     <string name="meter_stock_ei_format">%1$s • EI %2$d</string>
     <string name="meter_push_format">Push %1$s</string>
@@ -133,7 +126,7 @@
     <string name="meter_lock_tv">Kunci Tv</string>
     <string name="meter_log_frame_format">Catat Frame #%1$d</string>
     <string name="meter_load_roll_hint">Pasang rol film di Catatan untuk mengaktifkan pencatatan frame.</string>
-    <string name="meter_reciprocity_active_format">Resiprositas aktif: %1$s -> %2$s</string>
+    <string name="meter_reciprocity_active_format">Resiprositas aktif: %1$s -&gt; %2$s</string>
     <string name="meter_reciprocity_timer_btn">Timer</string>
     <string name="meter_scene_light_format">Cahaya Adegan • %1$s</string>
     <string name="meter_ev_source_manual">Manual</string>
@@ -155,7 +148,6 @@
     <string name="dial_aperture_ring_format">CINCIN BUKAAN (%1$s)</string>
     <string name="dial_shutter_ring_format">CINCIN RANA (%1$s)</string>
     <string name="dial_drag_hint">Geser dial atau ketuk kliknya</string>
-
     <!-- Film Stock Picker Dialog -->
     <string name="stock_picker_title_format">Katalog Stok Film (%1$d)</string>
     <string name="stock_picker_search_hint">Cari Ilford, Kodak, Fuji...</string>
@@ -163,13 +155,12 @@
     <string name="stock_picker_filter_bw">B&amp;W</string>
     <string name="stock_picker_filter_c41">C-41</string>
     <string name="stock_picker_iso_format">ISO %1$d</string>
-
     <!-- Logbook Screen & Dialogs -->
     <string name="logbook_title">Buku Catatan Rol Film</string>
     <string name="logbook_rolls_tracked_format">%1$d rol dicatat secara luring</string>
     <string name="logbook_btn_new_roll">Rol Baru</string>
     <string name="logbook_roll_chip_format">%1$s (%2$d/%3$d)</string>
-    <string name="logbook_frame_counter_format">Frame %1$d/%2$d</string>
+    <string name="logbook_frame_counter_format">Bingkai %1$d/%2$d</string>
     <string name="logbook_roll_meta_format">%1$s • EI %2$d • %3$s (%4$s)</string>
     <string name="logbook_btn_log_frame">Catat Frame</string>
     <string name="logbook_quick_log_note">Dicatat dari Buku Catatan</string>
@@ -215,18 +206,17 @@
     <string name="logbook_default_camera_name">Bodi 35mm</string>
     <string name="logbook_default_lens_format">Lensa %1$dmm</string>
     <string name="logbook_default_mount">Manual</string>
-
     <!-- Darkroom Screen -->
     <string name="darkroom_title">Kamar Gelap &amp; Optik Pro</string>
     <string name="darkroom_pro_suite_title">Paket SilverGrain Pro</string>
     <string name="darkroom_pro_suite_body">Buka timer hitung mundur resiprositas Schwarzschild, kalkulator hyperfocal DoF, panduan Sunny-16, dan Penasihat Kamar Gelap AI.</string>
     <string name="darkroom_pro_suite_btn">Lihat Paket SilverGrain Pro</string>
-    <string name="darkroom_reciprocity_readout_format">Terukur %1$s -> Terkoreksi %2$s (+%3$.1f EV)</string>
+    <string name="darkroom_reciprocity_readout_format">Terukur %1$s -&gt; Terkoreksi %2$s (+%3$.1f EV)</string>
     <string name="darkroom_timer_pause">Jeda</string>
     <string name="darkroom_timer_start">Mulai Bulb</string>
     <string name="darkroom_timer_shutter_close">TUTUP RANA</string>
     <string name="darkroom_timer_bulb">TIMER BULB</string>
-    <string name="darkroom_dof_title">Hyperfocal &amp; Depth of Field</string>
+    <string name="darkroom_dof_title">Hiperfokal &amp; Ruang Tajam</string>
     <string name="darkroom_dof_infinity">Tak Terhingga</string>
     <string name="darkroom_dof_readout_format">Hyperfocal: %1$.2fm • Dekat: %2$.2fm • Jauh: %3$s</string>
     <string name="darkroom_dof_focal_format">Panjang Fokus: %1$dmm</string>
@@ -242,7 +232,6 @@
     <string name="darkroom_advisor_label_metering">Strategi Pengukuran</string>
     <string name="darkroom_advisor_label_filter">Kompensasi Filter</string>
     <string name="darkroom_advisor_label_recipe">Resep Kamar Gelap</string>
-
     <!-- Auth Screen -->
     <string name="auth_continue_offline">Lanjut Luring</string>
     <string name="auth_hero_foss_title">Kamar Gelap Luring Penuh</string>
@@ -275,7 +264,6 @@
     <string name="auth_signed_in_format">Masuk sebagai %1$s</string>
     <string name="auth_signed_up_format">Selamat datang di SilverGrain Cloud, %1$s</string>
     <string name="auth_generic_error">Autentikasi tidak dapat diselesaikan.</string>
-
     <!-- Subscription Screen -->
     <string name="sub_title">Paket SilverGrain</string>
     <string name="sub_hero_pro_title">SilverGrain Pro Aktif</string>
@@ -322,7 +310,6 @@
     <string name="legal_privacy_short">Kebijakan Privasi</string>
     <string name="legal_terms_short">Ketentuan</string>
     <string name="legal_terms_full">Ketentuan Layanan</string>
-
     <!-- Settings Screen, Account & Legal Dialogs -->
     <string name="settings_title">Kalibrasi &amp; Setelan</string>
     <string name="settings_calibration_title">Kalibrasi Meter Optik</string>
@@ -401,7 +388,6 @@
     <string name="settings_reauth_verify_delete">Verifikasi &amp; Hapus</string>
     <string name="settings_clear_cache_title">Hapus Cache Ekspor?</string>
     <string name="settings_clear_cache_body">Menghapus file CSV, PDF, dan JSON sementara dari cache aplikasi. Rol film dan kamera Anda tetap utuh.</string>
-
     <!-- Legal Dialogs -->
     <string name="legal_privacy_title">Kebijakan Privasi SilverGrain</string>
     <string name="legal_privacy_body" formatted="false">SilverGrain dibangun luring terlebih dahulu. Pembacaan meter cahaya, rol film, catatan frame, dan perlengkapan kamera tetap tersimpan lokal di perangkat Anda.\n\n• Build FOSS (F-Droid / GitHub): Tanpa telemetri, tanpa analitik, tanpa Google Play Services, dan tanpa ketergantungan akun jaringan.\n\n• Build Google Play: Login akun dan Cadangan Cloud 100% opsional. Saat masuk, cuplikan cadangan dan preferensi meter Anda dikirim melalui TLS dan disimpan dengan enkripsi Google Cloud saat istirahat di basis data SilverGrain terisolasi di bawah ID pengguna pribadi Anda.\n\n• Penghapusan Akun: Anda dapat menghapus permanen akun cloud dan data cloud tersinkron kapan saja dari Setelan -&gt; Akun -&gt; Hapus.</string>
@@ -417,4 +403,55 @@
     <string name="legal_terms_body">SilverGrain disediakan di bawah Lisensi Apache 2.0.\n\n• Panduan Optik &amp; Kamar Gelap: Pembacaan EV, estimasi resiprositas Schwarzschild, perhitungan hyperfocal, dan rekomendasi kamar gelap adalah alat bantu alur kerja analog Anda. Selalu lakukan bracketing untuk eksposur penting.\n\n• Langganan: Fitur Pro terbuka secara lokal atau melalui Google Play Billing saat aktif. Langganan dapat dikelola atau dibatalkan kapan saja di Google Play.</string>
     <string name="legal_licenses_title">Lisensi Sumber Terbuka</string>
     <string name="legal_licenses_body">SilverGrain adalah perangkat lunak sumber terbuka (Apache 2.0).\n\nKomponen sumber terbuka yang disertakan:\n• Kotlin &amp; Jetpack Compose / Material 3 (Apache 2.0)\n• AndroidX Room, DataStore &amp; Glance (Apache 2.0)\n• Font Syne, Instrument Sans &amp; JetBrains Mono (SIL Open Font License 1.1)</string>
+    <string name="reciprocity_formula_linear">Respons linear (&lt; %1$s)</string>
+    <string name="reciprocity_formula_power">Schwarzschild t\' = t^%1$s</string>
+    <string name="reciprocity_formula_acros_flat">Acros II: koreksi 0 EV hingga 120d</string>
+    <string name="reciprocity_formula_acros_half">Acros II: +0.5 EV (120d–1000d)</string>
+    <string name="reciprocity_formula_acros_ext">Acros II lanjutan (&gt; 1000d)</string>
+    <string name="advisor_engine_foss">Mesin Heuristik Kamar Gelap Offline (FOSS)</string>
+    <string name="advisor_badge_foss">Mesin Kamar Gelap Offline (FOSS)</string>
+    <string name="advisor_engine_local_preview">Pratinjau Lokal Gemini (Cadangan Offline)</string>
+    <string name="advisor_engine_gemini">Gemini 2.5 Flash (Firebase AI Logic)</string>
+    <string name="advisor_badge_gemini">Gemini 2.5 Flash (Aktif)</string>
+    <string name="advisor_headline_low_light">Strategi Cahaya Redup untuk %1$s</string>
+    <string name="advisor_headline_daylight">Rencana Siang Kontras Tinggi untuk %1$s</string>
+    <string name="advisor_headline_balanced">Rencana Eksposur Seimbang untuk %1$s</string>
+    <string name="advisor_headline_gemini">Rencana Kamar Gelap Gemini — %1$s</string>
+    <string name="advisor_recipe_note_suffix"> Catatan adegan disertakan: \"%1$s\".</string>
+    <string name="advisor_push_low_2">Push +2 stop ke EI %1$d agar kecepatan rana genggam tetap di atas 1/60s. Kontras dan grain lebih tegas.</string>
+    <string name="advisor_push_low_1">Push +1 stop ke EI %1$d atau pasang di tripod dan aktifkan kompensasi resiprositas Schwarzschild.</string>
+    <string name="advisor_pull_harsh">Pertimbangkan pull -1 stop (EI %1$d) dan kurangi waktu cuci ~15%% untuk meredam highlight keras.</string>
+    <string name="advisor_push_rated">Saat ini dinilai pada %1$s%2$d EV (EI %3$d). Tandai kaset agar lab menyesuaikan proses %4$s.</string>
+    <string name="advisor_push_box">Potret pada ISO standar (EI %1$d). %2$s</string>
+    <string name="advisor_meter_slide">Film slide (%1$s) memiliki latitudo sempit +/-1.5 EV. Ukur highlight bertekstur pada +1.5 EV dan bracket +/-0.5 EV.</string>
+    <string name="advisor_meter_color_neg">Negatif warna suka cahaya. Ukur bayangan bertekstur di -2 EV (atau +0.5 hingga +1.0 EV) agar grain bayangan bersih.</string>
+    <string name="advisor_meter_bw">Dasar Sistem Zona: ukur detail bayangan di Zona III (-2 EV). Pada %1$s, pastikan kestabilan tangan atau tripod.</string>
+    <string name="advisor_filter_active">%1$s aktif (%2$s). Kompensasi sudah dihitung langsung pada Dial Eksposur.</string>
+    <string name="advisor_filter_bw_day">Coba filter Kuning #8 (+1 EV) atau Oranye #21 (+2 EV) untuk menggelapkan langit biru dan memisahkan awan.</string>
+    <string name="advisor_filter_800t">800T diseimbangkan untuk tungsten (3200K). Pasang filter hangat 85B (+0.7 EV) di siang hari.</string>
+    <string name="advisor_filter_none">Tidak perlu filter korektif untuk %1$s. Tambahkan CPL (+1.5 EV) hanya untuk mengurangi pantulan kaca atau daun.</string>
+    <string name="stock_dev_tip_ilford_hp5_plus">Unggul pada EI 800–1600 di Microphen, XTOL, atau HC-110 Dilusi B.</string>
+    <string name="stock_dev_tip_ilford_fp4_plus">Ideal pada kecepatan kotak atau EI 100 di Rodinal 1+50 atau ID-11 1+1.</string>
+    <string name="stock_dev_tip_ilford_delta_100">Ukur dengan akurat; bersinar di DD-X atau Perceptol untuk cetakan galeri.</string>
+    <string name="stock_dev_tip_ilford_delta_400">Padukan dengan DD-X 1+4 untuk detail bayangan penuh dan gradasi halus.</string>
+    <string name="stock_dev_tip_ilford_delta_3200">Nilai pada EI 1600 dan cuci untuk 3200 di DD-X agar bayangan lebih kaya.</string>
+    <string name="stock_dev_tip_ilford_pan_f_50">Hindari adegan berkontras tinggi tanpa pull -1 stop di D-76 1+1.</string>
+    <string name="stock_dev_tip_ilford_xp2_super">Dapat diukur dari EI 100 hingga EI 800 pada gulungan yang sama dengan C-41 standar.</string>
+    <string name="stock_dev_tip_kodak_trix_400">Legendaris pada EI 1600 di Diafine, XTOL, atau D-76 1+1.</string>
+    <string name="stock_dev_tip_kodak_tmax_100">Sangat baik untuk arsitektur dan eksposur panjang senja; gunakan developer T-Max.</string>
+    <string name="stock_dev_tip_kodak_tmax_400">Mampu push bersih ke EI 1600 di XTOL dengan grain yang sangat terkendali.</string>
+    <string name="stock_dev_tip_kodak_portra_160">Ukur untuk bayangan (+1 EV overeksposur) demi highlight pastel yang lapang.</string>
+    <string name="stock_dev_tip_kodak_portra_400">Nilai pada EI 200 untuk nuansa pastel hangat atau push +1 stop ke EI 800.</string>
+    <string name="stock_dev_tip_kodak_portra_800">Push mulus ke EI 1600 di C-41 untuk suasana senja dan konser.</string>
+    <string name="stock_dev_tip_kodak_gold_200">Terbaik di siang hari cerah; hindari bayangan kurang eksposur.</string>
+    <string name="stock_dev_tip_kodak_ultramax_400">Overeksposur +0.5 EV di terik matahari agar grain bayangan tetap rapat.</string>
+    <string name="stock_dev_tip_kodak_ektar_100">Ukur cermat seperti film slide; hindari undereksposur agar bayangan tidak sian.</string>
+    <string name="stock_dev_tip_kodak_ektachrome_e100">Ukur untuk highlight; latitudo slide sekitar +/- 1.5 stop.</string>
+    <string name="stock_dev_tip_fuji_acros_100_ii">Tanpa koreksi resiprositas &lt;= 2 menit; tambah +0.5 EV dari 2 hingga 16 menit.</string>
+    <string name="stock_dev_tip_fuji_provia_100f">Stabilitas eksposur panjang luar biasa hingga 2 menit sebelum koreksi.</string>
+    <string name="stock_dev_tip_fuji_velvia_50">Gunakan filter ND bertingkat pada langit kontras tinggi; bracket +/- 0.5 EV.</string>
+    <string name="stock_dev_tip_cinestill_800t">Seimbang tungsten (3200K); gunakan filter hangat 85B (+2/3 EV) di siang hari.</string>
+    <string name="stock_dev_tip_cinestill_400d">Nilai antara EI 200 dan EI 800 dengan proses C-41 standar.</string>
+    <string name="stock_dev_tip_fomapan_100">Nilai pada EI 80 untuk detail bayangan; perhatikan resiprositas lewat 1 detik.</string>
+    <string name="stock_dev_tip_kentmere_pan_400">Mulus di-push ke EI 1600 dalam Microphen atau HC-110 dengan kontras ekstra.</string>
 </resources>

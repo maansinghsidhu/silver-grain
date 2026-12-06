@@ -107,7 +107,9 @@ fun NewFilmRollDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("dialog_roll_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
@@ -203,6 +205,7 @@ private fun FormatAndPushSelectors(
                 selected = format == item,
                 onClick = { onFormatSelect(item) },
                 label = { Text(stringResource(item.labelRes), maxLines = 1) },
+                modifier = Modifier.testTag("roll_format_${item.name}"),
             )
         }
     }
@@ -218,11 +221,13 @@ private fun FormatAndPushSelectors(
                 selected = pushStops == stop,
                 onClick = { onPushSelect(stop) },
                 label = { Text(label, maxLines = 1) },
+                modifier = Modifier.testTag("roll_push_$stop"),
             )
         }
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AddGearBodyDialog(
     onAdd: (String, FilmFormat, String, Int, String) -> Unit,
@@ -236,6 +241,7 @@ fun AddGearBodyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.logbook_dialog_add_gear_title), maxLines = 1) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -294,11 +300,14 @@ fun AddGearBodyDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("dialog_gear_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ArchiveRollDialog(
     initialProcess: String,
@@ -311,6 +320,7 @@ fun ArchiveRollDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(stringResource(R.string.logbook_dialog_archive_title), style = MaterialTheme.typography.titleLarge)
         },
@@ -322,6 +332,7 @@ fun ArchiveRollDialog(
                             selected = process == proc,
                             onClick = { process = proc },
                             label = { Text(proc, maxLines = 1) },
+                            modifier = Modifier.testTag("archive_process_$proc"),
                         )
                     }
                 }
@@ -330,7 +341,7 @@ fun ArchiveRollDialog(
                     onValueChange = { notes = it.take(MAX_LAB_NOTES_LEN) },
                     label = { Text(stringResource(R.string.logbook_dialog_archive_notes_label)) },
                     maxLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("dialog_archive_notes"),
                 )
             }
         },
@@ -340,12 +351,15 @@ fun ArchiveRollDialog(
                     onConfirm(process, notes)
                     onDismiss()
                 },
+                modifier = Modifier.testTag("dialog_archive_confirm"),
             ) {
                 Text(stringResource(R.string.logbook_dialog_archive_btn))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("dialog_archive_cancel")) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

@@ -196,7 +196,12 @@ class DarkroomViewModel(
                 filter = filter,
                 sceneNotes = current.advisorSceneNotes,
             )
-        _uiState.update { it.copy(advisorLoading = true) }
+        _uiState.update {
+            it.copy(
+                advisorLoading = true,
+                advisorEngineLabel = aiAdvisorRepository.engineLabel,
+            )
+        }
         viewModelScope.launch {
             val result = aiAdvisorRepository.advise(request)
             _uiState.update { state ->
