@@ -44,7 +44,7 @@ class ViewModelsIntegrationTest {
     }
 
     @Test
-    fun meterViewModel_stepsDialLogsFrameAndPersistsOnboarding() =
+    fun meterViewModel_stepsDialLogsFrameAndPersistsOnboarding(): Unit =
         runBlocking {
             val prefsRepo = container.preferencesRepository
             val frameDao = container.repository.frameLogDao
@@ -84,7 +84,7 @@ class ViewModelsIntegrationTest {
         }
 
     @Test
-    fun logbookViewModel_createsRollLogsDeletesFramesArchivesAndExportsFiles() =
+    fun logbookViewModel_createsRollLogsDeletesFramesArchivesAndExportsFiles(): Unit =
         runBlocking {
             val vm =
                 LogbookViewModel(
@@ -136,10 +136,11 @@ class ViewModelsIntegrationTest {
             val addedGearId = gearAddedState.gearBodies.first { it.name == "Nikon FM2n" }.id
             vm.deleteGearBody(addedGearId)
             waitUntilState(vm.uiState) { state -> state.gearBodies.none { it.id == addedGearId } }
+            Unit
         }
 
     @Test
-    fun darkroomViewModel_updatesReciprocityDofAndRunsAdvisor() =
+    fun darkroomViewModel_updatesReciprocityDofAndRunsAdvisor(): Unit =
         runBlocking {
             val vm = DarkroomViewModel(container.aiAdvisorRepository)
             vm.selectTab(DarkroomTab.RECIPROCITY)
