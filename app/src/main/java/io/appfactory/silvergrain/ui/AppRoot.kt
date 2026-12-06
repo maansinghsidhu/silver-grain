@@ -354,14 +354,14 @@ private fun SilverGrainNavHost(
         }
         composable(MainActivity.ROUTE_DARKROOM) {
             DarkroomRoute(
-        navController,
-        meterViewModel,
-        darkroomViewModel,
-        meterState,
-        darkroomState.copy(advisorEngineLabel = container.aiAdvisorRepository.engineLabel),
-        tier,
-        openSub,
-    )
+                navController,
+                meterViewModel,
+                darkroomViewModel,
+                meterState,
+                darkroomState.copy(advisorEngineLabel = container.aiAdvisorRepository.engineLabel),
+                tier,
+                openSub,
+            )
         }
         composable(MainActivity.ROUTE_SETTINGS) {
             SettingsRoute(

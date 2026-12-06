@@ -45,11 +45,13 @@ class ViewModelsIntegrationTest {
     @Test
     fun meterViewModel_stepsDialLogsFrameAndPersistsOnboarding() =
         runBlocking {
+            val prefsRepo = container.preferencesRepository
+            val frameDao = container.repository.frameLogDao
             val vm =
                 MeterViewModel(
                     appContext = RuntimeEnvironment.getApplication(),
                     repository = container.repository,
-                    preferencesRepository = container.preferencesRepository,
+                    preferencesRepository = prefsRepo,
                     ambientLightMonitor = container.ambientLightMonitor,
                 )
             waitUntil { vm.uiState.value.activeRoll != null }
@@ -69,20 +71,13 @@ class ViewModelsIntegrationTest {
             vm.setFilter(FilterPreset.YELLOW_8)
             vm.setCompensationEv(0.5)
             vm.dismissOnboarding()
-            waitUntil { container.preferencesRepository.preferences.first().onboardingDismissed }
+            waitUntil { prefsRepo.preferences.first().onboardingDismissed }
 
-            val activeRollId = vm.uiState.value.activeRoll!!.id
-            val framesBefore = container.repository.frameLogDao.getFramesForRollOnce(activeRollId).size
+            val activeRoll = requireNotNull(vm.uiState.value.activeRoll)
+            val framesBefore = frameDao.getFramesForRollOnce(activeRoll.id).size
             vm.logCurrentFrame("Street portrait")
-            waitUntil {
-                container.repository.frameLogDao
-                    .getFramesForRollOnce(activeRollId)
-                    .size == framesBefore + 1
-            }
-            val latestFrame =
-                container.repository.frameLogDao
-                    .getFramesForRollOnce(activeRollId)
-                    .last()
+            waitUntil { frameDao.getFramesForRollOnce(activeRoll.id).size == framesBefore + 1 }
+            val latestFrame = frameDao.getFramesForRollOnce(activeRoll.id).last()
             assertEquals("Street portrait", latestFrame.notes)
             assertEquals("y8", latestFrame.filterId)
         }
@@ -110,21 +105,29 @@ class ViewModelsIntegrationTest {
                 ),
             )
             waitUntil { vm.uiState.value.selectedRoll?.title == "Harbor Walk" }
-            val createdRollId = vm.uiState.value.selectedRoll!!.id
+            val createdRollId = requireNotNull(vm.uiState.value.selectedRoll).id
 
             vm.logQuickFrame(8.0, 1.0 / 250.0, 13.0, "Dockside")
             waitUntil { vm.uiState.value.frames.size == 1 }
             val frameId = vm.uiState.value.frames.single().id
 
             vm.exportRoll(asPdf = false)
-            waitUntil { vm.uiState.value.lastExportedFile?.name?.endsWith(".csv") == true }
-            val csvFile = vm.uiState.value.lastExportedFile!!
+            waitUntil {
+                vm.uiState.value.lastExportedFile
+                    ?.name
+                    ?.endsWith(".csv") == true
+            }
+            val csvFile = requireNotNull(vm.uiState.value.lastExportedFile)
             assertTrue(csvFile.exists() && csvFile.readText().contains("Dockside"))
             vm.clearExportMessage()
 
             vm.exportRoll(asPdf = true)
-            waitUntil { vm.uiState.value.lastExportedFile?.name?.endsWith(".pdf") == true }
-            val pdfFile = vm.uiState.value.lastExportedFile!!
+            waitUntil {
+                vm.uiState.value.lastExportedFile
+                    ?.name
+                    ?.endsWith(".pdf") == true
+            }
+            val pdfFile = requireNotNull(vm.uiState.value.lastExportedFile)
             assertTrue(pdfFile.exists() && pdfFile.length() > 0L)
             vm.clearExportMessage()
 
@@ -136,7 +139,10 @@ class ViewModelsIntegrationTest {
 
             vm.addGearBody("Nikon FM2n", FilmFormat.FORMAT_35MM, "50mm f/1.4", 50, "Nikon F")
             waitUntil { vm.uiState.value.gearBodies.any { it.name == "Nikon FM2n" } }
-            val addedGearId = vm.uiState.value.gearBodies.first { it.name == "Nikon FM2n" }.id
+            val addedGearId =
+                vm.uiState.value.gearBodies
+                    .first { it.name == "Nikon FM2n" }
+                    .id
             vm.deleteGearBody(addedGearId)
             waitUntil { vm.uiState.value.gearBodies.none { it.id == addedGearId } }
         }
@@ -155,7 +161,12 @@ class ViewModelsIntegrationTest {
             assertFalse(vm.uiState.value.timerRunning)
 
             vm.selectTab(DarkroomTab.OPTICS)
-            vm.updateDof(format = FilmFormat.FORMAT_120_6X6, focalLengthMm = 80.0, aperture = 11.0, focusMeters = 5.0)
+            vm.updateDof(
+                format = FilmFormat.FORMAT_120_6X6,
+                focalLengthMm = 80.0,
+                aperture = 11.0,
+                focusMeters = 5.0,
+            )
             assertEquals(FilmFormat.FORMAT_120_6X6, vm.uiState.value.dofFormat)
             assertTrue(vm.uiState.value.dofResult.hyperfocalMeters > 0.0)
 
@@ -165,7 +176,7 @@ class ViewModelsIntegrationTest {
             waitUntil { vm.uiState.value.advisorResult != null }
             val advice = vm.uiState.value.advisorResult
             assertNotNull(advice)
-            assertTrue(advice!!.darkroomRecipe.contains("Neon rain reflections"))
+            assertTrue(requireNotNull(advice).darkroomRecipe.contains("Neon rain reflections"))
         }
 
     private suspend fun waitUntil(
