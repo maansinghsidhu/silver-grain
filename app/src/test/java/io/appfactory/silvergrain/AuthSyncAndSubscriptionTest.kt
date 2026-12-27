@@ -369,26 +369,22 @@ class AuthSyncAndSubscriptionTest {
         composeRule.onNodeWithTag("btn_subscribe_pro").performScrollTo().assertTextContains("Upgrade to Pro • $39.99")
         composeRule.onNodeWithTag("plan_card_yearly").performScrollTo().performClick()
         composeRule.onNodeWithTag("btn_subscribe_pro").performScrollTo().assertTextContains("Upgrade to Pro • $19.99")
-
         composeRule.onNodeWithTag("btn_subscribe_pro").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(AppTier.PRO, currentTier)
         composeRule.onNodeWithText("SilverGrain Pro Active").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_switch_free").performScrollTo().assertIsDisplayed()
-
         composeRule.onNodeWithTag("btn_restore_purchases").performScrollTo().performClick()
         composeRule.onNodeWithText("Privacy Policy").performScrollTo().performClick()
         composeRule.onNodeWithText("Terms of Service").performScrollTo().performClick()
         composeRule.onNodeWithTag("btn_subscription_back").performScrollTo().performClick()
         composeRule.waitForIdle()
-
         assertEquals(1, restoreCalls)
         assertEquals(1, privacyCalls)
         assertEquals(1, termsCalls)
         assertEquals(1, backCalls)
         assertTrue(messages.any { it.contains("SilverGrain Pro") })
         assertEquals(1, composeRule.onAllNodesWithTag("btn_manage_subscription").fetchSemanticsNodes().size)
-
         isFossMode = true
         composeRule.waitForIdle()
         assertEquals(0, composeRule.onAllNodesWithTag("plan_card_monthly").fetchSemanticsNodes().size)
