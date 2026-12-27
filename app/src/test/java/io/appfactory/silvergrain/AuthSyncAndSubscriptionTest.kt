@@ -448,7 +448,7 @@ class AuthSyncAndSubscriptionTest {
 
         composeRule.onNodeWithTag("btn_delete_account").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("btn_delete_account_web_link").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("btn_delete_account_web_link").performScrollTo().assertIsDisplayed().performClick()
     }
 
     @Test

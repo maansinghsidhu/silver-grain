@@ -168,7 +168,10 @@ fun DeleteAccountStepDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
                     text =
                         stringResource(
@@ -199,28 +202,12 @@ fun DeleteAccountStepDialog(
             }
         },
         confirmButton = {
-            if (step == 1) {
-                Button(
-                    onClick = onNextStep,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.testTag("btn_delete_step_one"),
-                ) {
-                    Text(stringResource(R.string.action_continue))
-                }
-            } else {
-                Button(
-                    onClick = onConfirmDelete,
-                    enabled = !isBusy,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.testTag("btn_delete_confirm_final"),
-                ) {
-                    Text(
-                        stringResource(
-                            if (isBusy) R.string.settings_deleting else R.string.settings_delete_permanently,
-                        ),
-                    )
-                }
-            }
+            DeleteAccountConfirmButton(
+                step = step,
+                isBusy = isBusy,
+                onNextStep = onNextStep,
+                onConfirmDelete = onConfirmDelete,
+            )
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isBusy) {
@@ -228,6 +215,37 @@ fun DeleteAccountStepDialog(
             }
         },
     )
+}
+
+@Composable
+private fun DeleteAccountConfirmButton(
+    step: Int,
+    isBusy: Boolean,
+    onNextStep: () -> Unit,
+    onConfirmDelete: () -> Unit,
+) {
+    if (step == 1) {
+        Button(
+            onClick = onNextStep,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.testTag("btn_delete_step_one"),
+        ) {
+            Text(stringResource(R.string.action_continue))
+        }
+    } else {
+        Button(
+            onClick = onConfirmDelete,
+            enabled = !isBusy,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.testTag("btn_delete_confirm_final"),
+        ) {
+            Text(
+                stringResource(
+                    if (isBusy) R.string.settings_deleting else R.string.settings_delete_permanently,
+                ),
+            )
+        }
+    }
 }
 
 @Composable
