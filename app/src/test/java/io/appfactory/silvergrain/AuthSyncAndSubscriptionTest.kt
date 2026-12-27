@@ -317,25 +317,19 @@ class AuthSyncAndSubscriptionTest {
         var backCalls = 0
         val messages = mutableListOf<String>()
 
+        val offers =
+            mapOf(
+                BillingPlanOption.MONTHLY to BillingProductOffer(BillingPlanOption.MONTHLY, "$2.99"),
+                BillingPlanOption.YEARLY to BillingProductOffer(BillingPlanOption.YEARLY, "$19.99"),
+                BillingPlanOption.LIFETIME to BillingProductOffer(BillingPlanOption.LIFETIME, "$39.99"),
+            )
         composeRule.setContent {
             SilverGrainTheme {
                 SubscriptionScreen(
                     tier = currentTier,
                     isBillingLive = billingLive,
                     selectedPlan = selectedPlan,
-                    billingCatalog =
-                        BillingCatalogState(
-                            isConnected = billingLive,
-                            offers =
-                                mapOf(
-                                    BillingPlanOption.MONTHLY to
-                                        BillingProductOffer(BillingPlanOption.MONTHLY, "$2.99"),
-                                    BillingPlanOption.YEARLY to
-                                        BillingProductOffer(BillingPlanOption.YEARLY, "$19.99"),
-                                    BillingPlanOption.LIFETIME to
-                                        BillingProductOffer(BillingPlanOption.LIFETIME, "$39.99"),
-                                ),
-                        ),
+                    billingCatalog = BillingCatalogState(isConnected = billingLive, offers = offers),
                     isFossBuild = isFossMode,
                     onSelectPlan = { selectedPlan = it },
                     onActivatePro = { plan, _ ->
