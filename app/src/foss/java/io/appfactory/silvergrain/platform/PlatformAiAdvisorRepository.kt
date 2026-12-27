@@ -48,5 +48,8 @@ object PlatformFactory {
         return PlatformCloudSyncRepository()
     }
 
+    fun createEntitlementRepository(context: Context): EntitlementRepository =
+        LocalPreviewEntitlementRepository(context)
+
     fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

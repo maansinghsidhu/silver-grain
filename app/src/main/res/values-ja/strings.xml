@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">標準 C-41 現像で EI 200〜800 の範囲で柔軟に使用できます。</string>
     <string name="stock_dev_tip_fomapan_100">シャドウ重視なら EI 80 に設定。1秒超の相反則不軌に注意してください。</string>
     <string name="stock_dev_tip_kentmere_pan_400">Microphen または HC-110 で EI 1600 まで無理なく増感でき、コントラストが増します。</string>
+    <string name="cta_start_intro_7d">7日間 %1$s で開始</string>
+    <string name="plan_intro_then_cycle">7日間 %1$s、その後 %2$s</string>
+    <string name="sub_disclosure_renewal">最初の7日間は %1$s、その後 %2$s。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_disclosure_renewal_standard">料金は %1$s です。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_pending_notice">Google Play の購入を確認中です。完了すると Pro が自動的に有効になります。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>

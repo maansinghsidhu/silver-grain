@@ -19,6 +19,9 @@ import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.AuthCapabilities
 import io.appfactory.silvergrain.platform.AuthProvider
+import io.appfactory.silvergrain.platform.BillingCatalogState
+import io.appfactory.silvergrain.platform.BillingPlanOption
+import io.appfactory.silvergrain.platform.BillingProductOffer
 import io.appfactory.silvergrain.platform.DistributionInfo
 import io.appfactory.silvergrain.ui.AppRoot
 import io.appfactory.silvergrain.ui.screens.auth.AuthScreen
@@ -306,6 +309,8 @@ class AuthSyncAndSubscriptionTest {
     fun subscriptionScreen_comparisonPlansActivationRestoreLinksAndNoDevStrings() {
         var currentTier by mutableStateOf(AppTier.FREE)
         var billingLive by mutableStateOf(false)
+        var selectedPlan by mutableStateOf(BillingPlanOption.YEARLY)
+        var isFossMode by mutableStateOf(false)
         var restoreCalls = 0
         var privacyCalls = 0
         var termsCalls = 0
@@ -317,7 +322,26 @@ class AuthSyncAndSubscriptionTest {
                 SubscriptionScreen(
                     tier = currentTier,
                     isBillingLive = billingLive,
-                    onActivatePro = { currentTier = AppTier.PRO },
+                    selectedPlan = selectedPlan,
+                    billingCatalog =
+                        BillingCatalogState(
+                            isConnected = billingLive,
+                            offers =
+                                mapOf(
+                                    BillingPlanOption.MONTHLY to
+                                        BillingProductOffer(BillingPlanOption.MONTHLY, "$2.99"),
+                                    BillingPlanOption.YEARLY to
+                                        BillingProductOffer(BillingPlanOption.YEARLY, "$19.99"),
+                                    BillingPlanOption.LIFETIME to
+                                        BillingProductOffer(BillingPlanOption.LIFETIME, "$39.99"),
+                                ),
+                        ),
+                    isFossBuild = isFossMode,
+                    onSelectPlan = { selectedPlan = it },
+                    onActivatePro = { plan, _ ->
+                        currentTier = AppTier.PRO
+                        messages.add("SilverGrain Pro (${plan.id})")
+                    },
                     onSwitchToFree = { currentTier = AppTier.FREE },
                     onRestorePurchases = { restoreCalls++ },
                     onOpenPrivacyPolicy = { privacyCalls++ },
@@ -363,13 +387,36 @@ class AuthSyncAndSubscriptionTest {
         assertEquals(1, termsCalls)
         assertEquals(1, backCalls)
         assertTrue(messages.any { it.contains("SilverGrain Pro") })
+        assertEquals(1, composeRule.onAllNodesWithTag("btn_manage_subscription").fetchSemanticsNodes().size)
 
-        val manageNodes = composeRule.onAllNodesWithTag("btn_manage_subscription").fetchSemanticsNodes()
-        if (DistributionInfo.IS_FOSS) {
-            assertEquals(0, manageNodes.size)
-        } else {
-            assertEquals(1, manageNodes.size)
+        isFossMode = true
+        composeRule.waitForIdle()
+        assertEquals(0, composeRule.onAllNodesWithTag("plan_card_monthly").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithTag("btn_manage_subscription").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp", fontScale = 1.5f)
+    fun subscriptionScreen_rendersCleanlyAt150PercentFontScale() {
+        composeRule.setContent {
+            SilverGrainTheme {
+                SubscriptionScreen(
+                    tier = AppTier.FREE,
+                    isBillingLive = true,
+                    isFossBuild = false,
+                    onActivatePro = { _, _ -> },
+                    onSwitchToFree = {},
+                    onRestorePurchases = {},
+                    onOpenPrivacyPolicy = {},
+                    onOpenTermsOfService = {},
+                    onShowMessage = {},
+                    onBack = {},
+                )
+            }
         }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("plan_card_yearly").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_subscribe_pro").performScrollTo().assertIsDisplayed()
     }
 
     @Test

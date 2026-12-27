@@ -62,11 +62,17 @@ object ExportFormatter {
     }
 
     private fun csvEscape(value: String): String {
-        val sanitized = value.replace("\r", " ").replace("\n", " ")
-        return if (sanitized.contains(',') || sanitized.contains('"')) {
-            "\"${sanitized.replace("\"", "\"\"")}\""
+        val flattened = value.replace("\r", " ").replace("\n", " ")
+        val formulaSafe =
+            if (flattened.trimStart().firstOrNull() in charArrayOf('=', '+', '-', '@', '\t')) {
+                "'$flattened"
+            } else {
+                flattened
+            }
+        return if (formulaSafe.contains(',') || formulaSafe.contains('"') || formulaSafe != flattened) {
+            "\"${formulaSafe.replace("\"", "\"\"")}\""
         } else {
-            sanitized
+            formulaSafe
         }
     }
 }

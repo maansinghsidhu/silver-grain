@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,8 +42,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -59,6 +63,8 @@ import io.appfactory.silvergrain.data.ThemeMode
 import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.AuthProvider
+import io.appfactory.silvergrain.platform.BillingCatalogState
+import io.appfactory.silvergrain.platform.BillingPlanOption
 import io.appfactory.silvergrain.platform.CloudSyncState
 import io.appfactory.silvergrain.platform.DeleteAccountResult
 import io.appfactory.silvergrain.ui.screens.auth.AuthScreen
@@ -140,8 +146,25 @@ fun AppRoot(
     val logbookState by logbookViewModel.uiState.collectAsStateWithLifecycle()
     val darkroomState by darkroomViewModel.uiState.collectAsStateWithLifecycle()
     val tier by container.entitlementRepository.tier.collectAsStateWithLifecycle()
+    val selectedPlan by container.entitlementRepository.selectedPlan.collectAsStateWithLifecycle()
+    val billingCatalog by container.entitlementRepository.billingCatalog.collectAsStateWithLifecycle()
     val accountState by container.accountAuthRepository.accountState.collectAsStateWithLifecycle()
     val syncState by container.cloudSyncRepository.syncState.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleScope = rememberCoroutineScope()
+
+    DisposableEffect(lifecycleOwner, container, lifecycleScope) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    lifecycleScope.launch {
+                        container.entitlementRepository.refreshEntitlements()
+                    }
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val darkTheme =
         when (meterState.preferences.themeMode) {
@@ -164,6 +187,8 @@ fun AppRoot(
             logbookState = logbookState,
             darkroomState = darkroomState,
             tier = tier,
+            selectedPlan = selectedPlan,
+            billingCatalog = billingCatalog,
             accountState = accountState,
             syncState = syncState,
             modifier = modifier,
@@ -184,6 +209,8 @@ private fun SilverGrainShell(
     logbookState: LogbookUiState,
     darkroomState: DarkroomUiState,
     tier: AppTier,
+    selectedPlan: BillingPlanOption,
+    billingCatalog: BillingCatalogState,
     accountState: AccountState,
     syncState: CloudSyncState,
     modifier: Modifier = Modifier,
@@ -228,6 +255,8 @@ private fun SilverGrainShell(
             logbookState = logbookState,
             darkroomState = darkroomState,
             tier = tier,
+            selectedPlan = selectedPlan,
+            billingCatalog = billingCatalog,
             accountState = accountState,
             syncState = syncState,
             onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
@@ -336,6 +365,8 @@ private fun SilverGrainNavHost(
     logbookState: LogbookUiState,
     darkroomState: DarkroomUiState,
     tier: AppTier,
+    selectedPlan: BillingPlanOption,
+    billingCatalog: BillingCatalogState,
     accountState: AccountState,
     syncState: CloudSyncState,
     onShowMessage: (String) -> Unit,
@@ -402,12 +433,64 @@ private fun SilverGrainNavHost(
             )
         }
         composable(MainActivity.ROUTE_SUBSCRIPTION) {
+            LaunchedEffect(container) {
+                container.entitlementRepository.refreshEntitlements()
+            }
             SubscriptionScreen(
                 tier = tier,
                 isBillingLive = container.entitlementRepository.isBillingLive,
-                onActivatePro = { onSetProPreview(true) },
-                onSwitchToFree = { onSetProPreview(false) },
-                onRestorePurchases = { scope.launch { container.entitlementRepository.refreshEntitlements() } },
+                selectedPlan = selectedPlan,
+                billingCatalog = billingCatalog,
+                onSelectPlan = { plan ->
+                    scope.launch { container.entitlementRepository.selectPlan(plan) }
+                },
+                onActivatePro = { plan, activity ->
+                    scope.launch {
+                        container.entitlementRepository
+                            .purchaseOrPreviewUpgrade(plan, activity)
+                            .onSuccess { resolvedTier ->
+                                if (resolvedTier == AppTier.PRO) {
+                                    val msg =
+                                        if (container.entitlementRepository.isBillingLive) {
+                                            navController.context.getString(
+                                                R.string.sub_msg_unlocked_live_format,
+                                                navController.context.getString(plan.titleRes),
+                                            )
+                                        } else {
+                                            navController.context.getString(R.string.sub_msg_unlocked_preview)
+                                        }
+                                    onShowMessage(msg)
+                                }
+                            }.onFailure { err ->
+                                onShowMessage(
+                                    err.message ?: navController.context.getString(R.string.sub_msg_restored_preview),
+                                )
+                            }
+                    }
+                },
+                onSwitchToFree = {
+                    onSetProPreview(false)
+                    onShowMessage(navController.context.getString(R.string.sub_msg_switched_free))
+                },
+                onRestorePurchases = {
+                    scope.launch {
+                        container.entitlementRepository
+                            .restorePurchases()
+                            .onSuccess {
+                                val msgRes =
+                                    if (container.entitlementRepository.isBillingLive) {
+                                        R.string.sub_msg_restored_live
+                                    } else {
+                                        R.string.sub_msg_restored_preview
+                                    }
+                                onShowMessage(navController.context.getString(msgRes))
+                            }.onFailure { err ->
+                                onShowMessage(
+                                    err.message ?: navController.context.getString(R.string.sub_msg_restored_live),
+                                )
+                            }
+                    }
+                },
                 onOpenPrivacyPolicy = { activeLegalDocName = LegalDocType.PRIVACY.name },
                 onOpenTermsOfService = { activeLegalDocName = LegalDocType.TERMS.name },
                 onShowMessage = onShowMessage,
@@ -515,6 +598,8 @@ private fun SettingsRoute(
     container: AppContainer,
     preferences: io.appfactory.silvergrain.data.MeterPreferences,
     tier: AppTier,
+    selectedPlan: BillingPlanOption,
+    billingCatalog: BillingCatalogState,
     accountState: AccountState,
     syncState: CloudSyncState,
     onOpenAuth: () -> Unit,
@@ -532,6 +617,8 @@ private fun SettingsRoute(
         SettingsScreen(
             preferences = preferences,
             tier = tier,
+            selectedPlan = selectedPlan,
+            billingCatalog = billingCatalog,
             accountState = accountState,
             authCapabilities = container.accountAuthRepository.capabilities,
             syncState = syncState,

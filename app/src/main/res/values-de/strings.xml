@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">Zwischen EI 200 und EI 800 mit Standard-C-41-Entwicklung belichten.</string>
     <string name="stock_dev_tip_fomapan_100">Für Schattenzeichnung auf EI 80 setzen; Schwarzschild ab 1s beachten.</string>
     <string name="stock_dev_tip_kentmere_pan_400">Lässt sich in Microphen oder HC-110 sauber auf EI 1600 pushen.</string>
+    <string name="cta_start_intro_7d">7 Tage für %1$s starten</string>
+    <string name="plan_intro_then_cycle">7 Tage für %1$s, danach %2$s</string>
+    <string name="sub_disclosure_renewal">7 Tage Einführung für %1$s, danach %2$s. Automatische Verlängerung bis zur Kündigung bei Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Abrechnung zu %1$s. Automatische Verlängerung bis zur Kündigung bei Google Play.</string>
+    <string name="sub_pending_notice">Dein Google Play-Kauf wartet auf Bestätigung. Pro wird nach Abschluss automatisch freigeschaltet.</string>
+    <string name="cycle_short_monthly">/Monat</string>
+    <string name="cycle_short_yearly">/Jahr</string>
 </resources>

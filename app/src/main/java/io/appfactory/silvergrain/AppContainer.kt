@@ -12,7 +12,6 @@ import io.appfactory.silvergrain.platform.AiAdvisorRepository
 import io.appfactory.silvergrain.platform.CloudSyncRepository
 import io.appfactory.silvergrain.platform.EntitlementRepository
 import io.appfactory.silvergrain.platform.InAppReviewHelper
-import io.appfactory.silvergrain.platform.LocalPreviewEntitlementRepository
 import io.appfactory.silvergrain.platform.PlatformFactory
 
 class AppContainer(
@@ -29,7 +28,7 @@ class AppContainer(
     val ambientLightMonitor: AmbientLightMonitor by lazy { AmbientLightMonitor(appContext) }
     val exporter: ContactSheetExporter by lazy { ContactSheetExporter(appContext) }
     val entitlementRepository: EntitlementRepository by lazy {
-        entitlementRepositoryOverride ?: LocalPreviewEntitlementRepository(appContext)
+        entitlementRepositoryOverride ?: PlatformFactory.createEntitlementRepository(appContext)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         accountAuthRepositoryOverride ?: PlatformFactory.createAuthRepository(appContext)

@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">标准 C-41 工艺下可在 EI 200 至 EI 800 之间灵活定度。</string>
     <string name="stock_dev_tip_fomapan_100">为保暗部细节可按 EI 80 测光；超过 1 秒需密切注意倒易律。</string>
     <string name="stock_dev_tip_kentmere_pan_400">在 Microphen 或 HC-110 中可顺畅迫冲至 EI 1600，反差更硬朗。</string>
+    <string name="cta_start_intro_7d">%1$s 开启 7 天体验</string>
+    <string name="plan_intro_then_cycle">前 7 天 %1$s，之后 %2$s</string>
+    <string name="sub_disclosure_renewal">前 7 天优惠价 %1$s，之后按 %2$s 自动续订，可随时在 Google Play 取消。</string>
+    <string name="sub_disclosure_renewal_standard">按 %1$s 计费，自动续订，可随时在 Google Play 取消。</string>
+    <string name="sub_pending_notice">您的 Google Play 购买正在等待确认，完成后将自动解锁 Pro。</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_yearly">/年</string>
 </resources>

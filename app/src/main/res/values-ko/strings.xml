@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">표준 C-41 현상으로 EI 200~800 사이에서 유연하게 사용하세요.</string>
     <string name="stock_dev_tip_fomapan_100">암부 디테일을 위해 EI 80으로 두고 1초 이후 상반칙 불궤를 주의하세요.</string>
     <string name="stock_dev_tip_kentmere_pan_400">Microphen 또는 HC-110에서 대비감을 살려 EI 1600까지 무난히 증감됩니다.</string>
+    <string name="cta_start_intro_7d">7일 %1$s로 시작</string>
+    <string name="plan_intro_then_cycle">7일 %1$s, 이후 %2$s</string>
+    <string name="sub_disclosure_renewal">7일 체험 %1$s, 이후 %2$s. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s로 결제됩니다. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_pending_notice">Google Play 결제가 확인 대기 중입니다. 완료되면 Pro가 자동으로 활성화됩니다.</string>
+    <string name="cycle_short_monthly">/월</string>
+    <string name="cycle_short_yearly">/년</string>
 </resources>

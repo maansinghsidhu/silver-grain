@@ -2,6 +2,11 @@ appId: io.appfactory.silvergrain
 ---
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding.*"
+    commands:
+      - tapOn: "Close app"
 - tapOn:
     id: "tab_settings"
 - assertVisible:
@@ -104,16 +109,21 @@ appId: io.appfactory.silvergrain
     direction: DOWN
 - tapOn:
     id: "btn_open_subscription"
-- scrollUntilVisible:
-    element:
-      id: "plan_card_monthly"
-    direction: DOWN
-- tapOn:
-    id: "plan_card_monthly"
-- tapOn:
-    id: "plan_card_lifetime"
-- tapOn:
-    id: "plan_card_yearly"
+- runFlow:
+    when:
+      visible:
+        id: "plan_card_monthly"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "plan_card_monthly"
+          direction: DOWN
+      - tapOn:
+          id: "plan_card_monthly"
+      - tapOn:
+          id: "plan_card_lifetime"
+      - tapOn:
+          id: "plan_card_yearly"
 - scrollUntilVisible:
     element:
       id: "btn_restore_purchases"

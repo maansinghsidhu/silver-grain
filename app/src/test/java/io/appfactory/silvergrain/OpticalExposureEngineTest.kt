@@ -326,6 +326,40 @@ class OpticalExposureEngineTest {
     }
 
     @Test
+    fun exportFormatter_buildExifCsv_escapesFormulaInjection() {
+        val roll =
+            ExportRollSummary(
+                title = "Roll Formula",
+                stockName = "Ilford HP5 Plus 400",
+                boxIso = 400,
+                ratedIso = 400,
+                formatLabel = "35mm",
+                process = "B&W",
+                cameraName = "=CMD|'/C calc'!A0",
+                lensName = "50mm",
+                labNotes = "",
+                startedAtMillis = 1_700_000_000_000L,
+            )
+        val frames =
+            listOf(
+                ExportFrameRow(
+                    frameNumber = 1,
+                    capturedAtMillis = 1_700_000_000_000L,
+                    apertureLabel = "f/8",
+                    shutterLabel = "1/125s",
+                    ev100 = 13.0,
+                    filterLabel = "No Filter",
+                    compensationEv = 0.0,
+                    focalLengthMm = 50,
+                    notes = "@SUM(1+1)",
+                ),
+            )
+        val csv = ExportFormatter.buildExifCsv(roll = roll, frames = frames)
+        assertTrue(csv.contains("\"'=CMD|'/C calc'!A0\""))
+        assertTrue(csv.contains("\"'@SUM(1+1)\""))
+    }
+
+    @Test
     fun offlineDarkroomAdvisor_lowLightAndHarshSunGuidance() {
         val hp5 = FilmStockCatalog.findById("ilford-hp5-plus")
         val lowLightAdvice =

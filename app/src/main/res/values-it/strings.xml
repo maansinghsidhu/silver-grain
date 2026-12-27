@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">Esponi tra EI 200 e EI 800 con sviluppo C-41 standard.</string>
     <string name="stock_dev_tip_fomapan_100">Esponi a EI 80 per dettaglio nelle ombre; attenzione alla reciprocità oltre 1s.</string>
     <string name="stock_dev_tip_kentmere_pan_400">Spinge bene a EI 1600 in Microphen o HC-110 con contrasto più deciso.</string>
+    <string name="cta_start_intro_7d">Inizia 7 giorni a %1$s</string>
+    <string name="plan_intro_then_cycle">7 giorni a %1$s, poi %2$s</string>
+    <string name="sub_disclosure_renewal">Offerta iniziale di 7 giorni a %1$s, poi %2$s. Rinnovo automatico salvo disdetta su Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Addebito di %1$s. Rinnovo automatico salvo disdetta su Google Play.</string>
+    <string name="sub_pending_notice">Il tuo acquisto su Google Play è in attesa di conferma. Pro si sbloccherà automaticamente al completamento.</string>
+    <string name="cycle_short_monthly">/mese</string>
+    <string name="cycle_short_yearly">/anno</string>
 </resources>

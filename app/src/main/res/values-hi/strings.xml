@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">मानक C-41 के साथ EI 200 और EI 800 के बीच शूट करें।</string>
     <string name="stock_dev_tip_fomapan_100">शैडो डिटेल के लिए EI 80 पर सेट करें; 1 सेकंड के बाद रेसिप्रोसिटी देखें।</string>
     <string name="stock_dev_tip_kentmere_pan_400">अधिक कंट्रास्ट के साथ Microphen या HC-110 में EI 1600 तक आसानी से पुश होता है।</string>
+    <string name="cta_start_intro_7d">%1$s में 7 दिन शुरू करें</string>
+    <string name="plan_intro_then_cycle">7 दिन %1$s में, फिर %2$s</string>
+    <string name="sub_disclosure_renewal">7 दिन का परिचय %1$s में, फिर %2$s। Google Play में रद्द न करने पर स्वतः नवीनीकरण होगा।</string>
+    <string name="sub_disclosure_renewal_standard">%1$s पर बिल किया जाएगा। Google Play में रद्द न करने पर स्वतः नवीनीकरण होगा।</string>
+    <string name="sub_pending_notice">आपकी Google Play खरीदारी पुष्टि के लिए लंबित है। पूरा होते ही Pro अपने आप अनलॉक हो जाएगा।</string>
+    <string name="cycle_short_monthly">/माह</string>
+    <string name="cycle_short_yearly">/वर्ष</string>
 </resources>

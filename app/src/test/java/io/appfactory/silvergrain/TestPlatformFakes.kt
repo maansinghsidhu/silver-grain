@@ -1,11 +1,14 @@
 package io.appfactory.silvergrain
 
+import android.app.Activity
 import android.content.Context
 import io.appfactory.silvergrain.platform.AccountAuthRepository
 import io.appfactory.silvergrain.platform.AccountState
 import io.appfactory.silvergrain.platform.AppTier
 import io.appfactory.silvergrain.platform.AuthCapabilities
 import io.appfactory.silvergrain.platform.AuthProvider
+import io.appfactory.silvergrain.platform.BillingCatalogState
+import io.appfactory.silvergrain.platform.BillingPlanOption
 import io.appfactory.silvergrain.platform.CloudSyncRepository
 import io.appfactory.silvergrain.platform.CloudSyncState
 import io.appfactory.silvergrain.platform.CloudSyncStatus
@@ -177,11 +180,37 @@ class FakeEntitlementRepository(
     private val _source = MutableStateFlow(sourceFor(initialTier))
     override val source: StateFlow<EntitlementSource> = _source.asStateFlow()
 
+    private val _selectedPlan = MutableStateFlow(BillingPlanOption.YEARLY)
+    override val selectedPlan: StateFlow<BillingPlanOption> = _selectedPlan.asStateFlow()
+
+    private val _billingCatalog = MutableStateFlow(BillingCatalogState())
+    override val billingCatalog: StateFlow<BillingCatalogState> = _billingCatalog.asStateFlow()
+
     var refreshCalls = 0
+    var restoreCalls = 0
 
     override suspend fun setPreviewTier(tier: AppTier) {
         _tier.value = tier
         _source.value = sourceFor(tier)
+    }
+
+    override suspend fun selectPlan(plan: BillingPlanOption) {
+        _selectedPlan.value = plan
+    }
+
+    override suspend fun purchaseOrPreviewUpgrade(
+        plan: BillingPlanOption,
+        activity: Activity?,
+    ): Result<AppTier> {
+        _selectedPlan.value = plan
+        setPreviewTier(AppTier.PRO)
+        return Result.success(AppTier.PRO)
+    }
+
+    override suspend fun restorePurchases(): Result<AppTier> {
+        restoreCalls++
+        refreshEntitlements()
+        return Result.success(_tier.value)
     }
 
     override suspend fun refreshEntitlements() {

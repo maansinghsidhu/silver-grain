@@ -200,7 +200,7 @@ private fun MeterTopBar(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.meter_stock_ei_format, stockName, effectiveIso),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

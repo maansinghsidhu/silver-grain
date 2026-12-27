@@ -52,7 +52,10 @@
 -keep class io.appfactory.silvergrain.domain.FilmStockCatalog { *; }
 -keep class io.appfactory.silvergrain.domain.OfflineDarkroomHeuristicEngine { *; }
 
-# Play-flavor Firebase AI Logic / Ktor / Credentials (no-op in FOSS flavor)
+# Play-flavor Firebase AI Logic / Ktor / Credentials / Play Billing (no-op in FOSS flavor)
 -dontwarn io.ktor.**
 -dontwarn com.google.firebase.ai.**
+-dontwarn com.android.billingclient.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
 -keep class com.google.firebase.ai.** { *; }

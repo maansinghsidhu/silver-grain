@@ -454,4 +454,11 @@
     <string name="stock_dev_tip_cinestill_400d">Nilai antara EI 200 dan EI 800 dengan proses C-41 standar.</string>
     <string name="stock_dev_tip_fomapan_100">Nilai pada EI 80 untuk detail bayangan; perhatikan resiprositas lewat 1 detik.</string>
     <string name="stock_dev_tip_kentmere_pan_400">Mulus di-push ke EI 1600 dalam Microphen atau HC-110 dengan kontras ekstra.</string>
+    <string name="cta_start_intro_7d">Mulai 7 hari seharga %1$s</string>
+    <string name="plan_intro_then_cycle">7 hari %1$s, lalu %2$s</string>
+    <string name="sub_disclosure_renewal">Promo 7 hari %1$s, lalu %2$s. Diperpanjang otomatis kecuali dibatalkan di Google Play.</string>
+    <string name="sub_disclosure_renewal_standard">Ditagih %1$s. Diperpanjang otomatis kecuali dibatalkan di Google Play.</string>
+    <string name="sub_pending_notice">Pembelian Google Play Anda menunggu konfirmasi. Pro otomatis terbuka setelah selesai.</string>
+    <string name="cycle_short_monthly">/bln</string>
+    <string name="cycle_short_yearly">/thn</string>
 </resources>
