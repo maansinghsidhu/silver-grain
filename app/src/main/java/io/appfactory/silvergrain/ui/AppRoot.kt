@@ -150,7 +150,6 @@ fun AppRoot(
     val billingCatalog by container.entitlementRepository.billingCatalog.collectAsStateWithLifecycle()
     val accountState by container.accountAuthRepository.accountState.collectAsStateWithLifecycle()
     val syncState by container.cloudSyncRepository.syncState.collectAsStateWithLifecycle()
-    val lifecycleScope = rememberCoroutineScope()
     ResumeEntitlementRefreshEffect(container = container)
 
     val darkTheme =
