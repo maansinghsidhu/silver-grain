@@ -99,8 +99,7 @@ object PlatformFactory {
         preferencesRepository: MeterPreferencesRepository,
     ): CloudSyncRepository = PlatformCloudSyncRepository(context, repository, preferencesRepository)
 
-    fun createEntitlementRepository(context: Context): EntitlementRepository =
-        PlatformEntitlementRepository(context)
+    fun createEntitlementRepository(context: Context): EntitlementRepository = PlatformEntitlementRepository(context)
 
     fun createInAppReviewHelper(): InAppReviewHelper = PlatformInAppReviewHelper()
 }

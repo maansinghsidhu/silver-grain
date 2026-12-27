@@ -22,7 +22,6 @@ import io.appfactory.silvergrain.platform.AuthProvider
 import io.appfactory.silvergrain.platform.BillingCatalogState
 import io.appfactory.silvergrain.platform.BillingPlanOption
 import io.appfactory.silvergrain.platform.BillingProductOffer
-import io.appfactory.silvergrain.platform.DistributionInfo
 import io.appfactory.silvergrain.ui.AppRoot
 import io.appfactory.silvergrain.ui.screens.auth.AuthScreen
 import io.appfactory.silvergrain.ui.screens.subscription.SubscriptionScreen

@@ -63,8 +63,9 @@ object ExportFormatter {
 
     private fun csvEscape(value: String): String {
         val flattened = value.replace("\r", " ").replace("\n", " ")
+        val firstChar = flattened.trimStart().firstOrNull()
         val formulaSafe =
-            if (flattened.trimStart().firstOrNull() in charArrayOf('=', '+', '-', '@', '\t')) {
+            if (firstChar != null && firstChar in charArrayOf('=', '+', '-', '@', '\t')) {
                 "'$flattened"
             } else {
                 flattened
