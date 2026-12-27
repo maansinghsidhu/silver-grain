@@ -207,43 +207,31 @@ class AuthSyncAndSubscriptionTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.mainClock.autoAdvance = false
-        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithTag("btn_delete_account").performScrollTo().performClick()
-        composeRule.mainClock.advanceTimeBy(200)
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Delete Cloud Account?").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_delete_step_one").performClick()
-        composeRule.mainClock.advanceTimeBy(200)
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Confirm Permanent Deletion").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_delete_confirm_final").performClick()
 
-        repeat(15) {
-            composeRule.mainClock.advanceTimeBy(100)
-            if (composeRule.onAllNodesWithTag("input_reauth_password").fetchSemanticsNodes().isNotEmpty()) {
-                return@repeat
-            }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("input_reauth_password").fetchSemanticsNodes().isNotEmpty()
         }
-        assertTrue(
-            composeRule.onAllNodesWithTag("input_reauth_password").fetchSemanticsNodes().isNotEmpty(),
-        )
         assertTrue(fakeSync.deletedCloudUids.isEmpty())
         assertEquals(0, fakeAuth.beforeAuthDeleteInvocations)
         assertEquals(0, fakeAuth.signOutCalls)
 
         composeRule.onNodeWithTag("input_reauth_password").performTextInput("darkroom-pw")
-        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("btn_reauth_password").performClick()
 
-        repeat(20) {
-            composeRule.mainClock.advanceTimeBy(100)
-            if (fakeAuth.accountState.value == AccountState.SignedOut &&
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            fakeAuth.accountState.value == AccountState.SignedOut &&
                 composeRule
                     .onAllNodesWithText("Cloud account deleted. Local film rolls remain safe.")
                     .fetchSemanticsNodes()
                     .isNotEmpty()
-            ) {
-                return@repeat
-            }
         }
         assertEquals(AccountState.SignedOut, fakeAuth.accountState.value)
         assertEquals(listOf("darkroom-pw"), fakeAuth.reauthEmailPasswords)
