@@ -155,6 +155,10 @@ spotless {
                 "ktlint_code_style" to "ktlint_official",
                 "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
                 "max_line_length" to "120",
+                "ktlint_standard_function-signature" to "disabled",
+                "ktlint_standard_class-signature" to "disabled",
+                "ktlint_standard_multiline-expression-wrapping" to "disabled",
+                "ktlint_standard_chain-method-continuation" to "disabled",
             ),
         )
     }
