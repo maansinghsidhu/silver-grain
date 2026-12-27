@@ -433,71 +433,97 @@ private fun SilverGrainNavHost(
             )
         }
         composable(MainActivity.ROUTE_SUBSCRIPTION) {
-            LaunchedEffect(container) {
-                container.entitlementRepository.refreshEntitlements()
-            }
-            SubscriptionScreen(
+            SubscriptionRoute(
+                container = container,
                 tier = tier,
-                isBillingLive = container.entitlementRepository.isBillingLive,
                 selectedPlan = selectedPlan,
                 billingCatalog = billingCatalog,
-                onSelectPlan = { plan ->
-                    scope.launch { container.entitlementRepository.selectPlan(plan) }
-                },
-                onActivatePro = { plan, activity ->
-                    scope.launch {
-                        container.entitlementRepository
-                            .purchaseOrPreviewUpgrade(plan, activity)
-                            .onSuccess { resolvedTier ->
-                                if (resolvedTier == AppTier.PRO) {
-                                    val msg =
-                                        if (container.entitlementRepository.isBillingLive) {
-                                            navController.context.getString(
-                                                R.string.sub_msg_unlocked_live_format,
-                                                navController.context.getString(plan.titleRes),
-                                            )
-                                        } else {
-                                            navController.context.getString(R.string.sub_msg_unlocked_preview)
-                                        }
-                                    onShowMessage(msg)
-                                }
-                            }.onFailure { err ->
-                                onShowMessage(
-                                    err.message ?: navController.context.getString(R.string.sub_msg_restored_preview),
-                                )
-                            }
-                    }
-                },
-                onSwitchToFree = {
-                    onSetProPreview(false)
-                    onShowMessage(navController.context.getString(R.string.sub_msg_switched_free))
-                },
-                onRestorePurchases = {
-                    scope.launch {
-                        container.entitlementRepository
-                            .restorePurchases()
-                            .onSuccess {
-                                val msgRes =
-                                    if (container.entitlementRepository.isBillingLive) {
-                                        R.string.sub_msg_restored_live
-                                    } else {
-                                        R.string.sub_msg_restored_preview
-                                    }
-                                onShowMessage(navController.context.getString(msgRes))
-                            }.onFailure { err ->
-                                onShowMessage(
-                                    err.message ?: navController.context.getString(R.string.sub_msg_restored_live),
-                                )
-                            }
-                    }
-                },
-                onOpenPrivacyPolicy = { activeLegalDocName = LegalDocType.PRIVACY.name },
-                onOpenTermsOfService = { activeLegalDocName = LegalDocType.TERMS.name },
+                scope = scope,
+                onSetProPreview = onSetProPreview,
+                onOpenLegalDoc = { doc -> activeLegalDocName = doc.name },
                 onShowMessage = onShowMessage,
                 onBack = { navController.popBackStack() },
             )
         }
     }
+}
+
+@Composable
+private fun SubscriptionRoute(
+    container: AppContainer,
+    tier: AppTier,
+    selectedPlan: BillingPlanOption,
+    billingCatalog: BillingCatalogState,
+    scope: CoroutineScope,
+    onSetProPreview: (Boolean) -> Unit,
+    onOpenLegalDoc: (LegalDocType) -> Unit,
+    onShowMessage: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    LaunchedEffect(container) {
+        container.entitlementRepository.refreshEntitlements()
+    }
+    SubscriptionScreen(
+        tier = tier,
+        isBillingLive = container.entitlementRepository.isBillingLive,
+        selectedPlan = selectedPlan,
+        billingCatalog = billingCatalog,
+        onSelectPlan = { plan ->
+            scope.launch { container.entitlementRepository.selectPlan(plan) }
+        },
+        onActivatePro = { plan, activity ->
+            scope.launch {
+                container.entitlementRepository
+                    .purchaseOrPreviewUpgrade(plan, activity)
+                    .onSuccess { resolvedTier ->
+                        if (resolvedTier == AppTier.PRO) {
+                            val msg =
+                                if (container.entitlementRepository.isBillingLive) {
+                                    context.getString(
+                                        R.string.sub_msg_unlocked_live_format,
+                                        context.getString(plan.titleRes),
+                                    )
+                                } else {
+                                    context.getString(R.string.sub_msg_unlocked_preview)
+                                }
+                            onShowMessage(msg)
+                        }
+                    }.onFailure { err ->
+                        onShowMessage(
+                            err.message ?: context.getString(R.string.sub_msg_restored_preview),
+                        )
+                    }
+            }
+        },
+        onSwitchToFree = {
+            onSetProPreview(false)
+            onShowMessage(context.getString(R.string.sub_msg_switched_free))
+        },
+        onRestorePurchases = {
+            scope.launch {
+                container.entitlementRepository
+                    .restorePurchases()
+                    .onSuccess {
+                        val msgRes =
+                            if (container.entitlementRepository.isBillingLive) {
+                                R.string.sub_msg_restored_live
+                            } else {
+                                R.string.sub_msg_restored_preview
+                            }
+                        onShowMessage(context.getString(msgRes))
+                    }.onFailure { err ->
+                        onShowMessage(
+                            err.message ?: context.getString(R.string.sub_msg_restored_live),
+                        )
+                    }
+            }
+        },
+        onOpenPrivacyPolicy = { onOpenLegalDoc(LegalDocType.PRIVACY) },
+        onOpenTermsOfService = { onOpenLegalDoc(LegalDocType.TERMS) },
+        onShowMessage = onShowMessage,
+        onBack = onBack,
+    )
 }
 
 @Composable
