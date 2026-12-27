@@ -150,21 +150,8 @@ fun AppRoot(
     val billingCatalog by container.entitlementRepository.billingCatalog.collectAsStateWithLifecycle()
     val accountState by container.accountAuthRepository.accountState.collectAsStateWithLifecycle()
     val syncState by container.cloudSyncRepository.syncState.collectAsStateWithLifecycle()
-    val lifecycleOwner = LocalLifecycleOwner.current
     val lifecycleScope = rememberCoroutineScope()
-
-    DisposableEffect(lifecycleOwner, container, lifecycleScope) {
-        val observer =
-            LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) {
-                    lifecycleScope.launch {
-                        container.entitlementRepository.refreshEntitlements()
-                    }
-                }
-            }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
+    ResumeEntitlementRefreshEffect(container = container)
 
     val darkTheme =
         when (meterState.preferences.themeMode) {
@@ -197,6 +184,22 @@ fun AppRoot(
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun ResumeEntitlementRefreshEffect(container: AppContainer) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
+    DisposableEffect(lifecycleOwner, container, scope) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    scope.launch { container.entitlementRepository.refreshEntitlements() }
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+}
+
 @Composable
 private fun SilverGrainShell(
     initialRoute: String,
@@ -667,26 +670,7 @@ private fun SettingsRoute(
             onDynamicColorChange = { d -> scope.launch { container.preferencesRepository.setDynamicColor(d) } },
             onHapticsChange = { h -> scope.launch { container.preferencesRepository.setHapticsEnabled(h) } },
             onExportLocalBackup = {
-                scope.launch {
-                    val result =
-                        withContext(Dispatchers.IO) {
-                            try {
-                                val (json, _) = container.repository.exportBoundedBackupSnapshot()
-                                container.exporter.exportLocalBackupJson(json)
-                            } catch (err: CancellationException) {
-                                throw err
-                            } catch (err: IllegalStateException) {
-                                Result.failure(err)
-                            }
-                        }
-                    result
-                        .onSuccess { file ->
-                            shareExportedFile(context, file)
-                            onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
-                        }.onFailure {
-                            onShowMessage(context.getString(R.string.settings_export_backup_error))
-                        }
-                }
+                launchLocalBackupExport(context, container, scope, onShowMessage)
             },
             onClearExportCache = {
                 scope.launch {
@@ -707,6 +691,34 @@ private fun SettingsRoute(
             onStepChange = { deleteStep = it },
             onShowMessage = onShowMessage,
         )
+    }
+}
+
+private fun launchLocalBackupExport(
+    context: Context,
+    container: AppContainer,
+    scope: CoroutineScope,
+    onShowMessage: (String) -> Unit,
+) {
+    scope.launch {
+        val result =
+            withContext(Dispatchers.IO) {
+                try {
+                    val (json, _) = container.repository.exportBoundedBackupSnapshot()
+                    container.exporter.exportLocalBackupJson(json)
+                } catch (err: CancellationException) {
+                    throw err
+                } catch (err: IllegalStateException) {
+                    Result.failure(err)
+                }
+            }
+        result
+            .onSuccess { file ->
+                shareExportedFile(context, file)
+                onShowMessage(context.getString(R.string.settings_exported_backup_format, file.name))
+            }.onFailure {
+                onShowMessage(context.getString(R.string.settings_export_backup_error))
+            }
     }
 }
 
